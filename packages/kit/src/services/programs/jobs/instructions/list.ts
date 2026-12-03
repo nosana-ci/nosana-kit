@@ -3,7 +3,6 @@ import { type Address, type TransactionSigner, generateKeyPairSigner } from '@so
 
 import type { getListInstruction } from '@nosana/jobs-program';
 import type { InstructionsHelperParams } from './types.js';
-import type { LegacyLayout } from '../legacyLayout.js';
 import { resolveProjectAccess } from './projectAccess.js';
 
 export type ListParams = {
@@ -13,9 +12,7 @@ export type ListParams = {
   payer?: TransactionSigner;
 };
 
-export type ListInstruction =
-  | ReturnType<typeof getListInstruction>
-  | LegacyLayout<ReturnType<typeof getListInstruction>>;
+export type ListInstruction = ReturnType<typeof getListInstruction>;
 
 export type List = (params: ListParams) => Promise<ListInstruction>;
 
@@ -28,7 +25,6 @@ export async function list(
     getRequiredWallet,
     getStaticAccounts,
     getNosATA,
-    matchDeployedLayout,
   }: InstructionsHelperParams
 ): Promise<ListInstruction> {
   try {
@@ -53,7 +49,7 @@ export async function list(
     const ipfsJobBytes = ipfsHashToSolBytesArray(ipfsHash);
 
     // Create the list instruction
-    const instruction = client.getListInstruction(
+    return client.getListInstruction(
       {
         job: jobKey,
         run: runKey,
@@ -70,7 +66,6 @@ export async function list(
         programAddress: jobsProgram,
       }
     );
-    return await matchDeployedLayout('list', instruction, nosPayer.address);
   } catch (err) {
     const errorMessage = `Failed to create list instruction: ${err instanceof Error ? err.message : String(err)}`;
     deps.logger.error(errorMessage);

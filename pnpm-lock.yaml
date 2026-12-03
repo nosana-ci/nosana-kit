@@ -290,6 +290,16 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  packages/generated_clients/jobs-legacy:
+    dependencies:
+      '@solana/kit':
+        specifier: 8.3.0
+        version: 8.3.0(typescript@5.9.3)
+    devDependencies:
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   packages/generated_clients/merkle_distributor:
     dependencies:
       '@solana/kit':
@@ -387,6 +397,9 @@ importers:
       '@nosana/jobs-program':
         specifier: workspace:*
         version: link:../generated_clients/jobs
+      '@nosana/jobs-program-legacy':
+        specifier: workspace:*
+        version: link:../generated_clients/jobs-legacy
       '@nosana/merkle-distributor-program':
         specifier: workspace:*
         version: link:../generated_clients/merkle_distributor
@@ -7067,6 +7080,7 @@ snapshots:
       '@nosana/endpoints': link:packages/endpoints
       '@nosana/ipfs': link:packages/ipfs
       '@nosana/jobs-program': link:packages/generated_clients/jobs
+      '@nosana/jobs-program-legacy': link:packages/generated_clients/jobs-legacy
       '@nosana/merkle-distributor-program': link:packages/generated_clients/merkle_distributor
       '@nosana/pools-program': link:packages/generated_clients/pools
       '@nosana/rewards-program': link:packages/generated_clients/rewards

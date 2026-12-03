@@ -1,34 +1,31 @@
 import type { Address, TransactionSigner } from '@solana/kit';
 import type { getExtendInstruction } from '@nosana/jobs-program';
 import type { InstructionsHelperParams } from './types.js';
-import type { LegacyLayout } from '../legacyLayout.js';
 import type { CreateATAInstruction } from './finish.js';
 
 export type ExtendParams = {
   job: Address;
   /**
-   * Seconds added to the job's timeout. The upgraded jobs program caps a job at one market
-   * timeout of unworked time, so it may add less.
+   * Seconds added to the job's timeout. The jobs program caps a job at one market timeout of
+   * unworked time, so it may add less.
    */
   timeout: number | bigint;
   payer?: TransactionSigner;
 };
 
-export type ExtendInstruction =
-  | ReturnType<typeof getExtendInstruction>
-  | LegacyLayout<ReturnType<typeof getExtendInstruction>>;
+export type ExtendInstruction = ReturnType<typeof getExtendInstruction>;
 
 /**
- * An extend, preceded by the creation of the node's NOS account when it has none: the upgraded
- * jobs program pays the node into it. The instructions must stay in one transaction.
+ * An extend, preceded by the creation of the node's NOS account when it has none: the jobs
+ * program pays the node into it. The instructions must stay in one transaction.
  */
 export type ExtendInstructions = [ExtendInstruction] | [CreateATAInstruction, ExtendInstruction];
 
 export type Extend = (params: ExtendParams) => Promise<ExtendInstructions>;
 
 /**
- * Extend a running job. The upgraded jobs program pays the node for the time it worked and starts
- * a new period at the market price. A queued job has no node to pay, so it is not extended.
+ * Extend a running job. The jobs program pays the node for the time it worked and starts a new
+ * period at the market price. A queued job has no node to pay, so it is not extended.
  */
 export async function extend(
   { job, timeout, payer }: ExtendParams,
@@ -41,7 +38,6 @@ export async function extend(
     getRequiredWallet,
     getStaticAccounts,
     getNosATA,
-    matchDeployedLayout,
   }: InstructionsHelperParams
 ): Promise<ExtendInstructions> {
   try {
@@ -93,8 +89,7 @@ export async function extend(
         programAddress: jobsProgram,
       }
     );
-    const deployed = await matchDeployedLayout('extend', instruction, nosPayer.address, setup);
-    return [...setup, deployed] as ExtendInstructions;
+    return [...setup, instruction] as ExtendInstructions;
   } catch (err) {
     const errorMessage = `Failed to create extend instruction: ${err instanceof Error ? err.message : String(err)}`;
     deps.logger.error(errorMessage);

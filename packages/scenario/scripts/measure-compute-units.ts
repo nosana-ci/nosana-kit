@@ -31,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import type { Base64EncodedWireTransaction, Instruction } from '@solana/kit';
 import { getCreateAssociatedTokenIdempotentInstructionAsync } from '@solana-program/token';
 import {
+  decodeJobsInstruction,
   JobsClient,
   JobState,
   JOBS_COMPUTE_UNITS,
@@ -156,7 +157,7 @@ async function main(): Promise<void> {
   // Create a real queued job to measure job-scoped instructions against.
   console.log('Listing a job…');
   const listIx = await client.jobs.list(listParams);
-  const job: Address = JobsClient.parseListInstruction(listIx).accounts.job.address;
+  const job: Address = decodeJobsInstruction(listIx)!.accounts.job;
   await client.solana.buildSignAndSend(listIx);
 
   // delist: operates on a queued job (simulation only — state unchanged).
@@ -223,9 +224,9 @@ async function main(): Promise<void> {
     // Send one assign to create a RUNNING job + run for the rest of the lifecycle.
     console.log('Assigning a job to measure running-state ops…');
     const assignIx = await client.jobs.assign(assignParams);
-    const parsed = JobsClient.parseAssignInstruction(assignIx);
-    const runningJob: Address = parsed.accounts.job.address;
-    const runAddress: Address = parsed.accounts.run.address;
+    const { accounts } = decodeJobsInstruction(assignIx)!;
+    const runningJob: Address = accounts.job;
+    const runAddress: Address = accounts.run;
     await client.solana.buildSignAndSend(assignIx);
 
     // extend / rejectExtension: the upgraded program only extends a job with a run.

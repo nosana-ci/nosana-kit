@@ -13,10 +13,7 @@ export type RejectExtension = (
   params: RejectExtensionParams
 ) => Promise<RejectExtensionInstruction>;
 
-/**
- * Reject further extensions of a job, as the node running it. Only the upgraded jobs program
- * has this instruction.
- */
+/** Reject further extensions of a job, as the node running it. */
 export async function rejectExtension(
   { job }: RejectExtensionParams,
   { deps, client, getRuns, getRequiredWallet, getStaticAccounts }: InstructionsHelperParams

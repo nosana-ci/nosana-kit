@@ -90,7 +90,8 @@ describe('decodeJobsInstruction', () => {
     expect(decoded?.accounts.market).toBe(addr(2));
     expect(decoded?.accounts.run).toBe(addr(3));
     expect(decoded?.accounts.authority).toBe(addr(9));
-    expect(decoded?.accounts.rewardsReflection).toBeUndefined();
+    // a legacy list keeps the legacy program's names for the accounts only it takes
+    expect(decoded?.accounts.rewardsReflection).toBe(addr(7));
   });
 
   it('labels the accounts of an upgraded layout list the same way', () => {

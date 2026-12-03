@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getScenarioClient, type Address } from '../../src/index.js';
-import { JobsClient } from '@nosana/kit';
+import { JobsClient, decodeJobsInstruction } from '@nosana/kit';
 
 // Skipped until the market protection program is deployed to devnet, which the CI localnet image
 // is built from. The fee branch, released together with its program, enables this scenario.
@@ -61,7 +61,7 @@ describe.skip('scenario: market settings', () => {
       ipfsHash: 'QmVp8m3Uq1Cm6JJ3NsuTMSGLNnqXa1mC85uV7YxBREQ78p',
     });
     await client.solana.buildSignAndSend(openListIx);
-    const job = JobsClient.parseListInstruction(openListIx).accounts.job.address;
+    const job = decodeJobsInstruction(openListIx)!.accounts.job;
     const delistIx = await client.jobs.delist({ job });
     await client.solana.buildSignAndSend(delistIx);
   });

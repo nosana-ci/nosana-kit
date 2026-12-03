@@ -34,7 +34,7 @@ describe('rejectExtension instruction', () => {
 
   it('fails for a job without a run', async () => {
     await expect(rejectExtension({ job: JOB }, helperParamsFor([]))).rejects.toThrow(
-      'Failed to create reject extension instruction: No job run account found'
+      'Failed to create reject extension instruction: Cannot reject extension for a job with no active run'
     );
   });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { type Address, AccountRole } from '@solana/kit';
+import { type Address } from '@solana/kit';
 import { solBytesArrayToIpfsHash } from '@nosana/ipfs';
 
 import {
@@ -35,10 +35,6 @@ const JOB_POSTING_NETWORK_FEE = 0.1;
 // Helper functions
 const baseSdk = () => MockClientFactory.createBasic();
 const newAddr = (seed?: number) => AddressFactory.create(seed);
-
-/** A full account list for a generated instruction's accounts, as its builder returns it. */
-const accountsOf = (accounts: Record<string, number>, seed: number) =>
-  Object.keys(accounts).map((_, i) => ({ address: newAddr(seed + i), role: AccountRole.READONLY }));
 const makeJobAccount = (state: number, addr?: Address) =>
   JobAccountFactory.create({ state, address: addr });
 const makeRunAccount = (job: Address, time: number, node?: Address) =>
@@ -278,93 +274,31 @@ describe('JobsProgram', () => {
     });
 
     describe('post', () => {
-      it('creates list instruction when node is not provided', async () => {
-        // Test constants
-        const walletAddr = newAddr(82);
-        const vaultPda = newAddr(83);
-        const programAddr = newAddr(85);
-        const marketAddr = newAddr(86);
-        const timeout = 3000;
-        const ipfsBytes = Array.from({ length: IPFS_BYTES_LENGTH }, (_, i) => i + 20);
-        const ipfsCid = solBytesArrayToIpfsHash(ipfsBytes);
+      const postParams = {
+        market: newAddr(86),
+        timeout: 3000,
+        ipfsHash: solBytesArrayToIpfsHash(Array(IPFS_BYTES_LENGTH).fill(1)),
+      };
 
-        // Arrange wallet and mocks
-        const wallet = {
-          address: walletAddr,
-          signMessages: async () => [],
-          signTransactions: async () => [],
-        } as any;
-        (sdk as any).wallet = wallet;
-        // Mock PDA helper used for vault
-        (sdk as any).solana.pda = vi.fn(async () => vaultPda);
-        vi.spyOn(programClient, 'fetchMaybeMarketSettingsAccount' as any).mockResolvedValue({
-          exists: false,
-        });
-        // Mock client.getListInstruction (generated client - acceptable to mock)
-        const listSpy = vi.spyOn(programClient, 'getListInstruction' as any).mockReturnValue({
-          programAddress: programAddr,
-          accounts: accountsOf(programClient.LIST_INSTRUCTION_ACCOUNTS, 200),
-          data: new Uint8Array([1]),
-        });
-        const assignSpy = vi.spyOn(programClient, 'getAssignInstruction' as any);
+      it('lists the job when no node is given', async () => {
+        const built = { programAddress: newAddr(85), data: new Uint8Array([1]) } as any;
+        const listSpy = vi.spyOn(jobs, 'list').mockResolvedValue(built);
+        const assignSpy = vi.spyOn(jobs, 'assign');
 
-        // Act
-        const instr = await jobs.post({ market: marketAddr, timeout, ipfsHash: ipfsCid });
-
-        // Assert - verify behavior: post creates list instruction when node is not provided
-        expect(listSpy).toHaveBeenCalled();
+        expect(await jobs.post(postParams)).toBe(built);
+        expect(listSpy).toHaveBeenCalledWith(postParams);
         expect(assignSpy).not.toHaveBeenCalled();
-        const args = listSpy.mock.calls[0][0] as any;
-        expect(Array.from(args.ipfsJob)).toEqual(ipfsBytes);
-        expect(instr).toBeDefined();
       });
 
-      it('creates assign instruction when node is provided', async () => {
-        // Test constants
-        const walletAddr = newAddr(87);
-        const vaultPda = newAddr(88);
-        const programAddr = newAddr(90);
-        const marketAddr = newAddr(91);
-        const nodeAddr = newAddr(92);
-        const timeout = 4000;
-        const ipfsBytes = Array.from({ length: IPFS_BYTES_LENGTH }, (_, i) => i + 30);
-        const ipfsCid = solBytesArrayToIpfsHash(ipfsBytes);
+      it('assigns the job to the node when one is given', async () => {
+        const built = { programAddress: newAddr(90), data: new Uint8Array([2]) } as any;
+        const assignSpy = vi.spyOn(jobs, 'assign').mockResolvedValue(built);
+        const listSpy = vi.spyOn(jobs, 'list');
+        const params = { ...postParams, node: newAddr(92) };
 
-        // Arrange wallet and mocks
-        const wallet = {
-          address: walletAddr,
-          signMessages: async () => [],
-          signTransactions: async () => [],
-        } as any;
-        (sdk as any).wallet = wallet;
-        // Mock PDA helper used for vault
-        (sdk as any).solana.pda = vi.fn(async () => vaultPda);
-        vi.spyOn(programClient, 'fetchMaybeMarketSettingsAccount' as any).mockResolvedValue({
-          exists: false,
-        });
-        // Mock client.getAssignInstruction (generated client - acceptable to mock)
-        const assignSpy = vi.spyOn(programClient, 'getAssignInstruction' as any).mockReturnValue({
-          programAddress: programAddr,
-          accounts: accountsOf(programClient.ASSIGN_INSTRUCTION_ACCOUNTS, 220),
-          data: new Uint8Array([2]),
-        });
-        const listSpy = vi.spyOn(programClient, 'getListInstruction' as any);
-
-        // Act
-        const instr = await jobs.post({
-          market: marketAddr,
-          timeout,
-          ipfsHash: ipfsCid,
-          node: nodeAddr,
-        });
-
-        // Assert - verify behavior: post creates assign instruction when node is provided
-        expect(assignSpy).toHaveBeenCalled();
+        expect(await jobs.post(params)).toBe(built);
+        expect(assignSpy).toHaveBeenCalledWith(params);
         expect(listSpy).not.toHaveBeenCalled();
-        const args = assignSpy.mock.calls[0][0] as any;
-        expect(Array.from(args.ipfsJob)).toEqual(ipfsBytes);
-        expect(args.node).toBe(nodeAddr);
-        expect(instr).toBeDefined();
       });
     });
 

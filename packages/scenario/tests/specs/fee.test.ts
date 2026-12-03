@@ -6,7 +6,7 @@ import {
   getTransferInstruction,
   TOKEN_PROGRAM_ADDRESS,
 } from '@solana-program/token';
-import { JobsClient } from '@nosana/kit';
+import { JobsClient, decodeJobsInstruction } from '@nosana/kit';
 import { getScenarioClient, type Address, type NosanaClient } from '../../src/index.js';
 
 const JOB_TIMEOUT = 60;
@@ -85,7 +85,7 @@ describe('scenario: network fee', () => {
       ipfsHash: IPFS_HASH,
     });
     await client.solana.buildSignAndSend(assignIx);
-    const job = JobsClient.parseAssignInstruction(assignIx).accounts.job.address;
+    const job = decodeJobsInstruction(assignIx)!.accounts.job;
     await client.solana.buildSignAndSend(await client.jobs.extend({ job, timeout: EXTENSION }));
 
     // Let the job run so the node is owed something, then settle it.
@@ -119,7 +119,7 @@ describe('scenario: network fee', () => {
       ipfsHash: IPFS_HASH,
     });
     await project.solana.buildSignAndSend(assignIx);
-    const job = JobsClient.parseAssignInstruction(assignIx).accounts.job.address;
+    const job = decodeJobsInstruction(assignIx)!.accounts.job;
     // only the upgraded program stores the fee fraction on a job it creates
     if (!(await project.jobs.get(job, false)).feeFraction) context.skip();
 

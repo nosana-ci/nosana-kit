@@ -1,0 +1,1666 @@
+{
+  "address": "nosJhNRqr2bc9g1nfGDcXXTXvYUmxD4cVwy2pMWhrYM",
+  "metadata": {
+    "name": "nosana_jobs",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Nosana Jobs for decentralized computation."
+  },
+  "instructions": [
+    {
+      "name": "assign",
+      "docs": [
+        "Create a [JobAccount](#job-account) and optional [RunAccount](#run-account) with node assigned."
+      ],
+      "discriminator": [
+        73,
+        66,
+        125,
+        203,
+        81,
+        41,
+        64,
+        135
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "run",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "node"
+        },
+        {
+          "name": "user",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "rewards_reflection",
+          "writable": true
+        },
+        {
+          "name": "rewards_vault",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "rewards_program",
+          "address": "nosRB8DUV67oLNrL45bo2pFLrmsWPiewe2Lk2DRNYCp"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "market_settings",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  105,
+                  110,
+                  103,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "project_nft",
+          "docs": [
+            "Only required when the market is restricted"
+          ],
+          "optional": true
+        },
+        {
+          "name": "project_metadata",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "ipfs_job",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "timeout",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "clean",
+      "docs": [
+        "Close an [JobAccount](#job-account)."
+      ],
+      "discriminator": [
+        250,
+        191,
+        56,
+        128,
+        150,
+        251,
+        1,
+        103
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "relations": [
+            "job"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "clean_admin",
+      "docs": [
+        "Close an [JobAccount](#job-account) as an admin."
+      ],
+      "discriminator": [
+        245,
+        90,
+        188,
+        68,
+        253,
+        235,
+        171,
+        105
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "relations": [
+            "job"
+          ]
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "address": "XXXxddiNnmoD2h2LbQYaL76Swi21MaQbtBbRynAdQL8"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close",
+      "docs": [
+        "Close a [MarketAccount](#market-account), the associated [VaultAccount](#vault-account)",
+        "and the [MarketSettingsAccount](#market-settings-account) when the market has one."
+      ],
+      "discriminator": [
+        98,
+        165,
+        201,
+        177,
+        108,
+        65,
+        206,
+        96
+      ],
+      "accounts": [
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "user",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "market_settings",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  105,
+                  110,
+                  103,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_admin",
+      "docs": [
+        "Close a [MarketAccount](#market-account), the associated [VaultAccount](#vault-account)",
+        "and the [MarketSettingsAccount](#market-settings-account) when the market has one."
+      ],
+      "discriminator": [
+        202,
+        182,
+        185,
+        142,
+        208,
+        161,
+        145,
+        189
+      ],
+      "accounts": [
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "user",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "address": "XXXxddiNnmoD2h2LbQYaL76Swi21MaQbtBbRynAdQL8"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "market_settings",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  105,
+                  110,
+                  103,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "close_settings",
+      "docs": [
+        "Close the [MarketSettingsAccount](#market-settings-account) of a market."
+      ],
+      "discriminator": [
+        228,
+        148,
+        106,
+        225,
+        101,
+        49,
+        44,
+        129
+      ],
+      "accounts": [
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "market_settings",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  105,
+                  110,
+                  103,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "market"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "complete",
+      "docs": [
+        "Complete a job that has been [stopped](#stop)."
+      ],
+      "discriminator": [
+        0,
+        77,
+        224,
+        147,
+        136,
+        25,
+        88,
+        76
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "ipfs_result",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "delist",
+      "docs": [
+        "Remove a [JobAccount](#job-account) from the market job queue."
+      ],
+      "discriminator": [
+        55,
+        136,
+        205,
+        107,
+        107,
+        173,
+        4,
+        31
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "relations": [
+            "job"
+          ]
+        },
+        {
+          "name": "deposit",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "relations": [
+            "job"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "end",
+      "docs": [
+        "End a running [JobAccount](#job-account) and close [RunAccount](#run-account)."
+      ],
+      "discriminator": [
+        180,
+        160,
+        249,
+        217,
+        194,
+        121,
+        70,
+        16
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true,
+          "relations": [
+            "run"
+          ]
+        },
+        {
+          "name": "market",
+          "relations": [
+            "job"
+          ]
+        },
+        {
+          "name": "run",
+          "writable": true
+        },
+        {
+          "name": "deposit",
+          "writable": true
+        },
+        {
+          "name": "user",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "relations": [
+            "run"
+          ]
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "extend",
+      "docs": [
+        "Extend a job timeout"
+      ],
+      "discriminator": [
+        228,
+        127,
+        0,
+        1,
+        227,
+        154,
+        54,
+        168
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "relations": [
+            "job"
+          ]
+        },
+        {
+          "name": "user",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "rewards_reflection",
+          "writable": true
+        },
+        {
+          "name": "rewards_vault",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "signer": true
+        },
+        {
+          "name": "rewards_program",
+          "address": "nosRB8DUV67oLNrL45bo2pFLrmsWPiewe2Lk2DRNYCp"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "timeout",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "finish",
+      "docs": [
+        "Post the result for a [JobAccount](#job-account) to finish it and get paid."
+      ],
+      "discriminator": [
+        67,
+        74,
+        170,
+        132,
+        125,
+        233,
+        182,
+        37
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true,
+          "relations": [
+            "run"
+          ]
+        },
+        {
+          "name": "run",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "relations": [
+            "job"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "deposit",
+          "writable": true
+        },
+        {
+          "name": "user",
+          "writable": true
+        },
+        {
+          "name": "payer_run",
+          "writable": true
+        },
+        {
+          "name": "payer_job",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "ipfs_result",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "docs": [
+        "Create a [JobAccount](#job-account) and optional [RunAccount](#run-account)."
+      ],
+      "discriminator": [
+        54,
+        174,
+        193,
+        67,
+        17,
+        41,
+        132,
+        38
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "run",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "user",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "rewards_reflection",
+          "writable": true
+        },
+        {
+          "name": "rewards_vault",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "rewards_program",
+          "address": "nosRB8DUV67oLNrL45bo2pFLrmsWPiewe2Lk2DRNYCp"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "market_settings",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  105,
+                  110,
+                  103,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "project_nft",
+          "docs": [
+            "Only required when the market is restricted"
+          ],
+          "optional": true
+        },
+        {
+          "name": "project_metadata",
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "ipfs_job",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "timeout",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "open",
+      "docs": [
+        "Initialize a [MarketAccount](#market-account) and [VaultAccount](#vault-account)."
+      ],
+      "discriminator": [
+        228,
+        220,
+        155,
+        71,
+        199,
+        189,
+        60,
+        45
+      ],
+      "accounts": [
+        {
+          "name": "mint",
+          "address": "devr1BGQndEW5k5zfvG5FsLyZv1Ap73vNgAHcQ9sUVP"
+        },
+        {
+          "name": "market",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "market"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "access_key"
+        },
+        {
+          "name": "rent",
+          "address": "SysvarRent111111111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "job_expiration",
+          "type": "i64"
+        },
+        {
+          "name": "job_price",
+          "type": "u64"
+        },
+        {
+          "name": "job_timeout",
+          "type": "i64"
+        },
+        {
+          "name": "job_type",
+          "type": "u8"
+        },
+        {
+          "name": "node_xnos_minimum",
+          "type": "u128"
+        }
+      ]
+    },
+    {
+      "name": "quit",
+      "docs": [
+        "Quit a [JobAccount](#job-account) that you have started."
+      ],
+      "discriminator": [
+        191,
+        103,
+        141,
+        240,
+        80,
+        129,
+        103,
+        153
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true,
+          "relations": [
+            "run"
+          ]
+        },
+        {
+          "name": "run",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "relations": [
+            "run"
+          ]
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "quit_admin",
+      "docs": [
+        "Quit a [JobAccount](#job-account) that you have started."
+      ],
+      "discriminator": [
+        103,
+        238,
+        110,
+        8,
+        182,
+        20,
+        56,
+        196
+      ],
+      "accounts": [
+        {
+          "name": "run",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "relations": [
+            "run"
+          ]
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "address": "XXXxddiNnmoD2h2LbQYaL76Swi21MaQbtBbRynAdQL8"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "recover",
+      "docs": [
+        "Recover funds from a [JobAccount](#job-account) that has been [quit](#quit)."
+      ],
+      "discriminator": [
+        108,
+        216,
+        38,
+        58,
+        109,
+        146,
+        116,
+        17
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "relations": [
+            "job"
+          ]
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "user",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "relations": [
+            "job"
+          ]
+        },
+        {
+          "name": "authority",
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_settings",
+      "docs": [
+        "Create or update the [MarketSettingsAccount](#market-settings-account) of a market."
+      ],
+      "discriminator": [
+        123,
+        181,
+        85,
+        122,
+        226,
+        162,
+        130,
+        249
+      ],
+      "accounts": [
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "market_settings",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  116,
+                  116,
+                  105,
+                  110,
+                  103,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "project_access_key"
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "market"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "stop",
+      "docs": [
+        "Exit the node queue from [MarketAccount](#market-account)."
+      ],
+      "discriminator": [
+        42,
+        133,
+        32,
+        60,
+        171,
+        253,
+        184,
+        155
+      ],
+      "accounts": [
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "node"
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "update",
+      "docs": [
+        "Update a [MarketAccount](#market-account)'s configurations."
+      ],
+      "discriminator": [
+        219,
+        200,
+        88,
+        176,
+        158,
+        63,
+        253,
+        127
+      ],
+      "accounts": [
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "access_key"
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "market"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "job_expiration",
+          "type": "i64"
+        },
+        {
+          "name": "job_price",
+          "type": "u64"
+        },
+        {
+          "name": "job_type",
+          "type": "u8"
+        },
+        {
+          "name": "node_stake_minimum",
+          "type": "u128"
+        },
+        {
+          "name": "job_timeout",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "work",
+      "docs": [
+        "Enters the [MarketAccount](#market-account) queue, or create a [RunAccount](#run-account)."
+      ],
+      "discriminator": [
+        15,
+        67,
+        45,
+        195,
+        215,
+        137,
+        229,
+        47
+      ],
+      "accounts": [
+        {
+          "name": "run",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "stake"
+        },
+        {
+          "name": "nft"
+        },
+        {
+          "name": "metadata"
+        },
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "stake"
+          ]
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "JobAccount",
+      "discriminator": [
+        91,
+        16,
+        162,
+        5,
+        45,
+        210,
+        125,
+        65
+      ]
+    },
+    {
+      "name": "MarketAccount",
+      "discriminator": [
+        201,
+        78,
+        187,
+        225,
+        240,
+        198,
+        201,
+        251
+      ]
+    },
+    {
+      "name": "MarketSettingsAccount",
+      "discriminator": [
+        93,
+        239,
+        237,
+        124,
+        189,
+        185,
+        255,
+        195
+      ]
+    },
+    {
+      "name": "RunAccount",
+      "discriminator": [
+        194,
+        169,
+        110,
+        230,
+        235,
+        11,
+        225,
+        22
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidMarketAccount",
+      "msg": "This market account is not valid."
+    },
+    {
+      "code": 6001,
+      "name": "MarketInWrongState",
+      "msg": "This market does not have the right status."
+    },
+    {
+      "code": 6002,
+      "name": "NotInMarketQueue",
+      "msg": "Account cannot be find account in market queue."
+    },
+    {
+      "code": 6003,
+      "name": "MarketSettingsMissing",
+      "msg": "This market has settings that must be closed with it."
+    },
+    {
+      "code": 6004,
+      "name": "InvalidJobAccount",
+      "msg": "This job account is not valid."
+    },
+    {
+      "code": 6005,
+      "name": "JobInWrongState",
+      "msg": "This job does not have the right status."
+    },
+    {
+      "code": 6006,
+      "name": "JobNotExpired",
+      "msg": "The job has not yet expired."
+    },
+    {
+      "code": 6007,
+      "name": "JobResultNull",
+      "msg": "The job result can not be null."
+    },
+    {
+      "code": 6008,
+      "name": "JobInvalidProject",
+      "msg": "The job has a different project owner."
+    },
+    {
+      "code": 6009,
+      "name": "JobTimeoutNotGreater",
+      "msg": "The new job timeout should be larger than the current one."
+    },
+    {
+      "code": 6010,
+      "name": "JobInvalidRunAccount",
+      "msg": "The run account does not match the job."
+    },
+    {
+      "code": 6011,
+      "name": "JobResultsAlreadySet",
+      "msg": "The job results are already set."
+    },
+    {
+      "code": 6012,
+      "name": "NodeQueueDoesNotMatch",
+      "msg": "This node queue does not match."
+    },
+    {
+      "code": 6013,
+      "name": "NodeStakeUnauthorized",
+      "msg": "This node is not authorizing this stake."
+    },
+    {
+      "code": 6014,
+      "name": "NodeNotEnoughStake",
+      "msg": "This node has not staked enough tokens."
+    },
+    {
+      "code": 6015,
+      "name": "NodeAlreadyQueued",
+      "msg": "This node is already present in the queue."
+    },
+    {
+      "code": 6016,
+      "name": "NodeNftWrongMetadata",
+      "msg": "This metadata does not have the correct address."
+    },
+    {
+      "code": 6017,
+      "name": "NodeNftWrongOwner",
+      "msg": "This NFT is not owned by this node."
+    },
+    {
+      "code": 6018,
+      "name": "NodeNftInvalidAmount",
+      "msg": "Access NFT amount cannot be 0."
+    },
+    {
+      "code": 6019,
+      "name": "NodeKeyInvalidCollection",
+      "msg": "This access key does not belong to a verified collection."
+    },
+    {
+      "code": 6020,
+      "name": "AccessKeyMissing",
+      "msg": "This market requires an access key NFT."
+    },
+    {
+      "code": 6021,
+      "name": "AccessNftWrongOwner",
+      "msg": "This access key NFT is not owned by the signer."
+    },
+    {
+      "code": 6022,
+      "name": "AccessNftInvalidAmount",
+      "msg": "Access key NFT amount cannot be 0."
+    },
+    {
+      "code": 6023,
+      "name": "AccessKeyInvalidCollection",
+      "msg": "This access key NFT does not belong to the verified collection."
+    }
+  ],
+  "types": [
+    {
+      "name": "JobAccount",
+      "docs": [
+        "The `JobAccount` struct holds all the information about any individual jobs."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ipfs_job",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "ipfs_result",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "node",
+            "type": "pubkey"
+          },
+          {
+            "name": "payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "project",
+            "type": "pubkey"
+          },
+          {
+            "name": "state",
+            "type": "u8"
+          },
+          {
+            "name": "time_end",
+            "type": "i64"
+          },
+          {
+            "name": "time_start",
+            "type": "i64"
+          },
+          {
+            "name": "timeout",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarketAccount",
+      "docs": [
+        "The `MarketAccount` struct holds all the information about jobs and the nodes queue."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "job_expiration",
+            "type": "i64"
+          },
+          {
+            "name": "job_price",
+            "type": "u64"
+          },
+          {
+            "name": "job_timeout",
+            "type": "i64"
+          },
+          {
+            "name": "job_type",
+            "type": "u8"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "node_access_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "node_xnos_minimum",
+            "type": "u128"
+          },
+          {
+            "name": "queue_type",
+            "type": "u8"
+          },
+          {
+            "name": "queue",
+            "type": {
+              "vec": "pubkey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarketSettingsAccount",
+      "docs": [
+        "The `MarketSettingsAccount` struct holds optional settings of a `MarketAccount`.",
+        "It lives at a PDA derived from the market, a market without one is open to all projects."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "project_access_key",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ReflectionAccount",
+      "docs": [
+        "The `ReflectionAccount` struct holds all the information on the reflection pool."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "rate",
+            "type": "u128"
+          },
+          {
+            "name": "total_reflection",
+            "type": "u128"
+          },
+          {
+            "name": "total_xnos",
+            "type": "u128"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RunAccount",
+      "docs": [
+        "The `RunAccount` struct holds temporary information that matches nodes to jobs."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "job",
+            "type": "pubkey"
+          },
+          {
+            "name": "node",
+            "type": "pubkey"
+          },
+          {
+            "name": "payer",
+            "type": "pubkey"
+          },
+          {
+            "name": "state",
+            "type": "u8"
+          },
+          {
+            "name": "time",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakeAccount",
+      "docs": [
+        "The `StakeAccount` struct holds all the information for any given stake."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "duration",
+            "type": "u64"
+          },
+          {
+            "name": "time_unstake",
+            "type": "i64"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "xnos",
+            "type": "u128"
+          }
+        ]
+      }
+    }
+  ]
+}

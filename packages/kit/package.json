@@ -40,6 +40,7 @@
     "@nosana/endpoints": "workspace:*",
     "@nosana/ipfs": "workspace:*",
     "@nosana/jobs-program": "workspace:*",
+    "@nosana/jobs-program-legacy": "workspace:*",
     "@nosana/merkle-distributor-program": "workspace:*",
     "@nosana/pools-program": "workspace:*",
     "@nosana/rewards-program": "workspace:*",
