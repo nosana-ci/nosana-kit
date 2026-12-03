@@ -22,6 +22,7 @@ export * from "./open.js";
 export * from "./quit.js";
 export * from "./quitAdmin.js";
 export * from "./recover.js";
+export * from "./rejectExtension.js";
 export * from "./setSettings.js";
 export * from "./stop.js";
 export * from "./update.js";

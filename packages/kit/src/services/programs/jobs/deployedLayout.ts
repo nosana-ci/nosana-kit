@@ -3,8 +3,7 @@ import {
   type Instruction,
   type Rpc,
   type SimulateTransactionApi,
-  type TransactionError,
-  appendTransactionMessageInstruction,
+  appendTransactionMessageInstructions,
   blockhash,
   compileTransaction,
   createTransactionMessage,
@@ -14,6 +13,7 @@ import {
   setTransactionMessageLifetimeUsingBlockhash,
 } from '@solana/kit';
 
+import type { Logger } from '../../../logger/Logger.js';
 import type { SolanaService } from '../../solana/index.js';
 import {
   type LayoutDependentInstructionName,
@@ -23,50 +23,70 @@ import {
 } from './legacyLayout.js';
 
 /**
- * Anchor's AccountNotSigner. The `fee` program reads a legacy instruction's rewards reflection
- * where it expects the `authority` signer, so this is how it rejects the `legacy` layout.
+ * The jobs program releases the kit builds for: `legacy` routes the network fee through the
+ * rewards program, `upgraded` charges it per period of run time and is the release the generated
+ * client builds.
  */
-const ACCOUNT_NOT_SIGNER = 3010;
+export type JobsProgramRelease = 'legacy' | 'upgraded';
 
 /** Never checked: the simulation replaces it with a recent blockhash. */
 const PLACEHOLDER_BLOCKHASH = blockhash('11111111111111111111111111111111');
 
 /**
- * Returns the instruction in the layout of the deployed jobs program: `instruction` itself
- * when that is the `fee` program, its `legacy` rewrite otherwise. `nosPayer` pays for the
- * simulation unless the client has a fee payer of its own.
+ * Returns the instruction in the layout of the deployed jobs program: `instruction`, which is in
+ * the `upgraded` layout, or its `legacy` rewrite. `simulationPayer` pays for the simulation unless
+ * the client has a fee payer of its own. `setup` are the instructions that run before it in its
+ * transaction, such as creating an account it pays into; they are simulated with it.
  */
 export type MatchDeployedLayout = <T extends Instruction>(
   name: LayoutDependentInstructionName,
   instruction: T,
-  nosPayer: Address
+  simulationPayer: Address,
+  setup?: readonly Instruction[]
 ) => Promise<T | LegacyLayout<T>>;
 
 /**
- * Finds the deployed layout by simulating the `legacy` rewrite of each instruction being built,
- * so callers keep working across the program upgrade without a coordinated release. Only the
- * `fee` program rejects it on `authority`; any other outcome builds the `legacy` layout. The
- * `fee` answer is kept, since the program is not downgraded.
+ * Keeps track of the deployed release, so callers keep working across the program upgrade and
+ * a rollback of it without a coordinated release. Each build is simulated in the release seen
+ * last, starting with `legacy`. When the program rejects it, the other release's build is
+ * simulated, and the release switches only when the program accepts that one. When it rejects
+ * both, the failure is not the layout's: the build of the release seen last is returned, so
+ * sending it reports the program's error.
  */
 export function createMatchDeployedLayout(
   solana: Pick<SolanaService, 'rpc' | 'feePayer'>,
-  getRewardsAccounts: () => Promise<RewardsAccounts>
+  getRewardsAccounts: () => Promise<RewardsAccounts>,
+  logger: Pick<Logger, 'info'>
 ): MatchDeployedLayout {
-  let isFeeLayout = false;
+  let deployed: JobsProgramRelease = 'legacy';
 
-  return async (name, instruction, nosPayer) => {
-    if (isFeeLayout) return instruction;
-    const legacy = toLegacyLayout(name, instruction, await getRewardsAccounts());
-    const feePayer = solana.feePayer?.address ?? nosPayer;
-    if (!(await rejectsLegacyLayout(solana.rpc, legacy, feePayer))) return legacy;
-    isFeeLayout = true;
-    return instruction;
+  return async (name, instruction, simulationPayer, setup = []) => {
+    const builds = {
+      upgraded: instruction,
+      legacy: toLegacyLayout(name, instruction, await getRewardsAccounts()),
+    };
+    const feePayer = solana.feePayer?.address ?? simulationPayer;
+
+    for (const release of [deployed, otherRelease(deployed)]) {
+      if (!(await isAccepted(solana.rpc, [...setup, builds[release]], feePayer))) continue;
+      if (release !== deployed) {
+        logger.info(`The jobs program runs the ${release} release, building for it from now on`);
+        deployed = release;
+      }
+      return builds[release];
+    }
+
+    return builds[deployed];
   };
 }
 
-async function rejectsLegacyLayout(
+function otherRelease(release: JobsProgramRelease): JobsProgramRelease {
+  return release === 'legacy' ? 'upgraded' : 'legacy';
+}
+
+async function isAccepted(
   rpc: Rpc<SimulateTransactionApi>,
-  legacy: Instruction,
+  instructions: Instruction[],
   feePayer: Address
 ): Promise<boolean> {
   const message = pipe(
@@ -77,7 +97,7 @@ async function rejectsLegacyLayout(
         { blockhash: PLACEHOLDER_BLOCKHASH, lastValidBlockHeight: 0n },
         m
       ),
-    (m) => appendTransactionMessageInstruction(legacy, m)
+    (m) => appendTransactionMessageInstructions(instructions, m)
   );
   const { value } = await rpc
     .simulateTransaction(getBase64EncodedWireTransaction(compileTransaction(message)), {
@@ -86,16 +106,5 @@ async function rejectsLegacyLayout(
       replaceRecentBlockhash: true,
     })
     .send();
-  return value.err !== null && isAccountNotSigner(value.err);
-}
-
-function isAccountNotSigner(error: TransactionError): boolean {
-  if (typeof error !== 'object' || !('InstructionError' in error)) return false;
-  const [, instructionError] = error.InstructionError;
-  return (
-    typeof instructionError === 'object' &&
-    'Custom' in instructionError &&
-    // typed as a number, but the RPC delivers it as a bigint
-    Number(instructionError.Custom) === ACCOUNT_NOT_SIGNER
-  );
+  return value.err === null;
 }

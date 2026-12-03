@@ -419,23 +419,26 @@ async extend(params: {
   job: Address,
   timeout: number | bigint,
   payer?: TransactionSigner
-}): Promise<Instruction>
+}): Promise<Instruction[]>
 ```
 
-Extend an existing job's timeout by adding the specified amount to the current timeout.
+Extend a running job's timeout by adding the specified amount to the current timeout. A queued
+job, which has no run yet, can not be extended. The jobs program pays the node for the time it
+worked, so when the node has no NOS account yet the extend is preceded by its creation: send the
+instructions together, in one transaction.
 
 ```typescript
 // Set wallet first
 client.wallet = yourWallet;
 
 // Extend job timeout by 1800 seconds (30 minutes)
-const instruction = await client.jobs.extend({
+const instructions = await client.jobs.extend({
   job: address('job-address'),
   timeout: 1800, // Additional seconds to add
 });
 
-// Submit the instruction
-await client.solana.buildSignAndSend(instruction);
+// Submit the instructions in one transaction
+await client.solana.buildSignAndSend(instructions);
 ```
 
 #### Delist a Job

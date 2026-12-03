@@ -11,6 +11,7 @@ import {
   createAccountIndicesVisitor,
   injectAccountIndicesIntoFiles,
 } from './utils/generate-account-indices-visitor.ts';
+import { renderIdlConstants } from './utils/render-idl-constants.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -59,6 +60,7 @@ async function main() {
   processEnumsInDirectory(jobsPath);
   const accountIndices = codamaJobs.accept(createAccountIndicesVisitor());
   injectAccountIndicesIntoFiles(jobsPath, accountIndices);
+  renderIdlConstants(anchorJobsIdl.constants, jobsPath);
 
   const codamaStaking = createFromRoot(rootNodeFromAnchor(anchorStakingIdl as AnchorIdl));
 
@@ -69,6 +71,7 @@ async function main() {
   processEnumsInDirectory(stakingPath);
   const stakingAccountIndices = codamaStaking.accept(createAccountIndicesVisitor());
   injectAccountIndicesIntoFiles(stakingPath, stakingAccountIndices);
+  renderIdlConstants(anchorStakingIdl.constants, stakingPath);
 
   const codamaMerkleDistributor = createFromRoot(
     rootNodeFromAnchor(merkleDistributorIdl as AnchorIdl)
@@ -88,6 +91,7 @@ async function main() {
   processEnumsInDirectory(merkleDistributorPath);
   const merkleAccountIndices = codamaMerkleDistributor.accept(createAccountIndicesVisitor());
   injectAccountIndicesIntoFiles(merkleDistributorPath, merkleAccountIndices);
+  renderIdlConstants(merkleDistributorIdl.constants, merkleDistributorPath);
 
   const codamaRewards = createFromRoot(rootNodeFromAnchor(anchorRewardsIdl as AnchorIdl));
 
@@ -98,6 +102,7 @@ async function main() {
   processEnumsInDirectory(rewardsPath);
   const rewardsAccountIndices = codamaRewards.accept(createAccountIndicesVisitor());
   injectAccountIndicesIntoFiles(rewardsPath, rewardsAccountIndices);
+  renderIdlConstants(anchorRewardsIdl.constants, rewardsPath);
 
   const codamaPools = createFromRoot(rootNodeFromAnchor(anchorPoolsIdl as AnchorIdl));
 
@@ -108,6 +113,7 @@ async function main() {
   processEnumsInDirectory(poolsPath);
   const poolsAccountIndices = codamaPools.accept(createAccountIndicesVisitor());
   injectAccountIndicesIntoFiles(poolsPath, poolsAccountIndices);
+  renderIdlConstants(anchorPoolsIdl.constants, poolsPath);
 
   console.log('✅ Client generation, enum conversion, and account indices complete!');
 }

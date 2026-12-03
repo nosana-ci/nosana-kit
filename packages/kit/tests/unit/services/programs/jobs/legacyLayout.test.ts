@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { type Address, type Instruction, AccountRole } from '@solana/kit';
+import { TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
 import {
   ASSIGN_INSTRUCTION_ACCOUNTS,
   EXTEND_INSTRUCTION_ACCOUNTS,
@@ -8,12 +9,12 @@ import {
 
 import {
   type LayoutDependentInstructionName,
-  toFeeLayout,
   toLegacyLayout,
+  toUpgradedLayout,
 } from '../../../../../src/services/programs/jobs/legacyLayout.js';
 import { AddressFactory } from '../../../setup/index.js';
 
-// The account order of the jobs program before the fee release (IDL v2.2.12).
+// The account order of the jobs program before the upgrade (IDL v2.2.12).
 const LEGACY_ACCOUNT_ORDER: Record<LayoutDependentInstructionName, string[]> = {
   list: [
     'job',
@@ -64,14 +65,26 @@ const LEGACY_ACCOUNT_ORDER: Record<LayoutDependentInstructionName, string[]> = {
   ],
 };
 
-const FEE_LAYOUT_ACCOUNTS = {
+const UPGRADED_LAYOUT_ACCOUNTS = {
   list: LIST_INSTRUCTION_ACCOUNTS,
   assign: ASSIGN_INSTRUCTION_ACCOUNTS,
   extend: EXTEND_INSTRUCTION_ACCOUNTS,
 };
 
-const ALL_NAMES = [...new Set(Object.values(LEGACY_ACCOUNT_ORDER).flat())];
-const ADDRESS_OF = new Map(ALL_NAMES.map((name, i) => [name, AddressFactory.create(500 + i)]));
+const ALL_NAMES = [
+  ...new Set([
+    ...Object.values(LEGACY_ACCOUNT_ORDER).flat(),
+    ...Object.values(UPGRADED_LAYOUT_ACCOUNTS).flatMap(Object.keys),
+  ]),
+];
+// The layouts are told apart by where the token program sits, so it keeps its real address.
+const ADDRESS_OF = new Map(
+  ALL_NAMES.map((name, i) => [
+    name,
+    name === 'tokenProgram' ? TOKEN_PROGRAM_ADDRESS : AddressFactory.create(500 + i),
+  ])
+);
+const PROGRAM = AddressFactory.create(1);
 const NAME_OF = new Map([...ADDRESS_OF].map(([name, address]) => [address, name]));
 
 const REWARDS = {
@@ -80,25 +93,28 @@ const REWARDS = {
   rewardsProgram: ADDRESS_OF.get('rewardsProgram')!,
 };
 
-function feeLayoutInstruction(name: LayoutDependentInstructionName): Instruction {
-  const accounts = Object.keys(FEE_LAYOUT_ACCOUNTS[name]).map((account) => ({
-    address: ADDRESS_OF.get(account) as Address,
+function upgradedLayoutInstruction(
+  name: LayoutDependentInstructionName,
+  addressOf: (account: string) => Address = (account) => ADDRESS_OF.get(account) as Address
+): Instruction {
+  const accounts = Object.keys(UPGRADED_LAYOUT_ACCOUNTS[name]).map((account) => ({
+    address: addressOf(account),
     role: AccountRole.READONLY,
   }));
-  return { programAddress: AddressFactory.create(1), accounts, data: new Uint8Array([7]) };
+  return { programAddress: PROGRAM, accounts, data: new Uint8Array([7]) };
 }
 
 const accountNames = (instruction: Pick<Instruction, 'accounts'>) =>
   (instruction.accounts ?? []).map(({ address }) => NAME_OF.get(address));
 
 describe.each(['list', 'assign', 'extend'] as const)('%s layouts', (name) => {
-  it('rewrites the fee layout into the legacy account order', () => {
-    const legacy = toLegacyLayout(name, feeLayoutInstruction(name), REWARDS);
+  it('rewrites the upgraded layout into the legacy account order', () => {
+    const legacy = toLegacyLayout(name, upgradedLayoutInstruction(name), REWARDS);
     expect(accountNames(legacy)).toEqual(LEGACY_ACCOUNT_ORDER[name]);
   });
 
   it('marks the inserted rewards reflection and vault writable', () => {
-    const legacy = toLegacyLayout(name, feeLayoutInstruction(name), REWARDS);
+    const legacy = toLegacyLayout(name, upgradedLayoutInstruction(name), REWARDS);
     const role = (account: string) =>
       legacy.accounts.find(({ address }) => address === ADDRESS_OF.get(account))?.role;
     expect(role('rewardsReflection')).toBe(AccountRole.WRITABLE);
@@ -107,17 +123,27 @@ describe.each(['list', 'assign', 'extend'] as const)('%s layouts', (name) => {
   });
 
   it('keeps the instruction data', () => {
-    const fee = feeLayoutInstruction(name);
-    expect(toLegacyLayout(name, fee, REWARDS).data).toBe(fee.data);
+    const upgraded = upgradedLayoutInstruction(name);
+    expect(toLegacyLayout(name, upgraded, REWARDS).data).toBe(upgraded.data);
   });
 
-  it('rewrites a legacy instruction back into the fee layout', () => {
-    const fee = feeLayoutInstruction(name);
-    expect(toFeeLayout(name, toLegacyLayout(name, fee, REWARDS))).toEqual(fee);
+  it('rewrites a legacy instruction back into the upgraded layout, its missing accounts as not passed', () => {
+    const legacy = toLegacyLayout(name, upgradedLayoutInstruction(name), REWARDS);
+    const notPassed = upgradedLayoutInstruction(name, (account) =>
+      LEGACY_ACCOUNT_ORDER[name].includes(account) ? (ADDRESS_OF.get(account) as Address) : PROGRAM
+    );
+    expect(toUpgradedLayout(name, legacy)).toEqual(notPassed);
   });
 
-  it('leaves a fee layout instruction unchanged', () => {
-    const fee = feeLayoutInstruction(name);
-    expect(toFeeLayout(name, fee)).toBe(fee);
+  it('leaves an upgraded layout instruction unchanged', () => {
+    const upgraded = upgradedLayoutInstruction(name);
+    expect(toUpgradedLayout(name, upgraded)).toBe(upgraded);
   });
+});
+
+it('only drops the accounts of a period from a legacy extend', () => {
+  const missing = Object.keys(EXTEND_INSTRUCTION_ACCOUNTS).filter(
+    (account) => !LEGACY_ACCOUNT_ORDER.extend.includes(account)
+  );
+  expect(missing).toEqual(['run', 'nodeUser', 'feeVault']);
 });

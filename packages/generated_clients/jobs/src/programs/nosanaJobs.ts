@@ -30,6 +30,7 @@ import {
   type ParsedQuitAdminInstruction,
   type ParsedQuitInstruction,
   type ParsedRecoverInstruction,
+  type ParsedRejectExtensionInstruction,
   type ParsedSetSettingsInstruction,
   type ParsedStopInstruction,
   type ParsedUpdateInstruction,
@@ -117,6 +118,7 @@ export const NosanaJobsInstruction = {
   Quit: "Quit",
   QuitAdmin: "QuitAdmin",
   Recover: "Recover",
+  RejectExtension: "RejectExtension",
   SetSettings: "SetSettings",
   Stop: "Stop",
   Update: "Update",
@@ -308,6 +310,17 @@ export function identifyNosanaJobsInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([103, 229, 117, 220, 156, 164, 244, 241]),
+      ),
+      0,
+    )
+  ) {
+    return NosanaJobsInstruction.RejectExtension;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([123, 181, 85, 122, 226, 162, 130, 249]),
       ),
       0,
@@ -404,6 +417,9 @@ export type ParsedNosanaJobsInstruction<
   | ({
       instructionType: typeof NosanaJobsInstruction.Recover;
     } & ParsedRecoverInstruction<TProgram>)
+  | ({
+      instructionType: typeof NosanaJobsInstruction.RejectExtension;
+    } & ParsedRejectExtensionInstruction<TProgram>)
   | ({
       instructionType: typeof NosanaJobsInstruction.SetSettings;
     } & ParsedSetSettingsInstruction<TProgram>)

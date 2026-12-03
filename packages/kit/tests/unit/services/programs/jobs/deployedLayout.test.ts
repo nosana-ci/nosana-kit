@@ -2,24 +2,28 @@ import { describe, it, expect, vi } from 'vitest';
 import { type Address, type Instruction, AccountRole, getAddressEncoder } from '@solana/kit';
 import { LIST_INSTRUCTION_ACCOUNTS } from '@nosana/jobs-program';
 
-import { createMatchDeployedLayout } from '../../../../../src/services/programs/jobs/deployedLayout.js';
+import {
+  type JobsProgramRelease,
+  createMatchDeployedLayout,
+} from '../../../../../src/services/programs/jobs/deployedLayout.js';
 import { AddressFactory } from '../../../setup/index.js';
 
-const LEGACY_ACCOUNT_COUNT = Object.keys(LIST_INSTRUCTION_ACCOUNTS).length + 3;
+const UPGRADED_ACCOUNT_COUNT = Object.keys(LIST_INSTRUCTION_ACCOUNTS).length;
+const LEGACY_ACCOUNT_COUNT = UPGRADED_ACCOUNT_COUNT + 3;
 
-// The RPC delivers custom program error codes as bigints.
-const REJECTED_BY_FEE_PROGRAM = { InstructionError: [0, { Custom: 3010n }] };
-const OTHER_PROGRAM_ERROR = { InstructionError: [0, { Custom: 3012n }] };
+// What a program answers to a layout it does not take, and to a failure of its own.
+const WRONG_LAYOUT = { InstructionError: [0, { Custom: 3010n }] };
 const NO_FUNDS_FOR_FEE = 'InsufficientFundsForFee';
 
 const FEE_PAYER = AddressFactory.create(900);
+const REWARDS_REFLECTION = AddressFactory.create(901);
 const rewards = async () => ({
-  rewardsReflection: AddressFactory.create(901),
+  rewardsReflection: REWARDS_REFLECTION,
   rewardsVault: AddressFactory.create(902),
   rewardsProgram: AddressFactory.create(903),
 });
 
-function feeLayoutList(): Instruction {
+function upgradedList(): Instruction {
   const accounts = Object.keys(LIST_INSTRUCTION_ACCOUNTS).map((_, i) => ({
     address: AddressFactory.create(600 + i),
     role: AccountRole.WRITABLE,
@@ -27,92 +31,128 @@ function feeLayoutList(): Instruction {
   return { programAddress: AddressFactory.create(1), accounts, data: new Uint8Array([7]) };
 }
 
-/**
- * An RPC whose simulations end with the given errors, the last one repeating. An `Error`
- * is thrown by the RPC call itself.
- */
-function rpcSimulating(...errors: unknown[]) {
-  let call = 0;
-  const simulateTransaction = vi.fn(() => ({
-    send: async () => {
-      const err = errors[Math.min(call++, errors.length - 1)];
-      if (err instanceof Error) throw err;
-      return { value: { err } };
-    },
-  }));
-  return { solana: { rpc: { simulateTransaction } } as never, simulateTransaction };
+/** Whether a simulated wire transaction names `account`. */
+function names(wire: string, account: Address): boolean {
+  return Buffer.from(wire, 'base64').includes(Buffer.from(getAddressEncoder().encode(account)));
 }
 
-/** Whether the simulated transaction names `account`, e.g. as its fee payer. */
-function simulatedWith(simulateTransaction: ReturnType<typeof vi.fn>, account: Address) {
-  const wire = Buffer.from(simulateTransaction.mock.calls[0][0] as string, 'base64');
-  return wire.includes(Buffer.from(getAddressEncoder().encode(account)));
+/**
+ * An RPC whose program accepts only the layout of the `deployed` release, which a test may
+ * change to upgrade or roll back the program. `failure` fails every simulation for a reason of
+ * its own, an `Error` is thrown by the RPC call itself.
+ */
+function deployedProgram(initial: JobsProgramRelease) {
+  const program = { deployed: initial, failure: undefined as unknown };
+  const simulateTransaction = vi.fn((wire: string) => ({
+    send: async () => {
+      if (program.failure instanceof Error) throw program.failure;
+      if (program.failure) return { value: { err: program.failure } };
+      const release = names(wire, REWARDS_REFLECTION) ? 'legacy' : 'upgraded';
+      return { value: { err: release === program.deployed ? null : WRONG_LAYOUT } };
+    },
+  }));
+  const solana = { rpc: { simulateTransaction } } as never;
+  const logger = { info: vi.fn() };
+  return {
+    program,
+    simulateTransaction,
+    logger,
+    match: createMatchDeployedLayout(solana, rewards, logger),
+  };
 }
 
 describe('createMatchDeployedLayout', () => {
-  it('returns the legacy layout while the program accepts it, asking on every build', async () => {
-    const { solana, simulateTransaction } = rpcSimulating(null);
-    const match = createMatchDeployedLayout(solana, rewards);
+  it('builds the legacy layout while the legacy program runs, simulating each build once', async () => {
+    const { match, simulateTransaction } = deployedProgram('legacy');
 
-    const instruction = await match('list', feeLayoutList(), FEE_PAYER);
-    expect(instruction.accounts).toHaveLength(LEGACY_ACCOUNT_COUNT);
-    await match('list', feeLayoutList(), FEE_PAYER);
+    expect((await match('list', upgradedList(), FEE_PAYER)).accounts).toHaveLength(
+      LEGACY_ACCOUNT_COUNT
+    );
+    await match('list', upgradedList(), FEE_PAYER);
     expect(simulateTransaction).toHaveBeenCalledTimes(2);
   });
 
-  it.each([
-    ['an instruction error of its own', OTHER_PROGRAM_ERROR],
-    ['a transaction error', NO_FUNDS_FOR_FEE],
-  ])('builds the legacy layout on %s, and asks again next time', async (_, error) => {
-    const { solana, simulateTransaction } = rpcSimulating(error, REJECTED_BY_FEE_PROGRAM);
-    const match = createMatchDeployedLayout(solana, rewards);
+  it('switches to the upgraded layout once the program only accepts that one', async () => {
+    const { match, simulateTransaction, logger } = deployedProgram('upgraded');
 
-    const instruction = await match('list', feeLayoutList(), FEE_PAYER);
-    expect(instruction.accounts).toHaveLength(LEGACY_ACCOUNT_COUNT);
-
-    const fee = feeLayoutList();
-    expect(await match('list', fee, FEE_PAYER)).toBe(fee);
+    const upgraded = upgradedList();
+    expect(await match('list', upgraded, FEE_PAYER)).toBe(upgraded);
     expect(simulateTransaction).toHaveBeenCalledTimes(2);
+    expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('upgraded'));
+
+    await match('list', upgradedList(), FEE_PAYER);
+    expect(simulateTransaction).toHaveBeenCalledTimes(3);
   });
 
-  it('returns the fee layout once the program rejects the legacy one', async () => {
-    const { solana } = rpcSimulating(REJECTED_BY_FEE_PROGRAM);
-    const match = createMatchDeployedLayout(solana, rewards);
+  it('switches back to the legacy layout when the program is rolled back', async () => {
+    const { match, program } = deployedProgram('upgraded');
+    await match('list', upgradedList(), FEE_PAYER);
 
-    const fee = feeLayoutList();
-    expect(await match('list', fee, FEE_PAYER)).toBe(fee);
+    program.deployed = 'legacy';
+    expect((await match('list', upgradedList(), FEE_PAYER)).accounts).toHaveLength(
+      LEGACY_ACCOUNT_COUNT
+    );
+
+    program.deployed = 'upgraded';
+    const upgraded = upgradedList();
+    expect(await match('list', upgraded, FEE_PAYER)).toBe(upgraded);
   });
 
-  it('stops simulating after the fee layout is found', async () => {
-    const { solana, simulateTransaction } = rpcSimulating(REJECTED_BY_FEE_PROGRAM);
-    const match = createMatchDeployedLayout(solana, rewards);
+  it('keeps the release when the program rejects both layouts for a reason of its own', async () => {
+    const { match, program, simulateTransaction } = deployedProgram('upgraded');
+    await match('list', upgradedList(), FEE_PAYER);
 
-    await match('list', feeLayoutList(), FEE_PAYER);
-    await match('extend', feeLayoutList(), FEE_PAYER);
+    program.failure = NO_FUNDS_FOR_FEE;
+    const upgraded = upgradedList();
+    expect(await match('list', upgraded, FEE_PAYER)).toBe(upgraded);
+
+    program.failure = undefined;
+    simulateTransaction.mockClear();
+    await match('list', upgradedList(), FEE_PAYER);
     expect(simulateTransaction).toHaveBeenCalledTimes(1);
   });
 
-  it('lets the NOS payer pay for the simulation', async () => {
-    const { solana, simulateTransaction } = rpcSimulating(null);
-    await createMatchDeployedLayout(solana, rewards)('list', feeLayoutList(), FEE_PAYER);
-    expect(simulatedWith(simulateTransaction, FEE_PAYER)).toBe(true);
+  it('passes on an error of the RPC itself', async () => {
+    const { match, program } = deployedProgram('legacy');
+    program.failure = new Error('connection refused');
+
+    await expect(match('list', upgradedList(), FEE_PAYER)).rejects.toThrow('connection refused');
+  });
+
+  it('lets the given payer pay for the simulation', async () => {
+    const { match, simulateTransaction } = deployedProgram('legacy');
+    await match('list', upgradedList(), FEE_PAYER);
+    expect(names(simulateTransaction.mock.calls[0][0], FEE_PAYER)).toBe(true);
   });
 
   it("lets the client's own fee payer pay for the simulation", async () => {
-    const { simulateTransaction } = rpcSimulating(null);
+    const { simulateTransaction } = deployedProgram('legacy');
     const clientFeePayer = AddressFactory.create(904);
     const solana = { rpc: { simulateTransaction }, feePayer: { address: clientFeePayer } } as never;
 
-    await createMatchDeployedLayout(solana, rewards)('list', feeLayoutList(), FEE_PAYER);
-    expect(simulatedWith(simulateTransaction, clientFeePayer)).toBe(true);
-    expect(simulatedWith(simulateTransaction, FEE_PAYER)).toBe(false);
+    await createMatchDeployedLayout(solana, rewards, { info: vi.fn() })(
+      'list',
+      upgradedList(),
+      FEE_PAYER
+    );
+    expect(names(simulateTransaction.mock.calls[0][0], clientFeePayer)).toBe(true);
+    expect(names(simulateTransaction.mock.calls[0][0], FEE_PAYER)).toBe(false);
+  });
+
+  it('simulates a build after the setup that runs before it in its transaction', async () => {
+    const { match, simulateTransaction } = deployedProgram('legacy');
+    const setupProgram = AddressFactory.create(905);
+
+    await match('list', upgradedList(), FEE_PAYER, [
+      { programAddress: setupProgram, data: new Uint8Array([1]) },
+    ]);
+    expect(names(simulateTransaction.mock.calls[0][0], setupProgram)).toBe(true);
   });
 
   it('simulates without signatures against a recent blockhash', async () => {
-    const { solana, simulateTransaction } = rpcSimulating(null);
-    const match = createMatchDeployedLayout(solana, rewards);
+    const { match, simulateTransaction } = deployedProgram('legacy');
 
-    await match('list', feeLayoutList(), FEE_PAYER);
+    await match('list', upgradedList(), FEE_PAYER);
     expect(simulateTransaction).toHaveBeenCalledWith(expect.any(String), {
       encoding: 'base64',
       sigVerify: false,

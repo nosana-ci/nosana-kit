@@ -555,7 +555,7 @@
     {
       "name": "extend",
       "docs": [
-        "Extend a job timeout"
+        "Extend a running job: pay the node for the time worked and start a new period."
       ],
       "discriminator": [
         228,
@@ -570,7 +570,10 @@
       "accounts": [
         {
           "name": "job",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "run"
+          ]
         },
         {
           "name": "market",
@@ -600,6 +603,17 @@
         {
           "name": "token_program",
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "run"
+        },
+        {
+          "name": "node_user",
+          "writable": true
+        },
+        {
+          "name": "fee_vault",
+          "writable": true
         }
       ],
       "args": [
@@ -1018,6 +1032,39 @@
       "args": []
     },
     {
+      "name": "reject_extension",
+      "docs": [
+        "Reject further extensions of a running job, as the node."
+      ],
+      "discriminator": [
+        103,
+        229,
+        117,
+        220,
+        156,
+        164,
+        244,
+        241
+      ],
+      "accounts": [
+        {
+          "name": "job",
+          "writable": true,
+          "relations": [
+            "run"
+          ]
+        },
+        {
+          "name": "run"
+        },
+        {
+          "name": "authority",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "set_settings",
       "docs": [
         "Create or update the [MarketSettingsAccount](#market-settings-account) of a market."
@@ -1392,6 +1439,16 @@
       "code": 6023,
       "name": "AccessKeyInvalidCollection",
       "msg": "This access key NFT does not belong to the verified collection."
+    },
+    {
+      "code": 6024,
+      "name": "JobTimeoutTooLarge",
+      "msg": "The job timeout exceeds the market's maximum job timeout."
+    },
+    {
+      "code": 6025,
+      "name": "JobExtensionRejected",
+      "msg": "The node rejected further extensions of this job."
     }
   ],
   "types": [
@@ -1460,10 +1517,17 @@
           {
             "name": "fee_fraction",
             "docs": [
-              "The `JOB_FEE_FRACTION` the job was created with. It must stay the last field: it takes a",
-              "padding byte of the account, so jobs created before it existed read `0` and pay no fee."
+              "The fields below take padding bytes of the account, jobs created before them read zero."
             ],
             "type": "u8"
+          },
+          {
+            "name": "extension_rejected",
+            "type": "bool"
+          },
+          {
+            "name": "time_paid",
+            "type": "u32"
           }
         ]
       }
@@ -1610,6 +1674,17 @@
           }
         ]
       }
+    }
+  ],
+  "constants": [
+    {
+      "name": "FEE_WALLET",
+      "docs": [
+        "Owner of the NOS token account the network fee is paid into. It is published in the IDL, so",
+        "clients derive the fee vault from the program rather than keep their own copy of the address."
+      ],
+      "type": "pubkey",
+      "value": "nwfFYMzjuwCmzgGmtGNDrUjMHGuYtp9S4ecS9pznMpb"
     }
   ]
 }

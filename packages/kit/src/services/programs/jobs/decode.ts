@@ -11,13 +11,14 @@ import {
   parseListInstruction,
   parseOpenInstruction,
   parseQuitInstruction,
+  parseRejectExtensionInstruction,
   parseSetSettingsInstruction,
   parseStopInstruction,
   parseWorkInstruction,
 } from '@nosana/jobs-program';
 import type { JobsInstructionName } from './computeUnits.generated.js';
 import { getJobsInstructionName } from './discriminators.js';
-import { isLayoutDependent, toFeeLayout } from './legacyLayout.js';
+import { isLayoutDependent, toUpgradedLayout } from './legacyLayout.js';
 
 /** A decoded jobs instruction: its name plus its labelled accounts and arguments. */
 export interface DecodedJobsInstruction {
@@ -56,6 +57,7 @@ const PARSERS: Record<JobsInstructionName, InstructionParser> = {
   setSettings: parseSetSettingsInstruction as unknown as InstructionParser,
   closeSettings: parseCloseSettingsInstruction as unknown as InstructionParser,
   end: parseEndInstruction as unknown as InstructionParser,
+  rejectExtension: parseRejectExtensionInstruction as unknown as InstructionParser,
 };
 
 /**
@@ -78,7 +80,7 @@ export function decodeJobsInstruction(
   if (!name) return undefined;
   try {
     const parsed = PARSERS[name](
-      isLayoutDependent(name) ? toFeeLayout(name, instruction) : instruction
+      isLayoutDependent(name) ? toUpgradedLayout(name, instruction) : instruction
     );
     const accounts: Record<string, Address> = {};
     for (const [role, meta] of Object.entries(parsed.accounts)) {

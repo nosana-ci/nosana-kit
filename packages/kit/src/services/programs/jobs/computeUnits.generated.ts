@@ -8,7 +8,7 @@
  * which measures each instruction's real `unitsConsumed` against a local validator
  * (see packages/scenario/scripts/measure-compute-units.ts) and applies a margin.
  *
- * measuredAt: 2026-06-18T06:08:49.565Z
+ * measuredAt: 2026-12-03T13:36:31.561Z
  * margin: max of 3 samples + 20%, rounded up to 1,000 CU
  */
 
@@ -20,7 +20,7 @@
  */
 export const JOBS_COMPUTE_UNITS = {
   open: 37000, // measured
-  list: 23000, // measured
+  list: 26000, // measured
   assign: 30000, // measured
   work: 17000, // measured
   complete: 5000, // measured
@@ -31,8 +31,9 @@ export const JOBS_COMPUTE_UNITS = {
   delist: 13000, // measured
   close: 26000, // measured
   end: 16000, // measured
-  setSettings: 11000, // measured
-  closeSettings: 6000, // measured
+  setSettings: 16000, // measured
+  closeSettings: 11000, // measured
+  rejectExtension: 5000, // measured
 } as const;
 
 /**

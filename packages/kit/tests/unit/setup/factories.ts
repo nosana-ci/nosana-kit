@@ -207,7 +207,6 @@ export class MockClientFactory {
           stakeAddress: validAddr,
           poolsAddress: validAddr,
           merkleDistributorAddress: validAddr,
-          feeWalletAddress: validAddr,
         },
       },
       logger: {

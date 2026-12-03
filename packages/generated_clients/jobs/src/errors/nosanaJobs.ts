@@ -62,6 +62,10 @@ export const NOSANA_JOBS_ERROR__ACCESS_NFT_WRONG_OWNER = 0x1785; // 6021
 export const NOSANA_JOBS_ERROR__ACCESS_NFT_INVALID_AMOUNT = 0x1786; // 6022
 /** AccessKeyInvalidCollection: This access key NFT does not belong to the verified collection. */
 export const NOSANA_JOBS_ERROR__ACCESS_KEY_INVALID_COLLECTION = 0x1787; // 6023
+/** JobTimeoutTooLarge: The job timeout exceeds the market's maximum job timeout. */
+export const NOSANA_JOBS_ERROR__JOB_TIMEOUT_TOO_LARGE = 0x1788; // 6024
+/** JobExtensionRejected: The node rejected further extensions of this job. */
+export const NOSANA_JOBS_ERROR__JOB_EXTENSION_REJECTED = 0x1789; // 6025
 
 export type NosanaJobsError =
   | typeof NOSANA_JOBS_ERROR__ACCESS_KEY_INVALID_COLLECTION
@@ -70,6 +74,7 @@ export type NosanaJobsError =
   | typeof NOSANA_JOBS_ERROR__ACCESS_NFT_WRONG_OWNER
   | typeof NOSANA_JOBS_ERROR__INVALID_JOB_ACCOUNT
   | typeof NOSANA_JOBS_ERROR__INVALID_MARKET_ACCOUNT
+  | typeof NOSANA_JOBS_ERROR__JOB_EXTENSION_REJECTED
   | typeof NOSANA_JOBS_ERROR__JOB_INVALID_PROJECT
   | typeof NOSANA_JOBS_ERROR__JOB_INVALID_RUN_ACCOUNT
   | typeof NOSANA_JOBS_ERROR__JOB_IN_WRONG_STATE
@@ -77,6 +82,7 @@ export type NosanaJobsError =
   | typeof NOSANA_JOBS_ERROR__JOB_RESULT_NULL
   | typeof NOSANA_JOBS_ERROR__JOB_RESULTS_ALREADY_SET
   | typeof NOSANA_JOBS_ERROR__JOB_TIMEOUT_NOT_GREATER
+  | typeof NOSANA_JOBS_ERROR__JOB_TIMEOUT_TOO_LARGE
   | typeof NOSANA_JOBS_ERROR__MARKET_IN_WRONG_STATE
   | typeof NOSANA_JOBS_ERROR__MARKET_SETTINGS_MISSING
   | typeof NOSANA_JOBS_ERROR__NODE_ALREADY_QUEUED
@@ -98,6 +104,7 @@ if (process.env.NODE_ENV !== "production") {
     [NOSANA_JOBS_ERROR__ACCESS_NFT_WRONG_OWNER]: `This access key NFT is not owned by the signer.`,
     [NOSANA_JOBS_ERROR__INVALID_JOB_ACCOUNT]: `This job account is not valid.`,
     [NOSANA_JOBS_ERROR__INVALID_MARKET_ACCOUNT]: `This market account is not valid.`,
+    [NOSANA_JOBS_ERROR__JOB_EXTENSION_REJECTED]: `The node rejected further extensions of this job.`,
     [NOSANA_JOBS_ERROR__JOB_INVALID_PROJECT]: `The job has a different project owner.`,
     [NOSANA_JOBS_ERROR__JOB_INVALID_RUN_ACCOUNT]: `The run account does not match the job.`,
     [NOSANA_JOBS_ERROR__JOB_IN_WRONG_STATE]: `This job does not have the right status.`,
@@ -105,6 +112,7 @@ if (process.env.NODE_ENV !== "production") {
     [NOSANA_JOBS_ERROR__JOB_RESULT_NULL]: `The job result can not be null.`,
     [NOSANA_JOBS_ERROR__JOB_RESULTS_ALREADY_SET]: `The job results are already set.`,
     [NOSANA_JOBS_ERROR__JOB_TIMEOUT_NOT_GREATER]: `The new job timeout should be larger than the current one.`,
+    [NOSANA_JOBS_ERROR__JOB_TIMEOUT_TOO_LARGE]: `The job timeout exceeds the market's maximum job timeout.`,
     [NOSANA_JOBS_ERROR__MARKET_IN_WRONG_STATE]: `This market does not have the right status.`,
     [NOSANA_JOBS_ERROR__MARKET_SETTINGS_MISSING]: `This market has settings that must be closed with it.`,
     [NOSANA_JOBS_ERROR__NODE_ALREADY_QUEUED]: `This node is already present in the queue.`,

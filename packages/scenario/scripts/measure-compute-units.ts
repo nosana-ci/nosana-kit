@@ -15,6 +15,9 @@
  * margin so the stored value is a conservative upper bound — too-low would fail a
  * transaction, too-high only overpays priority fees.
  *
+ * A measurement only ever raises a stored value, as the table must cover every jobs
+ * program release still deployed: run the script against each of them.
+ *
  * The job lifecycle is driven on-chain to reach each instruction's required state
  * (e.g. assigning a job to the wallet-as-node yields a running job to measure
  * end/quit/finish against). A few instructions still need a staked node (work,
@@ -26,6 +29,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { Base64EncodedWireTransaction, Instruction } from '@solana/kit';
+import { getCreateAssociatedTokenIdempotentInstructionAsync } from '@solana-program/token';
 import {
   JobsClient,
   JobState,
@@ -103,7 +107,8 @@ async function main(): Promise<void> {
   console.log('Connecting to localnet…');
   const client = await getScenarioClient({ network: 'localnet' });
 
-  // Start from the existing table so any op we do not measure keeps its value.
+  // Start from the existing table so any op we do not measure keeps its value, and a
+  // release that costs less does not lower the bound another release needs.
   const results: Record<JobsInstructionName, number> = { ...JOBS_COMPUTE_UNITS };
   const measured: JobsInstructionName[] = [];
   const skipped: { name: JobsInstructionName; reason: string }[] = [];
@@ -113,9 +118,10 @@ async function main(): Promise<void> {
     build: () => Promise<Instruction | Instruction[]>
   ): Promise<void> => {
     try {
-      results[name] = await measure(client, build);
+      const units = await measure(client, build);
+      results[name] = Math.max(results[name], units);
       measured.push(name);
-      console.log(`  ✓ ${name}: ${results[name]} CU`);
+      console.log(`  ✓ ${name}: ${units} CU (stored ${results[name]})`);
     } catch (err) {
       skipped.push({ name, reason: err instanceof Error ? err.message : String(err) });
       console.warn(`  ⚠ ${name}: skipped (${err instanceof Error ? err.message : err})`);
@@ -123,6 +129,15 @@ async function main(): Promise<void> {
   };
 
   // --- Set up minimal on-chain state, measuring as we go ---------------------
+
+  // The upgraded program pays the network fee into the fee wallet's NOS account.
+  await client.solana.buildSignAndSend(
+    await getCreateAssociatedTokenIdempotentInstructionAsync({
+      payer: client.wallet!,
+      owner: JobsClient.FEE_WALLET,
+      mint: client.config.programs.nosTokenAddress,
+    })
+  );
 
   // open: no prerequisites.
   await record('open', () => client.jobs.createMarket());
@@ -144,8 +159,7 @@ async function main(): Promise<void> {
   const job: Address = JobsClient.parseListInstruction(listIx).accounts.job.address;
   await client.solana.buildSignAndSend(listIx);
 
-  // extend / delist: operate on a queued job (simulation only — state unchanged).
-  await record('extend', () => client.jobs.extend({ job, timeout: DEFAULT_TIMEOUT }));
+  // delist: operates on a queued job (simulation only — state unchanged).
   await record('delist', () => client.jobs.delist({ job }));
 
   // close: measure on a fresh, empty market.
@@ -213,6 +227,15 @@ async function main(): Promise<void> {
     const runningJob: Address = parsed.accounts.job.address;
     const runAddress: Address = parsed.accounts.run.address;
     await client.solana.buildSignAndSend(assignIx);
+
+    // extend / rejectExtension: the upgraded program only extends a job with a run.
+    // extend: jobs instruction only — drop the node account creation it may prepend.
+    await record('extend', () =>
+      client.jobs
+        .extend({ job: runningJob, timeout: DEFAULT_TIMEOUT })
+        .then((ixs) => ixs[ixs.length - 1])
+    );
+    await record('rejectExtension', () => client.jobs.rejectExtension({ job: runningJob }));
 
     // end / quit / finish: all measured by simulation against the RUNNING job while
     // its run account still exists (simulation does not change state). We do NOT

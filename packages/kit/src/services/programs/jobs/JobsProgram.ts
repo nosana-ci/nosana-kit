@@ -273,15 +273,19 @@ export interface JobsProgram {
   ): Promise<Instructions.AssignInstruction[]>;
   assignMany(params: Instructions.AssignParams[]): Promise<Instructions.AssignInstruction[]>;
   /**
-   *  Extend an existing job's timeout
+   * Extend a running job's timeout. On the upgraded jobs program this pays the node
+   * for the time it worked and starts a new period at the market price. A queued job,
+   * which has no run yet, is not extended. When the node has no NOS account yet, the
+   * extend is preceded by its creation; send the instructions in one transaction.
    */
   extend: Instructions.Extend;
   /**
    * Extend many jobs at once — the bulk counterpart to {@link extend}. Takes one
-   * params entry per job (each carries its own `timeout`); pass the result to
-   * {@link sendBatch}.
+   * params entry per job (each carries its own `timeout`) and returns one atomic
+   * group per job; pass the result to {@link sendBatch}, which keeps each group in
+   * a single transaction.
    */
-  extendMany(params: Instructions.ExtendParams[]): Promise<Instructions.ExtendInstruction[]>;
+  extendMany(params: Instructions.ExtendParams[]): Promise<Instructions.ExtendInstructions[]>;
   /**
    * Delist a job from the marketplace
    */
@@ -364,6 +368,11 @@ export interface JobsProgram {
    * addresses and returns one instruction each; pass them to {@link sendBatch}.
    */
   quitMany(runs: Address[]): Promise<Instructions.QuitInstruction[]>;
+  /**
+   * Reject further extensions of a job, as the node running it. Only the upgraded
+   * jobs program has this instruction.
+   */
+  rejectExtension: Instructions.RejectExtension;
   /**
    * Exit the node queue
    */
@@ -449,9 +458,9 @@ export interface JobsProgram {
    * `list`) and the table is a shallow measurement: a transaction signed now but
    * broadcast later against a deeper queue could exceed a tight static limit and
    * fail the whole bucket on landing. The protocol caps a queue at depth 250
-   * (worst-case `list` ≈51,900 CU), so the default 3 (budget ≈69,000, ~depth 380)
+   * (worst-case `list` ≈51,900 CU), so the default 3 (budget ≈78,000, ~depth 450)
    * covers the entire legal range with headroom. To size it explicitly, use
-   * `computeUnitMargin >= (≈19000 + 131·D_max) / 23000`. Over-provisioning only costs
+   * `computeUnitMargin >= (≈19000 + 131·D_max) / 26000`. Over-provisioning only costs
    * fee — `list` packing is size-bound, so a larger margin does not reduce density.
    *
    * Bucket atomicity applies: for operations whose instructions can already be
@@ -698,7 +707,11 @@ export function createJobsProgram(deps: ProgramDeps, config: ProgramConfig): Job
     return getStaticAccountsFn(config, deps.solana, staticAccountsCache);
   }
 
-  const matchDeployedLayout = createMatchDeployedLayout(deps.solana, getStaticAccounts);
+  const matchDeployedLayout = createMatchDeployedLayout(
+    deps.solana,
+    getStaticAccounts,
+    deps.logger
+  );
 
   function createInstructionsHelper(
     get: JobsProgram['get'],
@@ -1071,7 +1084,7 @@ export function createJobsProgram(deps: ProgramDeps, config: ProgramConfig): Job
     },
     async extendMany(
       params: Instructions.ExtendParams[]
-    ): Promise<Instructions.ExtendInstruction[]> {
+    ): Promise<Instructions.ExtendInstructions[]> {
       return Promise.all(params.map((p) => this.extend(p)));
     },
     async finishMany(
@@ -1138,6 +1151,9 @@ export function createJobsProgram(deps: ProgramDeps, config: ProgramConfig): Job
     async quit(params) {
       return Instructions.quit(params, createInstructionsHelper(this.get, this.runs));
     },
+    async rejectExtension(params) {
+      return Instructions.rejectExtension(params, createInstructionsHelper(this.get, this.runs));
+    },
     async stop(params) {
       return Instructions.stop(params, createInstructionsHelper(this.get, this.runs));
     },
@@ -1174,8 +1190,8 @@ export function createJobsProgram(deps: ProgramDeps, config: ProgramConfig): Job
       // grows with market-queue depth (~131 CU/entry for list) and the table is a
       // shallow measurement, so a transaction broadcast later against a deeper queue
       // could exceed a tight static limit. The protocol caps a queue at depth 250,
-      // where a single list costs ~51,900 CU (19,131 + 131·250) vs. the 23,000 table
-      // value — so a 3x margin (budget ~69,000, ~depth 380) covers the entire legal
+      // where a single list costs ~51,900 CU (19,131 + 131·250) vs. the 26,000 table
+      // value — so a 3x margin (budget ~78,000, ~depth 450) covers the entire legal
       // range with headroom. Callers can override `computeUnitMargin`.
       const signed = await deps.solana.buildAndSignBatch(groups, {
         computeUnitMargin: 3,

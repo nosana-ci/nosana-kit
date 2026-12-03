@@ -43,6 +43,9 @@ export const EXTEND_INSTRUCTION_ACCOUNTS = {
   authority: 4,
   payer: 5,
   tokenProgram: 6,
+  run: 7,
+  nodeUser: 8,
+  feeVault: 9,
 } as const;
 
 export type ExtendInstructionAccountName = keyof typeof EXTEND_INSTRUCTION_ACCOUNTS;
@@ -64,6 +67,9 @@ export type ExtendInstruction<
   TAccountPayer extends string | AccountMeta<string> = string,
   TAccountTokenProgram extends string | AccountMeta<string> =
     "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  TAccountRun extends string | AccountMeta<string> = string,
+  TAccountNodeUser extends string | AccountMeta<string> = string,
+  TAccountFeeVault extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -90,6 +96,13 @@ export type ExtendInstruction<
       TAccountTokenProgram extends string
         ? ReadonlyAccount<TAccountTokenProgram>
         : TAccountTokenProgram,
+      TAccountRun extends string ? ReadonlyAccount<TAccountRun> : TAccountRun,
+      TAccountNodeUser extends string
+        ? WritableAccount<TAccountNodeUser>
+        : TAccountNodeUser,
+      TAccountFeeVault extends string
+        ? WritableAccount<TAccountFeeVault>
+        : TAccountFeeVault,
       ...TRemainingAccounts,
     ]
   >;
@@ -136,6 +149,9 @@ export type ExtendInput<
   TAccountAuthority extends string = string,
   TAccountPayer extends string = string,
   TAccountTokenProgram extends string = string,
+  TAccountRun extends string = string,
+  TAccountNodeUser extends string = string,
+  TAccountFeeVault extends string = string,
 > = {
   job: Address<TAccountJob>;
   market: Address<TAccountMarket>;
@@ -144,6 +160,9 @@ export type ExtendInput<
   authority: TransactionSigner<TAccountAuthority>;
   payer: TransactionSigner<TAccountPayer>;
   tokenProgram?: Address<TAccountTokenProgram>;
+  run: Address<TAccountRun>;
+  nodeUser: Address<TAccountNodeUser>;
+  feeVault: Address<TAccountFeeVault>;
   timeout: ExtendInstructionDataArgs["timeout"];
 };
 
@@ -155,6 +174,9 @@ export function getExtendInstruction<
   TAccountAuthority extends string,
   TAccountPayer extends string,
   TAccountTokenProgram extends string,
+  TAccountRun extends string,
+  TAccountNodeUser extends string,
+  TAccountFeeVault extends string,
   TProgramAddress extends Address = typeof NOSANA_JOBS_PROGRAM_ADDRESS,
 >(
   input: ExtendInput<
@@ -164,7 +186,10 @@ export function getExtendInstruction<
     TAccountVault,
     TAccountAuthority,
     TAccountPayer,
-    TAccountTokenProgram
+    TAccountTokenProgram,
+    TAccountRun,
+    TAccountNodeUser,
+    TAccountFeeVault
   >,
   config?: { programAddress?: TProgramAddress },
 ): ExtendInstruction<
@@ -175,7 +200,10 @@ export function getExtendInstruction<
   TAccountVault,
   TAccountAuthority,
   TAccountPayer,
-  TAccountTokenProgram
+  TAccountTokenProgram,
+  TAccountRun,
+  TAccountNodeUser,
+  TAccountFeeVault
 > {
   // Program address.
   const programAddress = config?.programAddress ?? NOSANA_JOBS_PROGRAM_ADDRESS;
@@ -189,6 +217,9 @@ export function getExtendInstruction<
     authority: { value: input.authority ?? null, isWritable: false },
     payer: { value: input.payer ?? null, isWritable: false },
     tokenProgram: { value: input.tokenProgram ?? null, isWritable: false },
+    run: { value: input.run ?? null, isWritable: false },
+    nodeUser: { value: input.nodeUser ?? null, isWritable: true },
+    feeVault: { value: input.feeVault ?? null, isWritable: true },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -214,6 +245,9 @@ export function getExtendInstruction<
       getAccountMeta(accounts.authority),
       getAccountMeta(accounts.payer),
       getAccountMeta(accounts.tokenProgram),
+      getAccountMeta(accounts.run),
+      getAccountMeta(accounts.nodeUser),
+      getAccountMeta(accounts.feeVault),
     ],
     data: getExtendInstructionDataEncoder().encode(
       args as ExtendInstructionDataArgs,
@@ -227,7 +261,10 @@ export function getExtendInstruction<
     TAccountVault,
     TAccountAuthority,
     TAccountPayer,
-    TAccountTokenProgram
+    TAccountTokenProgram,
+    TAccountRun,
+    TAccountNodeUser,
+    TAccountFeeVault
   >);
 }
 
@@ -244,6 +281,9 @@ export type ParsedExtendInstruction<
     authority: TAccountMetas[4];
     payer: TAccountMetas[5];
     tokenProgram: TAccountMetas[6];
+    run: TAccountMetas[7];
+    nodeUser: TAccountMetas[8];
+    feeVault: TAccountMetas[9];
   };
   data: ExtendInstructionData;
 };
@@ -256,7 +296,7 @@ export function parseExtendInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedExtendInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 7) {
+  if (instruction.accounts.length < 10) {
     // TODO: Coded error.
     throw new Error("Not enough accounts");
   }
@@ -276,6 +316,9 @@ export function parseExtendInstruction<
       authority: getNextAccount(),
       payer: getNextAccount(),
       tokenProgram: getNextAccount(),
+      run: getNextAccount(),
+      nodeUser: getNextAccount(),
+      feeVault: getNextAccount(),
     },
     data: getExtendInstructionDataDecoder().decode(instruction.data),
   };

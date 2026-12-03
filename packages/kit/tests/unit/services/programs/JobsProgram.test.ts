@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { type Address } from '@solana/kit';
+import { type Address, AccountRole } from '@solana/kit';
 import { solBytesArrayToIpfsHash } from '@nosana/ipfs';
 
 import {
@@ -35,6 +35,10 @@ const JOB_POSTING_NETWORK_FEE = 0.1;
 // Helper functions
 const baseSdk = () => MockClientFactory.createBasic();
 const newAddr = (seed?: number) => AddressFactory.create(seed);
+
+/** A full account list for a generated instruction's accounts, as its builder returns it. */
+const accountsOf = (accounts: Record<string, number>, seed: number) =>
+  Object.keys(accounts).map((_, i) => ({ address: newAddr(seed + i), role: AccountRole.READONLY }));
 const makeJobAccount = (state: number, addr?: Address) =>
   JobAccountFactory.create({ state, address: addr });
 const makeRunAccount = (job: Address, time: number, node?: Address) =>
@@ -299,7 +303,7 @@ describe('JobsProgram', () => {
         // Mock client.getListInstruction (generated client - acceptable to mock)
         const listSpy = vi.spyOn(programClient, 'getListInstruction' as any).mockReturnValue({
           programAddress: programAddr,
-          accounts: [],
+          accounts: accountsOf(programClient.LIST_INSTRUCTION_ACCOUNTS, 200),
           data: new Uint8Array([1]),
         });
         const assignSpy = vi.spyOn(programClient, 'getAssignInstruction' as any);
@@ -341,7 +345,7 @@ describe('JobsProgram', () => {
         // Mock client.getAssignInstruction (generated client - acceptable to mock)
         const assignSpy = vi.spyOn(programClient, 'getAssignInstruction' as any).mockReturnValue({
           programAddress: programAddr,
-          accounts: [],
+          accounts: accountsOf(programClient.ASSIGN_INSTRUCTION_ACCOUNTS, 220),
           data: new Uint8Array([2]),
         });
         const listSpy = vi.spyOn(programClient, 'getListInstruction' as any);
