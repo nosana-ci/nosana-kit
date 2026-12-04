@@ -143,18 +143,18 @@ If you're making direct HTTP requests, you need to:
 ### Authentication Header Format
 
 ```
-Authorization: NosanaApiAuthentication:<base64-encoded-signature>
+Authorization: Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools.:<base64-encoded-signature>
 x-user-id: <your-wallet-public-key>
 ```
 
 ### Example Request
 
 ```bash
-# Sign the message "NosanaApiAuthentication" with your wallet
+# Sign the message "Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools." with your wallet
 # Then include it in the Authorization header
 
 curl -X POST https://api.nosana.com/deployments/vaults/create \
-  -H "Authorization: NosanaApiAuthentication:<signed-message>" \
+  -H "Authorization: Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools.:<signed-message>" \
   -H "x-user-id: <your-public-key>" \
   -H "Content-Type: application/json"
 ```
@@ -165,7 +165,7 @@ For vault management endpoints and operations, see the [Vault Management](/api/v
 
 | Feature | API Key | Wallet Authentication |
 |---------|---------|----------------------|
-| Authentication | `Bearer <api-key>` | `NosanaApiAuthentication:<signed-message>` |
+| Authentication | `Bearer <api-key>` | `Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools.:<signed-message>` |
 | Funding | Uses account credits | Uses vault (SOL/NOS) |
 | Vault Management | ❌ Not available | ✅ Full vault operations |
 | Setup Complexity | Simple | Requires wallet setup |
