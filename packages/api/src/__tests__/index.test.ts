@@ -22,6 +22,9 @@ vi.mock('../routes/deployments/index.js', () => ({
   createDeploymentsApi: vi.fn(() => ({})),
 }));
 
+// Node requests are signed over the job address, never the login message.
+const JOB_ADDRESS = 'Job11111111111111111111111111111111111111';
+
 // Mock SignerAuth (this is what nosana-kit would pass)
 const testSignerAuth = {
   identifier: 'test-address',
@@ -152,10 +155,10 @@ describe('createNosanaApi', () => {
     createNosanaApi(NosanaNetwork.MAINNET, undefined, { include_credentials: true });
 
     const { authParams } = (createNosanaNodeApi as Mock).mock.calls.at(-1)![0];
-    await expect(authParams.generate('NosanaApiAuthentication')).resolves.toBe('NosanaApiAuthentication:sig');
+    await expect(authParams.generate(JOB_ADDRESS)).resolves.toBe(`${JOB_ADDRESS}:sig`);
     expect(global.TEST_MOCK_CLIENT.POST).toHaveBeenCalledWith(
       '/auth/sign-message/external',
-      expect.objectContaining({ body: expect.objectContaining({ message: 'NosanaApiAuthentication' }) }),
+      expect.objectContaining({ body: expect.objectContaining({ message: JOB_ADDRESS }) }),
     );
   });
 });

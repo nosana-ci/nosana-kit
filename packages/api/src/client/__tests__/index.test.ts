@@ -76,6 +76,6 @@ describe('createBlockchainIndexerClient', () => {
     await middleware.onRequest({ request: mockRequest });
 
     expect(mockRequest.headers.get('x-user-id')).toBe(testSignerAuth.identifier);
-    expect(mockRequest.headers.get('Authorization')).toBe('NosanaApiAuthentication:test-signature');
+    expect(mockRequest.headers.get('Authorization')).toBe('Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools.:test-signature');
   });
 });
