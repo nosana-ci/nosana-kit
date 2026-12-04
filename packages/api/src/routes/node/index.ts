@@ -17,7 +17,11 @@ export function createNosanaNodeApi({ environment, authParams, options }: NodeRo
   const authorize = authParams?.generate;
 
   return (address): NodeApi => {
-    const client = createNodeClient(environment, address, authParams, options);
+    // Node-level routes are public. The caller's signer auth would sign its
+    // login message for the hosted services, and a node operator holding that
+    // signature could log in to them as the caller: only job clients, bound to
+    // one job address, carry a signature to a node.
+    const client = createNodeClient(environment, address, undefined, options);
 
     return {
       address,
