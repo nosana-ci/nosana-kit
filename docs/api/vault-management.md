@@ -146,7 +146,7 @@ await deployment.vault.withdraw();
 
 ```bash
 curl -X POST https://api.nosana.com/deployments/vaults/{vault}/withdraw \
-  -H "Authorization: NosanaApiAuthentication:<signed-message>" \
+  -H "Authorization: Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools.:<signed-message>" \
   -H "x-user-id: <your-public-key>" \
   -H "Content-Type: application/json"
 ```
@@ -197,7 +197,7 @@ console.log('Created at:', vault.created_at);
 
 ```bash
 curl -X POST https://api.nosana.com/deployments/vaults/create \
-  -H "Authorization: NosanaApiAuthentication:<signed-message>" \
+  -H "Authorization: Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools.:<signed-message>" \
   -H "x-user-id: <your-public-key>" \
   -H "Content-Type: application/json"
 ```
@@ -237,7 +237,7 @@ vaults.forEach((vault) => {
 
 ```bash
 curl -X GET https://api.nosana.com/deployments/vaults \
-  -H "Authorization: NosanaApiAuthentication:<signed-message>" \
+  -H "Authorization: Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools.:<signed-message>" \
   -H "x-user-id: <your-public-key>"
 ```
 

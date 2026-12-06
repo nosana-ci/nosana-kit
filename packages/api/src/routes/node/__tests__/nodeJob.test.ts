@@ -30,6 +30,17 @@ describe('node api', () => {
     expect(api(NODE).url).toBe(`https://${NODE}.nodes.example`);
   });
 
+  it('sends no login signature to the node for node-level routes', async () => {
+    const use = global.TEST_MOCK_CLIENT.use as Mock;
+    use.mockClear();
+    nodeApi();
+    const [[middleware]] = use.mock.calls;
+    const request = new Request(`https://${NODE}.node.k8s.dev.nos.ci/node/info`);
+    await middleware.onRequest({ request });
+    expect(request.headers.get('authorization')).toBeNull();
+    expect(request.headers.get('x-user-id')).toBeNull();
+  });
+
   it('reads public node info', async () => {
     (global.TEST_MOCK_CLIENT.GET as Mock).mockResolvedValue(ok({ state: 'running', info: {}, resources: {} }));
     await expect(nodeApi().info()).resolves.toMatchObject({ state: 'running' });

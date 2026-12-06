@@ -8,8 +8,12 @@ import type {
 } from './type.utils.js';
 import type { ApiKeyAuth, SignedHeaderAuth, CreateNosanaApiOptions } from '../types.js';
 
-/** The message signer auth signs on every request; nodes accept it on their sockets too. */
-export const NOSANA_API_AUTH_MESSAGE = 'NosanaApiAuthentication';
+/**
+ * The message signer auth signs on every request to the hosted services. It is a
+ * login there, so it must never reach a node: a node only ever gets signatures
+ * over a job address.
+ */
+export const NOSANA_API_AUTH_MESSAGE = 'Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools.';
 
 /**
  * The headers the client sends on every request. Resolved per call: signer auth

@@ -104,6 +104,6 @@ if (NOS < 50) await deployment.vault.topup({ NOS: 200 });
 -H "Authorization: Bearer $NOSANA_API_KEY"
 
 # Wallet
--H "Authorization: NosanaApiAuthentication:<base64-signature>" \
+-H "Authorization: Sign in to the Nosana API. Only sign this on nosana.com or in your own Nosana tools.:<base64-signature>" \
 -H "x-user-id: <wallet-public-key>"
 ```
