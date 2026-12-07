@@ -1,6 +1,6 @@
 {
   "name": "@nosana/jobs-program-legacy",
-  "version": "2.25.0",
+  "version": "2.26.0",
   "description": "Nosana Jobs program generated client for the legacy release, only its instructions that changed",
   "repository": {
     "type": "git",
