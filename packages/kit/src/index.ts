@@ -72,10 +72,8 @@ export type {
   ListInstruction,
 } from './services/programs/jobs/instructions/list.js';
 
-/**
- * @group @nosana/kit
- */
-export type { LegacyLayout } from './services/programs/jobs/legacyLayout.js';
+/** @group @nosana/kit */
+export type * from './services/programs/jobs/releaseInstructions.js';
 
 /**
  * @group @nosana/kit
@@ -93,6 +91,7 @@ export type {
   Extend,
   ExtendParams,
   ExtendInstruction,
+  ExtendInstructions,
 } from './services/programs/jobs/instructions/extend.js';
 
 /**

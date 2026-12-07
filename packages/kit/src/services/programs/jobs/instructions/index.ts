@@ -10,6 +10,7 @@ export * from './complete.js';
 export * from './finish.js';
 export * from './open.js';
 export * from './quit.js';
+export * from './rejectExtension.js';
 export * from './setSettings.js';
 export { getMarketSettingsPda } from './projectAccess.js';
 export * from './work.js';

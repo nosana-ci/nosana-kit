@@ -1,5 +1,6 @@
 import { Address } from '@solana/kit';
 import { findAssociatedTokenPda, TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
+import { FEE_WALLET } from '@nosana/jobs-program';
 import type { SolanaService } from '../services/solana/index.js';
 import type { ProgramConfig } from '../config/types.js';
 
@@ -44,7 +45,7 @@ export async function getStaticAccounts(
   const promise = (async () => {
     const [feeVault] = await findAssociatedTokenPda({
       mint: programsConfig.nosTokenAddress,
-      owner: programsConfig.feeWalletAddress,
+      owner: FEE_WALLET,
       tokenProgram: TOKEN_PROGRAM_ADDRESS,
     });
     const staticAccounts: StaticAccounts = {

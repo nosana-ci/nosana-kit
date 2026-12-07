@@ -1,5 +1,5 @@
 import type { Address, ListParams, NosanaClient } from '@nosana/kit';
-import { JobsClient } from '@nosana/kit';
+import { decodeJobsInstruction } from '@nosana/kit';
 import { expect } from 'vitest';
 import { resolveClient } from '../resolve-client.js';
 
@@ -19,10 +19,9 @@ export async function listJob(
   });
   const tx = await client.solana.buildSignAndSend(instruction);
 
-  const parsed = JobsClient.parseListInstruction(instruction);
-  const jobAddress = parsed.accounts.job.address;
-
-  expect(jobAddress).toBeDefined();
+  // decoded in the layout of the release it was built for
+  const jobAddress = decodeJobsInstruction(instruction)?.accounts.job;
+  if (!jobAddress) throw new Error('The list instruction names no job');
   expect(tx).not.toBeNull();
 
   return jobAddress;

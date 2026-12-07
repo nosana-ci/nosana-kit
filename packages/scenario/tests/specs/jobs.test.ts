@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Base64EncodedWireTransaction } from '@solana/kit';
 import { getScenarioClient, type Address } from '../../src/index.js';
-import { JobsClient, JobState } from '@nosana/kit';
+import { JobsClient, JobState, decodeJobsInstruction } from '@nosana/kit';
 
 describe('scenario: jobs/market', () => {
   let marketAddress: Address;
@@ -39,9 +39,7 @@ describe('scenario: jobs/market', () => {
     });
     await client.solana.buildSignAndSend(listIx);
 
-    const parsed = JobsClient.parseListInstruction(listIx);
-    const jobAccount = parsed.accounts.job;
-    const jobAddress = jobAccount.address;
+    const jobAddress = decodeJobsInstruction(listIx)?.accounts.job;
     if (!jobAddress) {
       throw new Error('Failed to resolve job address from list instruction.');
     }

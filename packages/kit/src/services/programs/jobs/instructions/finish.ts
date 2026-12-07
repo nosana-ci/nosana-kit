@@ -5,7 +5,7 @@ import { ipfsHashToSolBytesArray } from '@nosana/ipfs';
 import { type getFinishInstruction } from '@nosana/jobs-program';
 import type { InstructionsHelperParams } from './types.js';
 
-type CreateATAInstruction = Awaited<
+export type CreateATAInstruction = Awaited<
   ReturnType<typeof getCreateAssociatedTokenIdempotentInstructionAsync>
 >;
 

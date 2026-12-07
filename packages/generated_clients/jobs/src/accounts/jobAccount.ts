@@ -17,12 +17,16 @@ import {
   fixEncoderSize,
   getAddressDecoder,
   getAddressEncoder,
+  getBooleanDecoder,
+  getBooleanEncoder,
   getBytesDecoder,
   getBytesEncoder,
   getI64Decoder,
   getI64Encoder,
   getStructDecoder,
   getStructEncoder,
+  getU32Decoder,
+  getU32Encoder,
   getU64Decoder,
   getU64Encoder,
   getU8Decoder,
@@ -62,11 +66,10 @@ export type JobAccount = {
   timeEnd: bigint;
   timeStart: bigint;
   timeout: bigint;
-  /**
-   * The `JOB_FEE_FRACTION` the job was created with. It must stay the last field: it takes a
-   * padding byte of the account, so jobs created before it existed read `0` and pay no fee.
-   */
+  /** The fields below take padding bytes of the account, jobs created before them read zero. */
   feeFraction: number;
+  extensionRejected: boolean;
+  timePaid: number;
 };
 
 export type JobAccountArgs = {
@@ -81,11 +84,10 @@ export type JobAccountArgs = {
   timeEnd: number | bigint;
   timeStart: number | bigint;
   timeout: number | bigint;
-  /**
-   * The `JOB_FEE_FRACTION` the job was created with. It must stay the last field: it takes a
-   * padding byte of the account, so jobs created before it existed read `0` and pay no fee.
-   */
+  /** The fields below take padding bytes of the account, jobs created before them read zero. */
   feeFraction: number;
+  extensionRejected: boolean;
+  timePaid: number;
 };
 
 /** Gets the encoder for {@link JobAccountArgs} account data. */
@@ -105,6 +107,8 @@ export function getJobAccountEncoder(): FixedSizeEncoder<JobAccountArgs> {
       ["timeStart", getI64Encoder()],
       ["timeout", getI64Encoder()],
       ["feeFraction", getU8Encoder()],
+      ["extensionRejected", getBooleanEncoder()],
+      ["timePaid", getU32Encoder()],
     ]),
     (value) => ({ ...value, discriminator: JOB_ACCOUNT_DISCRIMINATOR }),
   );
@@ -126,6 +130,8 @@ export function getJobAccountDecoder(): FixedSizeDecoder<JobAccount> {
     ["timeStart", getI64Decoder()],
     ["timeout", getI64Decoder()],
     ["feeFraction", getU8Decoder()],
+    ["extensionRejected", getBooleanDecoder()],
+    ["timePaid", getU32Decoder()],
   ]);
 }
 
@@ -191,5 +197,5 @@ export async function fetchAllMaybeJobAccount(
 }
 
 export function getJobAccountSize(): number {
-  return 234;
+  return 239;
 }

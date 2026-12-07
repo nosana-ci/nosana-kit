@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { type Instruction, AccountRole, address } from '@solana/kit';
+import { TOKEN_PROGRAM_ADDRESS } from '@solana-program/token';
 import bs58 from 'bs58';
 import {
   getDelistInstructionDataEncoder,
+  getExtendInstructionDataEncoder,
   getListInstructionDataEncoder,
 } from '@nosana/jobs-program';
 
@@ -18,7 +20,7 @@ function addr(seed: number) {
 
 const JOBS_PROGRAM = addr(0);
 
-// A list's accounts in the legacy layout; the fee layout drops the three rewards accounts.
+// A list's accounts in the legacy layout; the upgraded layout drops the three rewards accounts.
 const LIST_ACCOUNT_ORDER = [
   'job',
   'market',
@@ -39,9 +41,13 @@ const LIST_ACCOUNT_ORDER = [
 
 const REWARDS_ACCOUNTS: readonly string[] = ['rewardsReflection', 'rewardsVault', 'rewardsProgram'];
 
-function makeListInstruction(layout: 'legacy' | 'fee' = 'legacy'): Instruction {
-  const accounts = LIST_ACCOUNT_ORDER.map((_, i) => ({
-    address: addr(i + 1),
+// Where the token program sits tells the layouts apart, so it keeps its real address.
+const addressOf = (name: string, i: number) =>
+  name === 'tokenProgram' ? TOKEN_PROGRAM_ADDRESS : addr(i + 1);
+
+function makeListInstruction(layout: 'legacy' | 'upgraded' = 'legacy'): Instruction {
+  const accounts = LIST_ACCOUNT_ORDER.map((name, i) => ({
+    address: addressOf(name, i),
     role: AccountRole.READONLY,
   })).filter((_, i) => layout === 'legacy' || !REWARDS_ACCOUNTS.includes(LIST_ACCOUNT_ORDER[i]));
   const data = getListInstructionDataEncoder().encode({
@@ -84,15 +90,47 @@ describe('decodeJobsInstruction', () => {
     expect(decoded?.accounts.market).toBe(addr(2));
     expect(decoded?.accounts.run).toBe(addr(3));
     expect(decoded?.accounts.authority).toBe(addr(9));
-    expect(decoded?.accounts.rewardsReflection).toBeUndefined();
+    // a legacy list keeps the legacy program's names for the accounts only it takes
+    expect(decoded?.accounts.rewardsReflection).toBe(addr(7));
   });
 
-  it('labels the accounts of a fee layout list the same way', () => {
-    const decoded = decodeJobsInstruction(makeListInstruction('fee'));
+  it('labels the accounts of an upgraded layout list the same way', () => {
+    const decoded = decodeJobsInstruction(makeListInstruction('upgraded'));
 
     expect(decoded?.accounts.job).toBe(addr(1));
     expect(decoded?.accounts.authority).toBe(addr(9));
-    expect(decoded?.accounts.tokenProgram).toBe(addr(11));
+    expect(decoded?.accounts.tokenProgram).toBe(TOKEN_PROGRAM_ADDRESS);
+  });
+
+  it('labels a legacy extend, which has as many accounts as an upgraded one', () => {
+    const legacyOrder = [
+      'job',
+      'market',
+      'user',
+      'vault',
+      'rewardsReflection',
+      'rewardsVault',
+      'authority',
+      'payer',
+      'rewardsProgram',
+      'tokenProgram',
+    ];
+    const decoded = decodeJobsInstruction({
+      programAddress: JOBS_PROGRAM,
+      accounts: legacyOrder.map((name, i) => ({
+        address: addressOf(name, i),
+        role: AccountRole.READONLY,
+      })),
+      data: getExtendInstructionDataEncoder().encode({ timeout: 60 }),
+    });
+
+    expect(decoded?.name).toBe('extend');
+    expect(decoded?.accounts.authority).toBe(addr(7));
+    expect(decoded?.accounts.payer).toBe(addr(8));
+    expect(decoded?.accounts.tokenProgram).toBe(TOKEN_PROGRAM_ADDRESS);
+    // the accounts of a period are not in the legacy layout
+    expect(decoded?.accounts.run).toBeUndefined();
+    expect(decoded?.accounts.feeVault).toBeUndefined();
   });
 
   it('decodes the instruction arguments', () => {
