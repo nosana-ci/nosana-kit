@@ -5,7 +5,7 @@ import {
   parseAssignInstruction,
   parseExtendInstruction,
   parseListInstruction,
-} from '@nosana/jobs-program-legacy';
+} from '@nosana/jobs-program/legacy';
 
 /** A legacy instruction's accounts, labelled by the legacy program's names, and its arguments. */
 export type ParsedLegacyInstruction = {

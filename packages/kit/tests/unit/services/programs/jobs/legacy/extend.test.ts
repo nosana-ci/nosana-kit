@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseExtendInstruction } from '@nosana/jobs-program-legacy';
+import { parseExtendInstruction } from '@nosana/jobs-program/legacy';
 
 import { legacyExtend } from '../../../../../../src/services/programs/jobs/legacy/extend.js';
 import { AddressFactory } from '../../../../setup/index.js';

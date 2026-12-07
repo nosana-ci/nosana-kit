@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseListInstruction } from '@nosana/jobs-program-legacy';
+import { parseListInstruction } from '@nosana/jobs-program/legacy';
 
 import { legacyList } from '../../../../../../src/services/programs/jobs/legacy/list.js';
 import {
