@@ -13,7 +13,6 @@
     { "path": "../api" },
     { "path": "../ssh" },
     { "path": "../generated_clients/jobs" },
-    { "path": "../generated_clients/jobs-legacy" },
     { "path": "../generated_clients/stake" },
     { "path": "../generated_clients/merkle_distributor" },
     { "path": "../generated_clients/rewards" },

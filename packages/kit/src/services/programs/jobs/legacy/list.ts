@@ -4,7 +4,7 @@ import { generateKeyPairSigner } from '@solana/kit';
 import type { InstructionsHelperParams } from '../instructions/types.js';
 import type { ListParams } from '../instructions/list.js';
 import { resolveProjectAccess } from '../instructions/projectAccess.js';
-import { getListInstruction } from '@nosana/jobs-program-legacy';
+import { getListInstruction } from '@nosana/jobs-program/legacy';
 
 export type LegacyListInstruction = ReturnType<typeof getListInstruction>;
 

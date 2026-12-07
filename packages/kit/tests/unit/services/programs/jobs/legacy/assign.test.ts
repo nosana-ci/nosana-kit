@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseAssignInstruction } from '@nosana/jobs-program-legacy';
+import { parseAssignInstruction } from '@nosana/jobs-program/legacy';
 
 import { legacyAssign } from '../../../../../../src/services/programs/jobs/legacy/assign.js';
 import { WALLET, MARKET, REWARDS, RUN, IPFS_HASH, helperParams, addressesOf } from './fixtures.js';

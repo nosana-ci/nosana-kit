@@ -14,8 +14,10 @@ const CHANGED_INSTRUCTIONS = ['list', 'assign', 'extend'];
 
 /**
  * Generate the client of the legacy jobs program, still deployed until the current one replaces
- * it, into `packages/generated_clients/jobs-legacy`. It holds only the instructions that
- * changed. Delete this file, its call and `idl/nosana_jobs_legacy.json` with that package.
+ * it, into `packages/generated_clients/jobs/src/legacy` (exported as `@nosana/jobs-program/legacy`).
+ * It holds only the instructions that changed. Delete this file, its call,
+ * `idl/nosana_jobs_legacy.json`, that subfolder, and the `./legacy` export in
+ * `packages/generated_clients/jobs/package.json` when retiring the legacy program.
  */
 export async function generateLegacyJobsClient(idlDir: string, repoRoot: string): Promise<void> {
   const idl = JSON.parse(readFileSync(path.join(idlDir, 'nosana_jobs_legacy.json'), 'utf-8'));
@@ -30,7 +32,7 @@ export async function generateLegacyJobsClient(idlDir: string, repoRoot: string)
     events: [],
   };
 
-  const clientPath = path.join(repoRoot, 'packages/generated_clients/jobs-legacy/src');
+  const clientPath = path.join(repoRoot, 'packages/generated_clients/jobs/src/legacy');
   await createFromRoot(rootNodeFromAnchor(changedOnly as AnchorIdl)).accept(
     renderJavaScriptVisitor(clientPath)
   );

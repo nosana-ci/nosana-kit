@@ -1,6 +1,6 @@
 import type { InstructionsHelperParams } from '../instructions/types.js';
 import type { ExtendParams } from '../instructions/extend.js';
-import { getExtendInstruction } from '@nosana/jobs-program-legacy';
+import { getExtendInstruction } from '@nosana/jobs-program/legacy';
 
 export type LegacyExtendInstruction = ReturnType<typeof getExtendInstruction>;
 
