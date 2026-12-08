@@ -5,6 +5,8 @@ services:
       context: ..
       dockerfile: Dockerfile
     container_name: nosana-localnet
+    security_opt:
+      - seccomp:unconfined
     env_file:
       - localnet.env
     ports:
