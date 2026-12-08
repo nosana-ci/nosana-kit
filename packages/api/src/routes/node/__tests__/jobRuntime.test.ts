@@ -41,6 +41,32 @@ describe('job runtime sidecar', () => {
     expect(clients[NODE_URL].GET).not.toHaveBeenCalled();
   });
 
+  it('routes setDefinition to the sidecar when present and falls back to the node when absent', async () => {
+    const definition = { version: '0.1', type: 'container', ops: [] };
+    stubSidecar(true);
+    clients[SIDECAR_URL].POST.mockResolvedValueOnce(ok({ message: 'Job definition update initiated' }));
+
+    await nodeApi().job(JOB).setDefinition(definition as never);
+
+    expect(clients[SIDECAR_URL].POST).toHaveBeenCalledWith('/job/{job}/job-definition', {
+      params: { path: { job: JOB } },
+      body: definition,
+      signal: undefined,
+    });
+    expect(clients[NODE_URL].POST).not.toHaveBeenCalled();
+
+    stubSidecar(false);
+    clients[NODE_URL].POST.mockResolvedValueOnce(ok({ message: 'Job definition update initiated' }));
+
+    await nodeApi().job(JOB).setDefinition(definition as never);
+
+    expect(clients[NODE_URL].POST).toHaveBeenCalledWith('/job/{job}/job-definition', {
+      params: { path: { job: JOB } },
+      body: definition,
+      signal: undefined,
+    });
+  });
+
   it('keeps every other route on the node', async () => {
     const check = stubSidecar(true);
 

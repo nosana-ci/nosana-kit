@@ -598,6 +598,9 @@ describe('createNosanaJobsApi with node access', () => {
     expect(job).toMatchObject(queued);
     expect(node).not.toHaveBeenCalled();
     await expect(job.ssh.add('ssh-ed25519 AAAA')).rejects.toThrow('Job job has no assigned node.');
+    await expect(job.setDefinition({ version: '0.1', type: 'container', ops: [] } as never)).rejects.toThrow(
+      'Job job has no assigned node.',
+    );
     expect(() => job.ssh.command()).toThrow('Job job has no assigned node.');
   });
 });

@@ -62,13 +62,25 @@ describe('node job api', () => {
     await expect(job().results()).resolves.toEqual({ status: 'done' });
   });
 
-  it('sends a definition as JSON and reads the text acknowledgement', async () => {
-    (global.TEST_MOCK_CLIENT.POST as Mock).mockResolvedValue(ok('Job definition received'));
-    await expect(job().setDefinition(definition as never)).resolves.toBeUndefined();
+  it('sets or updates a job definition with POST and forwards an abort signal', async () => {
+    const controller = new AbortController();
+    (global.TEST_MOCK_CLIENT.POST as Mock).mockResolvedValue(ok({ message: 'Job definition update initiated' }));
+    await expect(job().setDefinition(definition as never, { signal: controller.signal })).resolves.toBeUndefined();
     expect(global.TEST_MOCK_CLIENT.POST).toHaveBeenCalledWith('/job/{job}/job-definition', {
       params: { path: { job: JOB } },
       body: definition,
-      parseAs: 'text',
+      signal: controller.signal,
+    });
+  });
+
+  it('formats errors from setDefinition with statusCode and details', async () => {
+    (global.TEST_MOCK_CLIENT.POST as Mock).mockResolvedValue(
+      failed(409, { error: 'A job definition update is already in progress' }),
+    );
+    await expect(job().setDefinition(definition as never)).rejects.toMatchObject({
+      message: 'Failed to set job definition: A job definition update is already in progress',
+      statusCode: 409,
+      details: { error: 'A job definition update is already in progress' },
     });
   });
 

@@ -214,7 +214,7 @@ node methods are present but fail saying so.
 
 | Method | Parameters | Returns |
 |--------|-----------|---------|
-| `definition` / `setDefinition` | — / `definition: JobDefinition` | `Promise<JobDefinition>` / `Promise<void>` |
+| `definition` / `setDefinition` | — / `definition: JobDefinition, options?` | `Promise<JobDefinition>` / `Promise<void>` |
 | `results` | — | `Promise<FlowState>` |
 | `operations` / `operation` / `group` | — / `op: string` / `group?: string` | `Promise<NodeOperationStatuses>` |
 | `restartGroup` / `restartOperation` | `group: string` / `group: string, op: string` | `Promise<void>` |
@@ -227,7 +227,7 @@ node methods are present but fail saying so.
 | `ssh.command` | `options?: SshCommandOptions` | `SshConnectionDescriptor` |
 | `terminal` | `options: NodeTerminalOptions` | `Promise<TerminalSession>` |
 
-`stats`, `streamStats`, `logs`, `terminal` and `ssh.keys` / `ssh.add` /
+`setDefinition`, `stats`, `streamStats`, `logs`, `terminal` and `ssh.keys` / `ssh.add` /
 `ssh.remove` go to the job's own runtime sidecar at `https://<job>.<node domain>`
 when its node runs one. The first such call checks for it (`GET /` answers the
 job address), and a job without one is served by its node, which has the same

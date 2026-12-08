@@ -3,6 +3,10 @@ import { DiagnosticsState } from "../Diagnostics/state.js";
 import { JobDefinition } from "../JobDefinition/index.js";
 import { Log } from "../Logs/index.js";
 
+export type FlowStateRevision = {
+  opStates: Array<OpState>;
+};
+
 export type FlowState = {
   status: string;
   startTime: number;
@@ -10,11 +14,12 @@ export type FlowState = {
   errors?: Array<unknown>;
   opStates: Array<OpState>;
   secrets?: FlowSecrets;
+  revisions?: Array<FlowStateRevision>;
 };
 
 export type FlowRevision = {
   jobDefinition: JobDefinition;
-  opStates: Array<OpState>;
+  opStates?: Array<OpState>;
 };
 
 export type Flow = {

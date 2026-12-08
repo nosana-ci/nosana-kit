@@ -208,8 +208,8 @@
         "tags": [
           "Job"
         ],
-        "summary": "Send the job definition",
-        "description": "Accepted only while the job waits for its definition.",
+        "summary": "Set or update the job definition",
+        "description": "Sets the job's definition: delivers the initial definition while waiting in `api-listen` mode, or replaces a running job's definition mid-job (stopping current operations, archiving their state into `revisions`, and starting the new definition).",
         "parameters": [
           {
             "name": "job",
@@ -232,18 +232,18 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Acknowledged.",
+          "202": {
+            "description": "Accepted.",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/ActionResult"
                 }
               }
             }
           },
           "400": {
-            "description": "No running job with that address, or the id is not part of it.",
+            "description": "The job definition is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -254,6 +254,46 @@
           },
           "401": {
             "description": "The authorization header is missing, invalid, or not signed by the job's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No running job with that address, or the id is not part of it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The job is not accepting a definition in its current state, is stopping, or another update is already in progress.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The update failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeError"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "Job definition updates are not supported.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1915,6 +1955,9 @@
               },
               {
                 "const": "none"
+              },
+              {
+                "const": "tcp"
               }
             ]
           },
@@ -2534,6 +2577,12 @@
           },
           "secrets": {
             "$ref": "#/components/schemas/FlowSecrets"
+          },
+          "revisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlowStateRevision"
+            }
           }
         },
         "required": [
@@ -2921,6 +2970,20 @@
           }
         ]
       },
+      "FlowStateRevision": {
+        "type": "object",
+        "properties": {
+          "opStates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpState"
+            }
+          }
+        },
+        "required": [
+          "opStates"
+        ]
+      },
       "Address": {
         "type": "string",
         "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,44}$",
@@ -3188,6 +3251,24 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OpStateSummary"
+            }
+          },
+          "revisions": {
+            "type": "array",
+            "description": "Archived operation states from prior job definitions, oldest first.",
+            "items": {
+              "type": "object",
+              "required": [
+                "opStates"
+              ],
+              "properties": {
+                "opStates": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OpStateSummary"
+                  }
+                }
+              }
             }
           },
           "secrets": {

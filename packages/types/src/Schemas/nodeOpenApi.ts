@@ -1,6 +1,6 @@
 import typia from "typia";
 
-import { SOLANA_ADDRESS_PATTERN } from "../Common/index.js";
+import { nodeOwnSchemas, ref, type OpenApiSchema as Schema } from "./nodeOpenApiSchemas.js";
 
 import type { FlowState, JobDefinition } from "../Jobs/index.js";
 
@@ -18,7 +18,6 @@ import type { FlowState, JobDefinition } from "../Jobs/index.js";
  * of the node repository, and the two have to be kept in step.
  */
 
-type Schema = Record<string, unknown>;
 type Parameter = { name: string; in: "path" | "query"; required?: boolean; description: string; schema: Schema };
 type Response = { description: string; content?: Record<string, { schema: Schema }> };
 type Operation = {
@@ -42,12 +41,10 @@ export interface NodeOpenApiDocument {
   "x-websocket": Schema;
 }
 
-const ref = (name: string): Schema => ({ $ref: `#/components/schemas/${name}` });
 const json = (description: string, schema: Schema): Response => ({ description, content: { "application/json": { schema } } });
 const text = (description: string): Response => ({ description, content: { "text/plain": { schema: { type: "string" } } } });
 const sse = (description: string): Response => ({ description, content: { "text/event-stream": { schema: { type: "string" } } } });
 const err = (description: string): Response => json(description, ref("NodeError"));
-const nullable = (type: string): Schema => ({ oneOf: [{ type }, { type: "null" }] });
 
 const job: Parameter = { name: "job", in: "path", required: true, description: "The job's address.", schema: ref("Address") };
 const group: Parameter = { name: "group", in: "path", required: true, description: "A group of the job definition.", schema: { type: "string" } };
@@ -82,187 +79,32 @@ function operation(
   };
 }
 
-/** What the node itself defines; everything a job definition or flow contains comes from typia below. */
-/** GPU load and VRAM, in the same units as a container's `memory` stat: usage in MiB, limit in GiB. */
-const gpuFigures: Schema = {
-  gpu_percent: { type: "number" },
-  memory_usage: { type: "number" },
-  memory_limit: { type: "number" },
-  memory_percent: { type: "number" },
-};
-
-const ownSchemas: Record<string, Schema> = {
-  Address: { type: "string", pattern: SOLANA_ADDRESS_PATTERN, description: "A Solana address in base58." },
-  NodeError: {
-    description: "The node answers failures with a sentence or with `{ error }`.",
-    oneOf: [{ type: "string" }, { type: "object", required: ["error"], properties: { error: { type: "string" } } }],
-  },
-  NodeInfo: {
-    type: "object",
-    required: ["state", "info", "resources"],
-    additionalProperties: true,
-    properties: {
-      state: { type: "string", description: "What the node is doing right now, as classified by its monitor." },
-      info: {
-        type: "object",
-        additionalProperties: true,
-        properties: {
-          gpus: {
-            type: "object",
-            additionalProperties: true,
-            properties: {
-              devices: {
-                type: "array",
-                items: {
-                  type: "object",
-                  additionalProperties: true,
-                  properties: { index: { type: "integer" }, name: { type: "string" }, uuid: { type: "string" }, memory: {}, network_architecture: {} },
-                },
-              },
-            },
-          },
-          network: { type: "object", additionalProperties: true, description: "Network details with the IP address redacted." },
-        },
-      },
-      resources: {
-        type: "object",
-        required: ["images", "volumes"],
-        properties: { images: { type: "array", items: { type: "string" } }, volumes: { type: "array", items: { type: "string" } } },
-      },
+/** Operations on `/job/{job}/job-definition`: read, and set (initial api-listen delivery or mid-job update). */
+const jobDefinitionPath: Partial<Record<"get" | "post", Operation>> = {
+  get: operation(
+    "getJobDefinition",
+    "Job",
+    "Get the job definition",
+    "The job definition. Fails while the job still waits for one. The node labels the body as text, but it is JSON.",
+    { "200": json("The job definition.", ref("JobDefinition")), ...jobErrors },
+    { params: [job] },
+  ),
+  post: operation(
+    "setJobDefinition",
+    "Job",
+    "Set or update the job definition",
+    "Sets the job's definition: delivers the initial definition while waiting in `api-listen` mode, or replaces a running job's definition mid-job (stopping current operations, archiving their state into `revisions`, and starting the new definition).",
+    {
+      "202": json("Accepted.", ref("ActionResult")),
+      "400": err("The job definition is invalid."),
+      "401": UNAUTHORIZED,
+      "404": NOT_FOUND,
+      "409": err("The job is not accepting a definition in its current state, is stopping, or another update is already in progress."),
+      "500": err("The update failed."),
+      "501": err("Job definition updates are not supported."),
     },
-  },
-  OpStateSummary: {
-    type: "object",
-    description: "An operation's state as the info stream sends it: `OpState` without its logs and provider handle.",
-    properties: {
-      operationId: nullable("string"),
-      group: nullable("string"),
-      status: nullable("string"),
-      startTime: nullable("integer"),
-      endTime: nullable("integer"),
-      exitCode: nullable("integer"),
-      results: { type: "object", additionalProperties: { oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }] } },
-      error: { type: "object", required: ["event", "message"], properties: { event: { type: "string" }, message: { type: "string" }, code: { type: "integer" } } },
-      errors: { type: "array", items: ref("OpStateError") },
-      diagnostics: { type: "object", required: ["reason"], properties: { reason: ref("DiagnosticsReason"), state: ref("DiagnosticsState") } },
-    },
-  },
-  OperationStatuses: { type: "object", description: "Status per operation, keyed by operation id.", additionalProperties: nullable("string") },
-  JobInfo: {
-    type: "object",
-    description: "One frame of the job info stream: the flow without logs, plus task status.",
-    required: ["status", "startTime", "endTime", "errors", "opStates", "operations"],
-    properties: {
-      status: { type: "string" },
-      startTime: { type: "integer" },
-      endTime: nullable("integer"),
-      errors: { type: "array", items: {} },
-      opStates: { type: "array", items: ref("OpStateSummary") },
-      secrets: ref("FlowSecrets"),
-      operations: {
-        oneOf: [
-          {
-            type: "object",
-            required: ["all", "currentGroupStatus"],
-            properties: {
-              all: { oneOf: [ref("OperationStatuses"), { type: "null" }] },
-              currentGroup: { type: "string" },
-              currentGroupStatus: { oneOf: [ref("OperationStatuses"), { type: "null" }] },
-            },
-          },
-          { type: "null" },
-        ],
-      },
-    },
-  },
-  JobEndpoints: {
-    type: "object",
-    required: ["urls", "status"],
-    properties: { urls: ref("JobExposeSecrets"), status: { type: "string", enum: ["ONLINE", "OFFLINE"] } },
-  },
-  TaskStat: {
-    type: "object",
-    required: ["opId", "timestamp", "cpu", "memory", "disk", "network"],
-    properties: {
-      opId: { type: "string" },
-      timestamp: { type: "integer", description: "Unix milliseconds." },
-      cpu: { type: "object", required: ["cpu_percent"], properties: { cpu_percent: { type: "number" } } },
-      memory: {
-        type: "object",
-        required: ["memory_usage", "memory_limit", "memory_percent"],
-        properties: { memory_usage: { type: "number" }, memory_limit: { type: "number" }, memory_percent: { type: "number" } },
-      },
-      disk: { type: "object", required: ["read", "write"], properties: { read: { type: "number" }, write: { type: "number" } } },
-      network: { type: "object", required: ["received", "sent"], properties: { received: { type: "number" }, sent: { type: "number" } } },
-      gpu: {
-        ...ref("TaskGpuStat"),
-        description:
-          "The container's share of the node's GPUs, attributed by the processes it owns. Only on GPU operations, " +
-          "absent when the reading is unavailable, and only from the job's runtime sidecar: the node's own stats never carry it.",
-      },
-    },
-  },
-  TaskGpuStat: {
-    type: "object",
-    description: "GPU load and VRAM in total and per device. Memory is in MiB (usage) and GiB (limit), like `memory`.",
-    required: [...Object.keys(gpuFigures), "devices"],
-    properties: {
-      ...gpuFigures,
-      devices: {
-        type: "array",
-        items: {
-          type: "object",
-          required: ["index", ...Object.keys(gpuFigures)],
-          properties: { index: { type: "integer", description: "The device's index on the node." }, ...gpuFigures },
-        },
-      },
-    },
-  },
-  TaskLog: {
-    type: "object",
-    required: ["opId", "group", "type", "timestamp", "message"],
-    properties: { opId: { type: "string" }, group: { type: "string" }, type: { type: "string" }, timestamp: { type: "integer" }, message: {} },
-  },
-  ActionResult: { type: "object", required: ["message"], properties: { message: { type: "string" } } },
-  SshPublicKey: {
-    type: "string",
-    maxLength: 8192,
-    description: "One OpenSSH `authorized_keys` line: algorithm, base64 key material and an optional comment.",
-  },
-  SshAuthorizationRequest: {
-    type: "object",
-    required: ["sshPublicKey"],
-    properties: {
-      sshPublicKey: ref("SshPublicKey"),
-      expiresAt: { type: "string", format: "date-time", description: "Omit for access until the key is revoked or the job ends." },
-    },
-  },
-  SshAuthorization: {
-    type: "object",
-    required: ["job", "sshUser", "authorized"],
-    properties: {
-      job: ref("Address"),
-      sshUser: { type: "string", description: "Always `nosana`; the hostname identifies the job and operation." },
-      authorized: { type: "boolean", const: true },
-      expiresAt: { type: "string", format: "date-time" },
-    },
-  },
-  SshAuthorizedKey: {
-    type: "object",
-    required: ["sshPublicKey"],
-    properties: { sshPublicKey: ref("SshPublicKey"), expiresAt: { type: "string", format: "date-time", description: "Absent for permanent keys." } },
-  },
-  SshKeys: {
-    type: "object",
-    required: ["job", "sshUser", "keys"],
-    properties: { job: ref("Address"), sshUser: { type: "string" }, keys: { type: "array", items: ref("SshAuthorizedKey") } },
-  },
-  SshRevocationRequest: { type: "object", required: ["sshPublicKey"], properties: { sshPublicKey: ref("SshPublicKey") } },
-  SshRevocation: {
-    type: "object",
-    required: ["job", "sshUser", "revoked"],
-    properties: { job: ref("Address"), sshUser: { type: "string" }, revoked: { type: "boolean", const: true } },
-  },
+    { params: [job], body: ref("JobDefinition") },
+  ),
 };
 
 /** OpenAPI component names may only use letters, digits, `.`, `-` and `_`; typia names generic records with more. */
@@ -339,10 +181,7 @@ function buildDocument(): NodeOpenApiDocument {
         { params: [job] },
       ),
     },
-    "/job/{job}/job-definition": {
-      get: operation("getJobDefinition", "Job", "Get the job definition", "The job definition. Fails while the job still waits for one. The node labels the body as text, but it is JSON.", { "200": json("The job definition.", ref("JobDefinition")), ...jobErrors }, { params: [job] }),
-      post: operation("setJobDefinition", "Job", "Send the job definition", "Accepted only while the job waits for its definition.", { "200": text("Acknowledged."), ...jobErrors }, { params: [job], body: ref("JobDefinition") }),
-    },
+    "/job/{job}/job-definition": jobDefinitionPath,
     "/job/{job}/results": {
       get: operation(
         "getJobResults",
@@ -443,7 +282,7 @@ function buildDocument(): NodeOpenApiDocument {
     },
   },
   components: {
-    schemas: { ...withSafeNames(jobSchemas.components.schemas as Record<string, Schema>), ...ownSchemas },
+    schemas: { ...withSafeNames(jobSchemas.components.schemas as Record<string, Schema>), ...nodeOwnSchemas },
     securitySchemes: {
       NosanaAuthorization: {
         type: "apiKey",
