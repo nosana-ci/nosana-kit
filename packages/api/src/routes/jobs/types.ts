@@ -1,4 +1,5 @@
 import type { NodeJobApi } from '../node/types.js';
+import type { PaginatedResult } from '../deployments/types.js';
 import type { operations } from '../../client/blockchain-indexer/schema.js';
 import type { operations as clientManagerOperations } from '../../client/client-manager/schema.js';
 
@@ -27,12 +28,7 @@ export type NosanaApiGetAllJobsRequest =
 
 // Response types
 export type NosanaApiGetJobByAddressResponse = Job;
-// Pass `nextCursor` back as `cursor` for the next page; it is null on the last one.
-export type NosanaApiGetAllJobsResponse = {
-  jobs: Job[];
-  totalJobs: number;
-  nextCursor: string | null;
-};
+export type NosanaApiGetAllJobsResponse = PaginatedResult<{ jobs: Job[] }>;
 
 // Credit-based job listing (POST /jobs/list on client-manager)
 export type NosanaApiListJobRequest = {

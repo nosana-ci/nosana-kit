@@ -40,9 +40,8 @@ describe('createNosanaJobsApi', () => {
 
   describe('getAll', () => {
     it('should return a page of jobs', async () => {
-      const page = { jobs: [global.TEST_MOCK_JOB], totalJobs: 1, nextCursor: null };
       (global.TEST_MOCK_CLIENT.GET as Mock).mockResolvedValue({
-        data: page,
+        data: { jobs: [global.TEST_MOCK_JOB], totalJobs: 1, nextCursor: null },
         error: null,
       });
 
@@ -52,7 +51,40 @@ describe('createNosanaJobsApi', () => {
       });
       const result = await api.getAll();
 
-      expect(result).toEqual(page);
+      expect(result).toMatchObject({ jobs: [global.TEST_MOCK_JOB], total_items: 1 });
+      expect(result.nextPage).toBeNull();
+      expect(result.previousPage).toBeNull();
+    });
+
+    it('should page forward with the cursor and back through the cursors it used', async () => {
+      const get = global.TEST_MOCK_CLIENT.GET as Mock;
+      get.mockImplementation(async (_path, { params }) => ({
+        data: {
+          jobs: [],
+          totalJobs: 3,
+          nextCursor: { undefined: 'c1', c1: 'c2', c2: null }[String(params.query.cursor)],
+        },
+        error: null,
+      }));
+      const cursorOfLastCall = () => get.mock.lastCall![1].params.query.cursor;
+
+      const api = createNosanaJobsApi({
+        blockchainIndexer: global.TEST_MOCK_CLIENT,
+        clientManager: global.TEST_MOCK_CLIENT,
+      });
+      const first = await api.getAll({ limit: 1 });
+      const second = await first.nextPage!();
+      expect(cursorOfLastCall()).toBe('c1');
+      const third = await second.nextPage!();
+      expect(cursorOfLastCall()).toBe('c2');
+      expect(third.nextPage).toBeNull();
+
+      const backToSecond = await third.previousPage!();
+      expect(cursorOfLastCall()).toBe('c1');
+      const backToFirst = await backToSecond.previousPage!();
+      expect(cursorOfLastCall()).toBeUndefined();
+      expect(backToFirst.previousPage).toBeNull();
+      expect(get.mock.lastCall![1].params.query.limit).toBe(1);
     });
 
     test('when an error is returned, it should throw a formatted error', async () => {
