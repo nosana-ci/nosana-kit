@@ -6,7 +6,8 @@ mkdir -p /data/ledger
 FIXTURES_DIR="${FIXTURES_DIR:-/data/fixtures}"
 RPC_PORT="${RPC_PORT:-8899}"
 GOSSIP_PORT="${GOSSIP_PORT:-8001}"
-DYNAMIC_PORT_RANGE="${DYNAMIC_PORT_RANGE:-8002-8020}"
+DYNAMIC_PORT_RANGE="${DYNAMIC_PORT_RANGE:-8002-8030}"
+BIND_ADDRESS="${BIND_ADDRESS:-$(hostname -i | awk '{print $1}')}"
 
 args=(
   --reset
@@ -14,7 +15,7 @@ args=(
   --rpc-port "${RPC_PORT}"
   --gossip-port "${GOSSIP_PORT}"
   --dynamic-port-range "${DYNAMIC_PORT_RANGE}"
-  --bind-address 0.0.0.0
+  --bind-address "${BIND_ADDRESS}"
 )
 
 # Load programs from pre-baked .so ELF files

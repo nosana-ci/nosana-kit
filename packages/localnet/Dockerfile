@@ -1,4 +1,12 @@
-FROM solanalabs/solana:v1.18.26
+FROM debian:bookworm-slim
+
+ARG AGAVE_VERSION=v4.4.2
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends bzip2 ca-certificates curl \
+  && curl -sSfL "https://github.com/anza-xyz/agave/releases/download/${AGAVE_VERSION}/solana-release-x86_64-unknown-linux-gnu.tar.bz2" \
+    | tar -xj -C /tmp solana-release/bin/solana solana-release/bin/solana-test-validator \
+  && mv /tmp/solana-release/bin/solana /tmp/solana-release/bin/solana-test-validator /usr/local/bin/ \
+  && rm -rf /tmp/solana-release /var/lib/apt/lists/*
 
 COPY docker/prefetch.sh /usr/local/bin/prefetch.sh
 COPY docker/validator-entrypoint.sh /usr/local/bin/validator-entrypoint.sh

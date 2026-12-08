@@ -22,7 +22,7 @@ npm install --save-dev @nosana/localnet
 **Option A: Use the published Docker image**
 
 ```bash
-docker run -d --name nosana-localnet \
+docker run -d --name nosana-localnet --security-opt seccomp=unconfined \
   -p 8899:8899 -p 8900:8900 -p 8001:8001 \
   nosana/localnet:latest
 ```
@@ -61,7 +61,7 @@ stopLocalnet();
 The image bakes in the programs dumped from devnet at build time. To test a program build that is not deployed yet, mount its `.so` over the baked one. Any `*.so` in `/data/fixtures` is loaded as `--bpf-program <file name>`, so the file must be named after the program id:
 
 ```bash
-docker run -d --name nosana-localnet \
+docker run -d --name nosana-localnet --security-opt seccomp=unconfined \
   -p 8899:8899 -p 8900:8900 -p 8001:8001 \
   -v /path/to/target/deploy/nosana_jobs.so:/data/fixtures/nosJTmGQxvwXy23vng5UjkTbfv91Bzf9jEuro78dAGR.so:ro \
   nosana/localnet:latest
