@@ -1,6 +1,6 @@
 {
   "name": "@nosana/docs",
-  "version": "2.26.2",
+  "version": "2.27.0",
   "type": "module",
   "private": true,
   "scripts": {
