@@ -79,8 +79,8 @@ export interface paths {
         get: operations["getJobDefinition"];
         put?: never;
         /**
-         * Send the job definition
-         * @description Accepted only while the job waits for its definition.
+         * Set or update the job definition
+         * @description Sets the job's definition: delivers the initial definition while waiting in `api-listen` mode, or replaces a running job's definition mid-job (stopping current operations, archiving their state into `revisions`, and starting the new definition).
          */
         post: operations["setJobDefinition"];
         delete?: never;
@@ -488,7 +488,7 @@ export interface components {
         PortRangeString: string;
         ExposedPort: {
             port: number | components["schemas"]["PortRangeString"];
-            type?: "api" | "web" | "websocket" | "webapi" | "none";
+            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
             health_checks?: components["schemas"]["HealthCheck"][];
         };
         HealthCheck: components["schemas"]["HttpHealthCheck"] | components["schemas"]["WebSocketHealthCheck"];
@@ -716,6 +716,9 @@ export interface components {
             status: components["schemas"]["EndpointStatus"];
         };
         EndpointStatus: "ONLINE" | "OFFLINE" | "UNKNOWN";
+        FlowStateRevision: {
+            opStates: components["schemas"]["OpState"][];
+        };
         /** @description A Solana address in base58. */
         Address: string;
         /** @description The node answers failures with a sentence or with `{ error }`. */
@@ -786,6 +789,10 @@ export interface components {
             endTime: number | null;
             errors: unknown[];
             opStates: components["schemas"]["OpStateSummary"][];
+            /** @description Archived operation states from prior job definitions, oldest first. */
+            revisions?: {
+                opStates: components["schemas"]["OpStateSummary"][];
+            }[];
             secrets?: components["schemas"]["FlowSecrets"];
             operations: {
                 all: components["schemas"]["OperationStatuses"] | null;
@@ -1034,16 +1041,16 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Acknowledged. */
-            200: {
+            /** @description Accepted. */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/plain": string;
+                    "application/json": components["schemas"]["ActionResult"];
                 };
             };
-            /** @description No running job with that address, or the id is not part of it. */
+            /** @description The job definition is invalid. */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1054,6 +1061,42 @@ export interface operations {
             };
             /** @description The authorization header is missing, invalid, or not signed by the job's owner. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description No running job with that address, or the id is not part of it. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description The job is not accepting a definition in its current state, is stopping, or another update is already in progress. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description The update failed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description Job definition updates are not supported. */
+            501: {
                 headers: {
                     [name: string]: unknown;
                 };

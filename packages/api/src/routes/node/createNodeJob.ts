@@ -31,7 +31,7 @@ export function createNodeJob(context: NodeJobContext): NodeJobApi {
     address: job,
     node,
     definition: () => nodeJobDefinition(client, job),
-    setDefinition: (definition) => setNodeJobDefinition(client, job, definition),
+    setDefinition: (definition, options) => setNodeJobDefinition(runtimeClient, job, definition, options),
     results: () => nodeJobResults(client, job),
     operations: () => nodeJobOperations(client, job),
     operation: (op) => nodeJobOperation(client, job, op),

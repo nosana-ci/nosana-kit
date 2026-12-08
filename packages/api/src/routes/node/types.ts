@@ -49,6 +49,10 @@ export interface NodeStreamHandlers<T> extends StreamLifecycleHandlers {
  */
 export type NodeAuthorizationProvider = SignedHeaderAuth['generate'];
 
+export interface NodeJobRequestOptions {
+  signal?: AbortSignal;
+}
+
 export interface NodeSshKeyOptions {
   signal?: AbortSignal;
 }
@@ -107,16 +111,17 @@ export interface NodeTerminalOptions extends NodeSocketOptions {
 }
 
 /**
- * Everything the node knows about one job it runs. Stats, logs, the terminal
- * and SSH keys go to the job's own sidecar when its node started one, and to
- * the node otherwise; everything else always goes to the node.
+ * Everything the node knows about one job it runs. Setting the job definition,
+ * stats, logs, the terminal and SSH keys go to the job's own sidecar when its
+ * node started one, and to the node otherwise; everything else always goes to
+ * the node.
  */
 export interface NodeJobApi {
   readonly address: string;
   readonly node: string;
   definition(): Promise<JobDefinition>;
-  /** Accepted only while the job waits for its definition. */
-  setDefinition(definition: JobDefinition): Promise<void>;
+  /** Sets the job's definition while waiting (`api-listen`) or replaces it mid-job. */
+  setDefinition(definition: JobDefinition, options?: NodeJobRequestOptions): Promise<void>;
   /** The finished flow; the node hands it over once and marks it collected. */
   results(): Promise<FlowState>;
   operations(): Promise<NodeOperationStatuses>;

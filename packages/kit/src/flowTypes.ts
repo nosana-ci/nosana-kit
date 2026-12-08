@@ -1,1 +1,8 @@
-export type { Flow, FlowRevision, FlowSecrets, FlowState, JobExposeSecrets } from '@nosana/types';
+export type {
+  Flow,
+  FlowRevision,
+  FlowSecrets,
+  FlowState,
+  FlowStateRevision,
+  JobExposeSecrets,
+} from '@nosana/types';
