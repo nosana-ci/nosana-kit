@@ -27,7 +27,12 @@ export type NosanaApiGetAllJobsRequest =
 
 // Response types
 export type NosanaApiGetJobByAddressResponse = Job;
-export type NosanaApiGetAllJobsResponse = Job[];
+// Pass `nextCursor` back as `cursor` for the next page; it is null on the last one.
+export type NosanaApiGetAllJobsResponse = {
+  jobs: Job[];
+  totalJobs: number;
+  nextCursor: string | null;
+};
 
 // Credit-based job listing (POST /jobs/list on client-manager)
 export type NosanaApiListJobRequest = {

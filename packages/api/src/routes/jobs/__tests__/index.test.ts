@@ -39,9 +39,10 @@ describe('createNosanaJobsApi', () => {
   });
 
   describe('getAll', () => {
-    it('should return all jobs', async () => {
+    it('should return a page of jobs', async () => {
+      const page = { jobs: [global.TEST_MOCK_JOB], totalJobs: 1, nextCursor: null };
       (global.TEST_MOCK_CLIENT.GET as Mock).mockResolvedValue({
-        data: [global.TEST_MOCK_JOB],
+        data: page,
         error: null,
       });
 
@@ -51,7 +52,7 @@ describe('createNosanaJobsApi', () => {
       });
       const result = await api.getAll();
 
-      expect(result).toEqual([global.TEST_MOCK_JOB]);
+      expect(result).toEqual(page);
     });
 
     test('when an error is returned, it should throw a formatted error', async () => {
