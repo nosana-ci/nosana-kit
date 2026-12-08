@@ -496,6 +496,8 @@ export const LogisticType = NosanaLogisticType;
  */
 export { validateJobDefinition, validateVmRunArgs, jobSchemas, parseShmSize } from '@nosana/types';
 
+export type * from './flowTypes.js';
+
 /**
  * Job definition types for creating Nosana jobs
  * @group @nosana/types
@@ -503,7 +505,6 @@ export { validateJobDefinition, validateVmRunArgs, jobSchemas, parseShmSize } fr
 export type {
   // Job Definition
   JobDefinition,
-  Flow,
   Execution,
   Operation,
   OperationType,
@@ -566,9 +567,6 @@ export type {
   Alias,
   Aliases,
   Logistic,
-  FlowState,
-  FlowSecrets,
-  JobExposeSecrets,
   Event,
   StdOption,
   Revision,

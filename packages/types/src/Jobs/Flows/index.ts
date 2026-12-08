@@ -12,11 +12,17 @@ export type FlowState = {
   secrets?: FlowSecrets;
 };
 
+export type FlowRevision = {
+  jobDefinition: JobDefinition;
+  opStates: Array<OpState>;
+};
+
 export type Flow = {
   id: string;
   jobDefinition: JobDefinition;
   project: string;
   state: FlowState;
+  revisions?: Array<FlowRevision>;
 };
 
 export interface JobExposeSecrets {
