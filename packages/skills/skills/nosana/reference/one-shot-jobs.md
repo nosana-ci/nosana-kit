@@ -111,7 +111,7 @@ Also `extendBatch({ jobs: [{ jobAddress, seconds }] })` and
 ## Queries
 
 ```ts
-await client.api.jobs.getAll({ /* filters */ });
+const page = await client.api.jobs.getAll({ /* filters */ }); // { jobs, total_items, nextPage(), previousPage() }
 await client.api.jobs.getBatch({ addresses: [posted.job] });
 await client.api.jobs.getCount();
 await client.api.jobs.getRunning();
