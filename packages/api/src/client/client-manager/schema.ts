@@ -392,54 +392,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/credits/admin/llm/templates": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getCreditsAdminLlmTemplates"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/credits/admin/llm/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getCreditsAdminLlmModels"];
-        put?: never;
-        post: operations["postCreditsAdminLlmModels"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/credits/admin/llm/models/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteCreditsAdminLlmModelsById"];
-        options?: never;
-        head?: never;
-        patch: operations["patchCreditsAdminLlmModelsById"];
-        trace?: never;
-    };
     "/templates/": {
         parameters: {
             query?: never;
@@ -449,6 +401,26 @@ export interface paths {
         };
         /** List all templates */
         get: operations["getTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List templates in brief
+         * @description Every template's id, name, category, VRAM requirement in MB, parent template and a one-line description, without job definitions. A variant is its own template, with its parent's id in parent_template_id and its parent's description. Choose from this list, then get the chosen template by id for its job definition.
+         */
+        get: operations["getTemplatesSummary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -481,7 +453,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get template by ID */
+        /**
+         * Get template by ID
+         * @description One template in full: its job definition, readme and variants.
+         */
         get: operations["getTemplatesById"];
         put?: never;
         post?: never;
@@ -837,7 +812,7 @@ export interface paths {
         };
         /**
          * List credit purchases
-         * @description List completed credit purchases for the authenticated user
+         * @description List completed credit purchases (card and USDC/NOS top-ups) for the authenticated user
          */
         get: operations["getPaymentsPurchases"];
         put?: never;
@@ -926,6 +901,114 @@ export interface paths {
          * @description Delete one of the authenticated user's OAuth apps.
          */
         post: operations["postOauth-appsByIdDelete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ollama/library/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the Ollama library
+         * @description The models on ollama.com/library, most pulled first, without cloud-only models. Refreshed daily.
+         */
+        get: operations["getOllamaLibrary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ollama/library/{name}/readme": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an Ollama model's readme
+         * @description The readme from the model's ollama.com page, as markdown.
+         */
+        get: operations["getOllamaLibraryByNameReadme"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a campaign */
+        get: operations["getCampaignsBySlug"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/{slug}/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your registration, or the checks you still need to pass */
+        get: operations["getCampaignsBySlugMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/campaigns/{slug}/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register for a campaign */
+        post: operations["postCampaignsBySlugRegister"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current user and admin scopes */
+        get: operations["getMe"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1592,10 +1675,9 @@ export interface components {
             }[];
         };
         JobDefinition: {
-            /** @constant */
-            version: "0.1";
-            /** @constant */
-            type: "container";
+            version: string;
+            /** @deprecated */
+            type?: string;
             logistics?: components["schemas"]["Logistics"];
             deployment_id?: string;
             ssh?: components["schemas"]["SSH"];
@@ -1604,8 +1686,8 @@ export interface components {
             ops: components["schemas"]["Ops"];
         };
         Logistics: {
-            send: components["schemas"]["Logistic"];
-            receive: components["schemas"]["Logistic"];
+            send?: components["schemas"]["Logistic"];
+            receive?: components["schemas"]["Logistic"];
         };
         Logistic: {
             type: components["schemas"]["LogisticType"];
@@ -1627,15 +1709,11 @@ export interface components {
             trigger?: string;
             system_resources?: components["schemas"]["Recordstringstringnumber"];
         } & {
-            [key: string]: string | number | (string | number)[] | components["schemas"]["Recordstringstringnumber_stringnumber_"];
+            [key: string]: unknown;
         };
         /** @description Construct a type with a set of properties K of type T */
         Recordstringstringnumber: {
             [key: string]: string | number;
-        };
-        /** @description Construct a type with a set of properties K of type T */
-        Recordstringstringnumber_stringnumber_: {
-            [key: string]: string | number | (string | number)[];
         };
         Global: {
             image?: string;
@@ -1654,9 +1732,9 @@ export interface components {
         };
         Ops: components["schemas"]["OperationkeyofOperationArgsMap"][];
         OperationkeyofOperationArgsMap: {
-            type: "container/run" | "container/create-volume";
+            type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
             id: components["schemas"]["OperationId"];
-            args: components["schemas"]["ContainerRun"] | components["schemas"]["ContainerCreateVolume"];
+            args: components["schemas"]["ContainerRun"] | components["schemas"]["VmRunArgs"] | components["schemas"]["ContainerCreateVolume"];
             results?: components["schemas"]["OperationResults"];
             execution?: components["schemas"]["Execution"];
         };
@@ -1669,9 +1747,10 @@ export interface components {
             expose?: number | components["schemas"]["LiteralString"] | {
                 __spread__: components["schemas"]["LiteralString"];
                 chunked?: boolean;
-            } | components["schemas"]["ExposedPort"] | components["schemas"]["UniqueExposedPorts"];
+            } | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["UniqueExposedPorts"];
             gpu?: boolean;
             work_dir?: string;
+            output?: string;
             entrypoint?: string | components["schemas"]["CMDArray"];
             env?: components["schemas"]["Env"];
             restart_policy?: "on-failure" | "no" | "always" | "unless-stopped" | {
@@ -1679,9 +1758,13 @@ export interface components {
                 policy: "on-failure";
                 restart_tries?: number;
             };
+            /** @description Size of `/dev/shm`, in Docker's `--shm-size` format (`"512m"`, `"8g"`). */
+            shm_size?: components["schemas"]["ShmSize"];
+            required_vram?: number;
             private?: boolean;
             resources?: components["schemas"]["Resources"];
             authentication?: components["schemas"]["Authentication"];
+            trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
         };
         Aliases: string[];
         Volume: {
@@ -1689,9 +1772,10 @@ export interface components {
             dest: string;
         };
         LiteralString: string;
+        PortRangeString: string;
         ExposedPort: {
-            port: number;
-            type?: "api" | "web" | "websocket" | "webapi" | "none";
+            port: number | components["schemas"]["PortRangeString"];
+            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
             health_checks?: components["schemas"]["HealthCheck"][];
         };
         HealthCheck: components["schemas"]["HttpHealthCheck"] | components["schemas"]["WebSocketHealthCheck"];
@@ -1719,7 +1803,13 @@ export interface components {
         ExposeBase: number | components["schemas"]["LiteralString"] | {
             __spread__: components["schemas"]["LiteralString"];
             chunked?: boolean;
-        } | components["schemas"]["ExposedPort"];
+        } | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"];
+        /**
+         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+         */
+        ShmSize: string;
         Resources: ("__remove-if-empty__" | {
             __spread__: components["schemas"]["LiteralString"];
             chunked?: boolean;
@@ -1783,6 +1873,41 @@ export interface components {
             email?: string;
             server?: string;
         };
+        /**
+         * @description Arguments for a `vm/run` / `cvm/run` hypervisor operation — a declarative
+         *     façade over the VM orchestrator that mirrors `container/run` (the QEMU knobs
+         *     are hidden). `cvm/run` is the confidential (SEV-SNP) variant and shares this
+         *     exact arg shape: the operation *key* selects confidentiality, not an argument.
+         */
+        VmRunArgs: {
+            /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+            image: string;
+            /** @description vCPU count. */
+            cpu?: number;
+            /** @description Memory — MiB as a number, or a human string like "4G". */
+            memory?: string | number;
+            /** @description Root disk size — MiB as a number, or a human string like "20G". */
+            disk?: string | number;
+            /** @description Pass a GPU through to the guest (VFIO). */
+            gpu?: boolean;
+            /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+            cmd?: string | string[];
+            /** @description Environment variables injected into the guest. */
+            env?: components["schemas"]["Env"];
+            /** @description Ports to expose — same grammar as `container/run`. */
+            expose?: number | components["schemas"]["LiteralString"] | {
+                __spread__: components["schemas"]["LiteralString"];
+                chunked?: boolean;
+            } | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["UniqueExposedPorts"];
+            /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+            private?: boolean;
+            /** @description Restart policy — same grammar as `container/run`. */
+            restart_policy?: "on-failure" | "no" | "always" | "unless-stopped" | {
+                /** @constant */
+                policy: "on-failure";
+                restart_tries?: number;
+            };
+        };
         ContainerCreateVolume: {
             name: string;
         };
@@ -1821,11 +1946,10 @@ export interface components {
             results?: {
                 [key: string]: string | string[];
             };
-            error?: {
-                event: string;
-                message: string;
-                code?: number;
-            };
+            /** @description Every error the operation hit, in order. */
+            errors: components["schemas"]["OpStateError"][];
+            /** @description Single-error form; the node records each error in `errors`. */
+            error?: components["schemas"]["OpStateError"];
             diagnostics: {
                 reason: components["schemas"]["DiagnosticsReason"];
                 state?: components["schemas"]["DiagnosticsState"];
@@ -1835,6 +1959,11 @@ export interface components {
             type: components["schemas"]["StdOption"];
             log?: string;
             timestamp: string;
+        };
+        OpStateError: {
+            event: string;
+            message: string;
+            code?: number;
         };
         DiagnosticsReason: {
             hostShutDown: boolean;
@@ -1934,6 +2063,7 @@ export interface components {
                 message: string;
                 code?: number;
             };
+            errors?: components["schemas"]["OpStateError"][];
             diagnostics?: {
                 reason: components["schemas"]["DiagnosticsReason"];
                 state?: components["schemas"]["DiagnosticsState"];
@@ -1982,6 +2112,23 @@ export interface components {
                 received: number;
                 sent: number;
             };
+            /** @description The container's share of the node's GPUs, attributed by the processes it owns. Only on GPU operations, absent when the reading is unavailable, and only from the job's runtime sidecar: the node's own stats never carry it. */
+            gpu?: components["schemas"]["TaskGpuStat"];
+        };
+        /** @description GPU load and VRAM in total and per device. Memory is in MiB (usage) and GiB (limit), like `memory`. */
+        TaskGpuStat: {
+            gpu_percent: number;
+            memory_usage: number;
+            memory_limit: number;
+            memory_percent: number;
+            devices: {
+                /** @description The device's index on the node. */
+                index: number;
+                gpu_percent: number;
+                memory_usage: number;
+                memory_limit: number;
+                memory_percent: number;
+            }[];
         };
         TaskLog: {
             opId: string;
@@ -2228,67 +2375,6 @@ export interface operations {
             };
         };
     };
-    "postAuthSign-messagesExternal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @description The messages to sign (1-100) */
-                    messages: string[];
-                    includeTime?: boolean;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description The address of the user whose private key signed the messages */
-                        userAddress: string;
-                        /** @description One signature per message, in request order */
-                        signatures: {
-                            /** @description The original message that was signed */
-                            message: string;
-                            /** @description The signed message in base58 format */
-                            signature: string;
-                            /** @description Unix ms when the signature was created; present when includeTime was true */
-                            timestamp?: number;
-                        }[];
-                    };
-                };
-            };
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        name: string;
-                        message: string;
-                    };
-                };
-            };
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        name: string;
-                        message: string;
-                    };
-                };
-            };
-        };
-    };
     "postAuthSign-messageExternal": {
         parameters: {
             query?: never;
@@ -2350,6 +2436,157 @@ export interface operations {
                         userAddress: string;
                         /** @description Unix ms when the signature was created; present when includeTime was true */
                         timestamp?: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        name: string;
+                        message: string;
+                    };
+                    "text/plain": {
+                        name: string;
+                        message: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        name: string;
+                        message: string;
+                    };
+                    "text/plain": {
+                        name: string;
+                        message: string;
+                    };
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        name: string;
+                        message: string;
+                    };
+                    "text/plain": {
+                        name: string;
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "postAuthSign-messagesExternal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The messages to sign (1-100) */
+                    messages: string[];
+                    includeTime?: boolean;
+                };
+                "multipart/form-data": {
+                    /** @description The messages to sign (1-100) */
+                    messages: string[];
+                    includeTime?: boolean;
+                };
+                "text/plain": {
+                    /** @description The messages to sign (1-100) */
+                    messages: string[];
+                    includeTime?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The address of the user whose private key signed the messages */
+                        userAddress: string;
+                        /** @description One signature per message, in request order */
+                        signatures: {
+                            /** @description The original message that was signed */
+                            message: string;
+                            /** @description The signed message in base58 format */
+                            signature: string;
+                            /** @description Unix ms when the signature was created; present when includeTime was true */
+                            timestamp?: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        /** @description The address of the user whose private key signed the messages */
+                        userAddress: string;
+                        /** @description One signature per message, in request order */
+                        signatures: {
+                            /** @description The original message that was signed */
+                            message: string;
+                            /** @description The signed message in base58 format */
+                            signature: string;
+                            /** @description Unix ms when the signature was created; present when includeTime was true */
+                            timestamp?: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        /** @description The address of the user whose private key signed the messages */
+                        userAddress: string;
+                        /** @description One signature per message, in request order */
+                        signatures: {
+                            /** @description The original message that was signed */
+                            message: string;
+                            /** @description The signed message in base58 format */
+                            signature: string;
+                            /** @description Unix ms when the signature was created; present when includeTime was true */
+                            timestamp?: number;
+                        }[];
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        name: string;
+                        message: string;
+                    };
+                    "text/plain": {
+                        name: string;
+                        message: string;
                     };
                 };
             };
@@ -3259,164 +3496,6 @@ export interface operations {
             };
         };
     };
-    getCreditsAdminLlmTemplates: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getCreditsAdminLlmModels: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    postCreditsAdminLlmModels: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    templateId: string;
-                    sourceCommit: string;
-                    market: string;
-                    replicas: string | number;
-                    maxHourlyUsd?: number;
-                    pricing: {
-                        prompt: string;
-                        completion: string;
-                    };
-                };
-                "multipart/form-data": {
-                    templateId: string;
-                    sourceCommit: string;
-                    market: string;
-                    replicas: string | number;
-                    maxHourlyUsd?: number;
-                    pricing: {
-                        prompt: string;
-                        completion: string;
-                    };
-                };
-                "text/plain": {
-                    templateId: string;
-                    sourceCommit: string;
-                    market: string;
-                    replicas: string | number;
-                    maxHourlyUsd?: number;
-                    pricing: {
-                        prompt: string;
-                        completion: string;
-                    };
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    deleteCreditsAdminLlmModelsById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    patchCreditsAdminLlmModelsById: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    enabled?: boolean;
-                    pricing?: {
-                        prompt: string;
-                        completion: string;
-                    };
-                    maxHourlyUsd?: number;
-                    replicas?: string | number;
-                    market?: string;
-                };
-                "multipart/form-data": {
-                    enabled?: boolean;
-                    pricing?: {
-                        prompt: string;
-                        completion: string;
-                    };
-                    maxHourlyUsd?: number;
-                    replicas?: string | number;
-                    market?: string;
-                };
-                "text/plain": {
-                    enabled?: boolean;
-                    pricing?: {
-                        prompt: string;
-                        completion: string;
-                    };
-                    maxHourlyUsd?: number;
-                    replicas?: string | number;
-                    market?: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     getTemplates: {
         parameters: {
             query?: never;
@@ -3469,6 +3548,48 @@ export interface operations {
                         is_variant_template: (boolean | null) | null;
                         parent_template_id: (string | null) | null;
                         variants: unknown;
+                    }[];
+                };
+            };
+        };
+    };
+    getTemplatesSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        category: (string | null) | null;
+                        vram_requirement: (number | null) | null;
+                        parent_template_id: (string | null) | null;
+                        description: (string | null) | null;
+                    }[];
+                    "multipart/form-data": {
+                        id: string;
+                        name: string;
+                        category: (string | null) | null;
+                        vram_requirement: (number | null) | null;
+                        parent_template_id: (string | null) | null;
+                        description: (string | null) | null;
+                    }[];
+                    "text/plain": {
+                        id: string;
+                        name: string;
+                        category: (string | null) | null;
+                        vram_requirement: (number | null) | null;
+                        parent_template_id: (string | null) | null;
+                        description: (string | null) | null;
                     }[];
                 };
             };
@@ -4656,6 +4777,9 @@ export interface operations {
                         purchases: {
                             id: string;
                             amountUsd: number;
+                            /** @description Purchase fee paid on top of amountUsd */
+                            feeUsd: number;
+                            method: (("card" | "usdc" | "nos") | null) | null;
                             createdAt: string;
                             referenceId: (string | null) | null;
                             cardBrand: (string | null) | null;
@@ -4666,6 +4790,9 @@ export interface operations {
                         purchases: {
                             id: string;
                             amountUsd: number;
+                            /** @description Purchase fee paid on top of amountUsd */
+                            feeUsd: number;
+                            method: (("card" | "usdc" | "nos") | null) | null;
                             createdAt: string;
                             referenceId: (string | null) | null;
                             cardBrand: (string | null) | null;
@@ -4676,6 +4803,9 @@ export interface operations {
                         purchases: {
                             id: string;
                             amountUsd: number;
+                            /** @description Purchase fee paid on top of amountUsd */
+                            feeUsd: number;
+                            method: (("card" | "usdc" | "nos") | null) | null;
                             createdAt: string;
                             referenceId: (string | null) | null;
                             cardBrand: (string | null) | null;
@@ -5050,6 +5180,373 @@ export interface operations {
                     };
                     "text/plain": {
                         success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    getOllamaLibrary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        description: string;
+                        sizes: string[];
+                        capabilities: string[];
+                    }[];
+                    "multipart/form-data": {
+                        name: string;
+                        description: string;
+                        sizes: string[];
+                        capabilities: string[];
+                    }[];
+                    "text/plain": {
+                        name: string;
+                        description: string;
+                        sizes: string[];
+                        capabilities: string[];
+                    }[];
+                };
+            };
+        };
+    };
+    getOllamaLibraryByNameReadme: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCampaignsBySlug: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        slug: string;
+                        name: string;
+                        description: (string | null) | null;
+                        imageUrl: (string | null) | null;
+                        startsAt: Record<string, never> | string | number;
+                        endsAt: Record<string, never> | string | number;
+                        grantAmountUsd: number;
+                        requireGithub: boolean;
+                        upstreamRepo: (string | null) | null;
+                        requiredStars: string[];
+                        minGithubAccountAgeDays: number;
+                        requireWalletVerification: boolean;
+                        fields: {
+                            key: string;
+                            label: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            type: "text" | "textarea" | "url" | "checkbox" | "newsletter" | "superteam_earn";
+                            required: boolean;
+                            helpText?: string;
+                            placeholder?: string;
+                            linkUrl?: string;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        slug: string;
+                        name: string;
+                        description: (string | null) | null;
+                        imageUrl: (string | null) | null;
+                        startsAt: Record<string, never> | string | number;
+                        endsAt: Record<string, never> | string | number;
+                        grantAmountUsd: number;
+                        requireGithub: boolean;
+                        upstreamRepo: (string | null) | null;
+                        requiredStars: string[];
+                        minGithubAccountAgeDays: number;
+                        requireWalletVerification: boolean;
+                        fields: {
+                            key: string;
+                            label: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            type: "text" | "textarea" | "url" | "checkbox" | "newsletter" | "superteam_earn";
+                            required: boolean;
+                            helpText?: string;
+                            placeholder?: string;
+                            linkUrl?: string;
+                        }[];
+                    };
+                    "text/plain": {
+                        slug: string;
+                        name: string;
+                        description: (string | null) | null;
+                        imageUrl: (string | null) | null;
+                        startsAt: Record<string, never> | string | number;
+                        endsAt: Record<string, never> | string | number;
+                        grantAmountUsd: number;
+                        requireGithub: boolean;
+                        upstreamRepo: (string | null) | null;
+                        requiredStars: string[];
+                        minGithubAccountAgeDays: number;
+                        requireWalletVerification: boolean;
+                        fields: {
+                            key: string;
+                            label: string;
+                            /**
+                             * @default text
+                             * @enum {string}
+                             */
+                            type: "text" | "textarea" | "url" | "checkbox" | "newsletter" | "superteam_earn";
+                            required: boolean;
+                            helpText?: string;
+                            placeholder?: string;
+                            linkUrl?: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getCampaignsBySlugMe: {
+        parameters: {
+            query?: {
+                forkUrl?: string;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        checks: {
+                            id: string;
+                            label: string;
+                            ok: boolean;
+                            blocking: boolean;
+                            detail?: string;
+                        }[];
+                        forkSuggestion: (string | null) | null;
+                        registration: ({
+                            /**
+                             * @default granted
+                             * @enum {string}
+                             */
+                            status: "granted" | "pending" | "rejected";
+                            grantedAmountUsd: (number | null) | null;
+                            rejectReason: (string | null) | null;
+                        } | null) | null;
+                    };
+                    "multipart/form-data": {
+                        checks: {
+                            id: string;
+                            label: string;
+                            ok: boolean;
+                            blocking: boolean;
+                            detail?: string;
+                        }[];
+                        forkSuggestion: (string | null) | null;
+                        registration: ({
+                            /**
+                             * @default granted
+                             * @enum {string}
+                             */
+                            status: "granted" | "pending" | "rejected";
+                            grantedAmountUsd: (number | null) | null;
+                            rejectReason: (string | null) | null;
+                        } | null) | null;
+                    };
+                    "text/plain": {
+                        checks: {
+                            id: string;
+                            label: string;
+                            ok: boolean;
+                            blocking: boolean;
+                            detail?: string;
+                        }[];
+                        forkSuggestion: (string | null) | null;
+                        registration: ({
+                            /**
+                             * @default granted
+                             * @enum {string}
+                             */
+                            status: "granted" | "pending" | "rejected";
+                            grantedAmountUsd: (number | null) | null;
+                            rejectReason: (string | null) | null;
+                        } | null) | null;
+                    };
+                };
+            };
+        };
+    };
+    postCampaignsBySlugRegister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    forkUrl?: string;
+                    answers: {
+                        [key: string]: string | boolean;
+                    };
+                    wallet?: {
+                        address: string;
+                        message: string;
+                        signature: string;
+                    };
+                };
+                "multipart/form-data": {
+                    forkUrl?: string;
+                    answers: {
+                        [key: string]: string | boolean;
+                    };
+                    wallet?: {
+                        address: string;
+                        message: string;
+                        signature: string;
+                    };
+                };
+                "text/plain": {
+                    forkUrl?: string;
+                    answers: {
+                        [key: string]: string | boolean;
+                    };
+                    wallet?: {
+                        address: string;
+                        message: string;
+                        signature: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @default granted
+                         * @enum {string}
+                         */
+                        status: "granted" | "pending" | "rejected";
+                        grantedAmountUsd: (number | null) | null;
+                        rejectReason: (string | null) | null;
+                    };
+                    "multipart/form-data": {
+                        /**
+                         * @default granted
+                         * @enum {string}
+                         */
+                        status: "granted" | "pending" | "rejected";
+                        grantedAmountUsd: (number | null) | null;
+                        rejectReason: (string | null) | null;
+                    };
+                    "text/plain": {
+                        /**
+                         * @default granted
+                         * @enum {string}
+                         */
+                        status: "granted" | "pending" | "rejected";
+                        grantedAmountUsd: (number | null) | null;
+                        rejectReason: (string | null) | null;
+                    };
+                };
+            };
+        };
+    };
+    getMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        userId: string;
+                        email: string | null;
+                        adminScopes: string[];
+                    };
+                    "multipart/form-data": {
+                        userId: string;
+                        email: string | null;
+                        adminScopes: string[];
+                    };
+                    "text/plain": {
+                        userId: string;
+                        email: string | null;
+                        adminScopes: string[];
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        message: string;
+                    };
+                    "text/plain": {
+                        message: string;
                     };
                 };
             };
