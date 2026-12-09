@@ -1,7 +1,6 @@
 import {
   createJobHeaderStore,
   headerExpiresAt,
-  jobHeaderStoreFor,
   HEADER_REFRESH_MARGIN_MS,
   NODE_HEADER_VALIDITY_MS,
 } from '../jobHeaderStore.js';
@@ -37,16 +36,5 @@ describe('createJobHeaderStore', () => {
 
     expect(store.get('job-a')).toBe(`job-a:sig:${T0}`);
     expect(store.get('job-b')).toBeUndefined();
-  });
-});
-
-describe('jobHeaderStoreFor', () => {
-  it('shares a store per client and deployment across deployment objects', () => {
-    const client = {};
-    const store = jobHeaderStoreFor(client, 'dep-1');
-
-    expect(jobHeaderStoreFor(client, 'dep-1')).toBe(store);
-    expect(jobHeaderStoreFor(client, 'dep-2')).not.toBe(store);
-    expect(jobHeaderStoreFor({}, 'dep-1')).not.toBe(store);
   });
 });

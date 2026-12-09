@@ -7,6 +7,7 @@ import type { SignerAuth } from '../../../../types.js';
 
 const JOB = '9X4SgG88q7La2UAxioNJKD9EfYEMtYpnuLHvzUvEGDEB';
 const NEW_JOB = '7ZqGkF5Lx8pR3vJm2NcY9wTbH4dE6sAu1KoQiXgVfCnB';
+const COLD_JOB = '3mTqW8vN6xYcR2pLdF9hKsJ4bGe7aUo5iZnHyXwCtB1Q';
 const NODE = '8hP5WVzxX8qQE9s6J7BkUxEsb1vQD5viiEZ1pKVXSQFH';
 
 const node = vi.hoisted(() => ({ authParams: [] as SignerAuth[] }));
@@ -55,10 +56,23 @@ describe('createDeployment node job headers', () => {
     expect(actions.deploymentGenerateAuthHeader).not.toHaveBeenCalled();
   });
 
+  it('bulk signs once for concurrent node requests of a job with no stored header', async () => {
+    (actions.deploymentGetAllJobHeaders as Mock).mockImplementationOnce(async () => ({
+      [COLD_JOB]: `${COLD_JOB}:bulk-sig:${Date.now()}`,
+    }));
+
+    const headers = await Promise.all(Array.from({ length: 10 }, () => nodeGenerate(COLD_JOB)));
+
+    expect(new Set(headers).size).toBe(1);
+    expect(actions.deploymentGetAllJobHeaders).toHaveBeenCalledTimes(1);
+    expect(actions.deploymentGenerateAuthHeader).not.toHaveBeenCalled();
+  });
+
   it('signs and stores a job the bulk headers lack (just started)', async () => {
     const header = await nodeGenerate(NEW_JOB);
 
     expect(await nodeGenerate(NEW_JOB)).toBe(header);
+    expect(actions.deploymentGetAllJobHeaders).toHaveBeenCalledTimes(1);
     expect(actions.deploymentGenerateAuthHeader).toHaveBeenCalledTimes(1);
     expect(actions.deploymentGenerateAuthHeader).toHaveBeenCalledWith(
       global.TEST_DEPLOYMENT_ROUTE_CLIENTS_WITH_SIGNER.deploymentManager,

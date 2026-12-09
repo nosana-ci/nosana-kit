@@ -38,24 +38,3 @@ export function createJobHeaderStore(now: () => number = Date.now): JobHeaderSto
     },
   };
 }
-
-/**
- * Stores outlive the deployment objects that use them: callers commonly
- * re-fetch a deployment (`deployments.get`) while its jobs keep streaming, so a
- * store is kept per shared deployment-manager client and deployment id.
- */
-const stores = new WeakMap<object, Map<string, JobHeaderStore>>();
-
-export function jobHeaderStoreFor(client: object, deploymentId: string): JobHeaderStore {
-  let byDeployment = stores.get(client);
-  if (!byDeployment) {
-    byDeployment = new Map();
-    stores.set(client, byDeployment);
-  }
-  let store = byDeployment.get(deploymentId);
-  if (!store) {
-    store = createJobHeaderStore();
-    byDeployment.set(deploymentId, store);
-  }
-  return store;
-}
