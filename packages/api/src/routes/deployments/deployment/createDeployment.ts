@@ -27,7 +27,7 @@ import {
 import { isSolanaAddress } from '@nosana/types';
 
 import { createVault } from './createVault.js';
-import { jobHeaderStoreFor } from './jobHeaderStore.js';
+import { jobHeaderSignerFor, type JobHeaderRequests } from './jobHeaderSigner.js';
 import { createNosanaNodeApi } from '../../node/index.js';
 
 import type {
@@ -56,6 +56,7 @@ import type {
   DeploymentRouteClientsWithSigner,
 } from '../../../types.js';
 import type { NodeJobApi } from '../../node/types.js';
+import type { DeploymentManagerClient } from '../../../client/deployment-manager/index.js';
 import type { components } from '../../../client/deployment-manager/schema.js';
 
 type DeploymentSchema = components['schemas']['Deployment'];
@@ -253,33 +254,28 @@ export function createDeployment(
     return await deploymentGenerateAuthHeader(client, state, query);
   };
 
-  // Job headers outlive this object: see jobHeaderStore.ts.
-  const jobHeaders = jobHeaderStoreFor(client, state.id);
+  // Job headers outlive this object: see jobHeaderSigner.ts.
+  const jobHeaders = jobHeaderSignerFor(client, state.id);
+  const jobHeaderRequests = jobHeaderRequestsFor(client, state);
 
   /**
    * @param job The job address the header is bound to
    * @returns Promise<string> A timestamped header the job's node accepts
-   * @description Returns the job's stored header while it is still valid, and
-   * otherwise signs a fresh one and stores it.
+   * @description Returns the job's stored header while it is still valid; otherwise
+   * signs every running job in one request shared by concurrent callers, and this
+   * job alone only when those headers lack it.
    */
-  const generateJobAuthHeader = async (job: string): Promise<string> => {
-    const stored = jobHeaders.get(job);
-    if (stored) return stored;
-    const header = await generateAuthHeader({ message: job, includeTime: 'true' });
-    jobHeaders.set(job, header);
-    return header;
-  };
+  const generateJobAuthHeader = (job: string): Promise<string> =>
+    jobHeaders.header(job, jobHeaderRequests);
 
   /**
    * @returns Promise<Record<string, string>> A header per running job, keyed by job address
    * @description Signs a header for every running job in one request and stores
    * them, so the jobs' node calls need no further signing until they expire.
+   * Callers while a request is in flight share it.
    */
-  const generateAllJobAuthHeaders = async (): Promise<Record<string, string>> => {
-    const headers = await deploymentGetAllJobHeaders(client, state);
-    for (const [job, header] of Object.entries(headers)) jobHeaders.set(job, header);
-    return headers;
-  };
+  const generateAllJobAuthHeaders = (): Promise<Record<string, string>> =>
+    jobHeaders.signAll(jobHeaderRequests);
 
   /**
    * @description SSH key management for the deployment's jobs.
@@ -455,4 +451,19 @@ export function createDeployment(
     updateRequirements,
     duplicate,
   });
+}
+
+/**
+ * How a deployment's job headers are signed on its deployment manager: every
+ * running job in one request, or one job on its own.
+ */
+function jobHeaderRequestsFor(
+  client: DeploymentManagerClient,
+  state: DeploymentState
+): JobHeaderRequests {
+  return {
+    signAll: () => deploymentGetAllJobHeaders(client, state),
+    signOne: (job) =>
+      deploymentGenerateAuthHeader(client, state, { message: job, includeTime: 'true' }),
+  };
 }
