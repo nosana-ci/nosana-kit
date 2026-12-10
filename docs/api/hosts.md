@@ -62,9 +62,6 @@ const uptime = await client.api.hosts.getUptime('node-address');
 // Rewards: per node or network-wide
 const nodeRewards = await client.api.hosts.getRewardsById('node-address');
 const allRewards = await client.api.hosts.getRewards();
-
-// Recent benchmark runs for a node
-const benchmarks = await client.api.hosts.getRecentBenchmarks('node-address');
 ```
 
 | Method | HTTP | Path | Description |
@@ -73,7 +70,6 @@ const benchmarks = await client.api.hosts.getRecentBenchmarks('node-address');
 | `hosts.getUptime(node, query?)` | GET | `/nodes/heartbeats/uptime/{node}` | Node uptime |
 | `hosts.getRewardsById(id)` | GET | `/nodes/{id}/rewards` | Rewards for one node |
 | `hosts.getRewards()` | GET | `/nodes/rewards` | Global rewards |
-| `hosts.getRecentBenchmarks(id)` | GET | `/nodes/{id}/recent-benchmarks` | Recent node benchmarks |
 
 ## Market assignment
 

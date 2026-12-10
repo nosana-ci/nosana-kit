@@ -149,7 +149,6 @@ describe('createNosanaHostsApi', () => {
     ['GET', 'getInfo', () => api.getInfo('n1'), 'Failed to get node info'],
     ['GET', 'getMetrics', () => api.getMetrics('n1'), 'Failed to get node metrics'],
     ['GET', 'getRewardsById', () => api.getRewardsById('n1'), 'Failed to get node rewards'],
-    ['GET', 'getRecentBenchmarks', () => api.getRecentBenchmarks('n1'), 'Failed to get recent benchmarks'],
     ['POST', 'register', () => api.register({} as never), 'Failed to register node'],
     ['POST', 'syncNode', () => api.syncNode({} as never), 'Failed to sync node'],
     ['POST', 'heartbeat', () => api.heartbeat(), 'Failed to send heartbeat'],

@@ -18,9 +18,7 @@ const getCases: Array<[string, () => Promise<unknown>, string]> = [
 ];
 
 const postCases: Array<[string, () => Promise<unknown>, string]> = [
-  ['getPrediction', () => api.getPrediction('id', {} as never), 'Failed to get benchmark prediction'],
   ['submitResults', () => api.submitResults('id', {} as never), 'Failed to submit benchmark results'],
-  ['seed', () => api.seed('id', {} as never), 'Failed to seed benchmark'],
 ];
 
 describe('createNosanaBenchmarksApi', () => {

@@ -58,9 +58,5 @@ unless you are building or operating a host:
 
 | Method | HTTP | Path | Description |
 |---|---|---|---|
-| `benchmarks.getPrediction(id, body)` | POST | `/benchmarks/{id}/prediction` | Benchmark prediction for a node |
-| `benchmarks.seed(id, body)` | POST | `/benchmarks/{id}/seed` | Seed a node benchmark |
 | `benchmarks.submitResults(id, body)` | POST | `/benchmarks/{id}/submit-results` | Submit benchmark results |
 
-Recent benchmark runs for one specific node are available on the
-[Hosts API](/api/hosts) as `hosts.getRecentBenchmarks(id)`.
