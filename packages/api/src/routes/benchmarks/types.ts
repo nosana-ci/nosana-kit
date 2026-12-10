@@ -12,14 +12,8 @@ export type BenchmarkMetricsRequest = NonNullable<
 export type MarketThresholdsRequest = NonNullable<
   operations['getBenchmarksMarket-thresholds']['parameters']['query']
 >;
-export type BenchmarkPredictionRequest = NonNullable<
-  operations['postBenchmarksByIdPrediction']['requestBody']
->['content']['application/json'];
 export type BenchmarkSubmitResultsRequest = NonNullable<
   operations['postBenchmarksByIdSubmit-results']['requestBody']
->['content']['application/json'];
-export type BenchmarkSeedRequest = NonNullable<
-  operations['postBenchmarksByIdSeed']['requestBody']
 >['content']['application/json'];
 
 export interface NosanaBenchmarksApi {
@@ -41,16 +35,8 @@ export interface NosanaBenchmarksApi {
   ) => Promise<Record<string, unknown>>;
   getTemplatesConfig: () => Promise<Record<string, unknown>>;
   getTemplatesRefresh: () => Promise<Record<string, unknown>>;
-  getPrediction: (
-    id: string,
-    request: BenchmarkPredictionRequest,
-  ) => Promise<Record<string, unknown>>;
   submitResults: (
     id: string,
     request: BenchmarkSubmitResultsRequest,
-  ) => Promise<Record<string, unknown>>;
-  seed: (
-    id: string,
-    request: BenchmarkSeedRequest,
   ) => Promise<Record<string, unknown>>;
 }

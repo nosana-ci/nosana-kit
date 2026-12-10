@@ -143,7 +143,6 @@ global.TEST_MOCK_MARKET = {
   gpu_types: ['NVIDIA GeForce RTX 4090 D', 'NVIDIA GeForce RTX 4090'],
   required_images: [
     'docker.io/tensorflow/tensorflow:2.17.0-gpu-jupyter',
-    'docker.io/nosana/anti-spoof:1.0.0',
     'docker.io/vllm/vllm-openai:v0.9.2',
     'docker.io/ollama/ollama:0.11.3',
   ],

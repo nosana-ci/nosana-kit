@@ -72,7 +72,6 @@ export interface NosanaHostsApi {
     request?: NodeMetricsQuery,
   ) => Promise<Record<string, unknown>>;
   getRewardsById: (id: string) => Promise<Record<string, unknown>>;
-  getRecentBenchmarks: (id: string) => Promise<Record<string, unknown>>;
   register: (request: NodeRegisterRequest) => Promise<Record<string, unknown>>;
   syncNode: (request: NodeSyncRequest) => Promise<Record<string, unknown>>;
   heartbeat: () => Promise<Record<string, unknown>>;

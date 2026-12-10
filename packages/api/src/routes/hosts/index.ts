@@ -211,17 +211,6 @@ export function createNosanaHostsApi(clients: {
 
       return data as unknown as Record<string, unknown>;
     },
-    async getRecentBenchmarks(id: string): Promise<Record<string, unknown>> {
-      const { data, error } = await client.GET('/nodes/{id}/recent-benchmarks', {
-        params: { path: { id } },
-      });
-
-      if (error || !data) {
-        throw errorFormatter('Failed to get recent benchmarks', error);
-      }
-
-      return data as unknown as Record<string, unknown>;
-    },
     async register(
       request: NodeRegisterRequest,
     ): Promise<Record<string, unknown>> {

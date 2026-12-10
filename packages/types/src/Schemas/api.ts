@@ -79,9 +79,29 @@ export interface paths {
         put?: never;
         /**
          * Update API Key
-         * @description Update an API key (name or status)
+         * @description Update an API key's name, status or model restriction.
          */
         post: operations["postApi-keysByIdUpdate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/scopes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List scopes
+         * @description Every scope an API key may hold, with the wording shown to users. Filter on `oauthGrantable` for the set an OAuth app may be given.
+         */
+        get: operations["getAuthScopes"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -108,6 +128,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/sign-messages/external": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign messages for external service authentication
+         * @description Sign up to 100 messages in one call, e.g. one auth header per running job of a deployment.
+         */
+        post: operations["postAuthSign-messagesExternal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/validate-api-key": {
         parameters: {
             query?: never;
@@ -117,7 +157,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Validate API key */
+        /**
+         * Validate API key
+         * @description Check whether an API key is active and report whose it is, with its scopes.
+         */
         post: operations["postAuthValidate-api-key"];
         delete?: never;
         options?: never;
@@ -193,32 +236,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/benchmarks/{id}/prediction": {
+    "/benchmarks/{id}/agent-run": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** A benchmark's agent run: its status, tamper reason, and every command with its output and result. Admin only. */
+        get: operations["getBenchmarksByIdAgent-run"];
         put?: never;
-        post: operations["postBenchmarksByIdPrediction"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/benchmarks/{id}/seed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["postBenchmarksByIdSeed"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -337,6 +365,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/benchmarks/market-thresholds/simulate-impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postBenchmarksMarket-thresholdsSimulate-impact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/benchmarks/market-thresholds/update": {
         parameters: {
             query?: never;
@@ -440,6 +484,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** List every operation with its metrics. Admin only: a command operation's commands are not public. */
         get: operations["getBenchmarksOperations"];
         put?: never;
         post?: never;
@@ -611,6 +656,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/credits/internal/llm/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postCreditsInternalLlmFinalize"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/credits/internal/llm/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCreditsInternalLlmModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/credits/invitations/{token}": {
         parameters: {
             query?: never;
@@ -639,6 +716,23 @@ export interface paths {
         put?: never;
         /** Claim a credit invitation */
         post: operations["postCreditsInvitationsByTokenClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/credits/llm/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List LLM inference usage */
+        get: operations["getCreditsLlmUsage"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -797,7 +891,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Duplicate a deployment. Creates a new DRAFT deployment (or starts it right away with `autostart`) with the same vault, market, replicas, timeout, strategy, confidentiality and SSH keys, and the source's active revision as its first revision. The source is left untouched. */
+        /** @description Duplicate a deployment. Creates a new DRAFT deployment named `name` (defaulting to "<source name> (copy)"), or starts it right away with `autostart`, on the source's market unless `market` is given, with the same vault, replicas, timeout, strategy, confidentiality and SSH keys, and the source's active revision as its first revision. The source is left untouched. The body may be omitted. */
         post: operations["postDeploymentsByDeploymentDuplicate"];
         delete?: never;
         options?: never;
@@ -831,6 +925,23 @@ export interface paths {
         };
         /** @description Get header for a specific deployment. */
         get: operations["getDeploymentsByDeploymentHeader"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deployments/{deployment}/headers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Get a timestamped authorization header for each of the deployment's running jobs. */
+        get: operations["getDeploymentsByDeploymentHeaders"];
         put?: never;
         post?: never;
         delete?: never;
@@ -900,8 +1011,10 @@ export interface paths {
         /** @description Get the SSH public keys currently granted access to the deployment's jobs. */
         get: operations["getDeploymentsByDeploymentSshKeys"];
         put?: never;
-        post?: never;
-        delete?: never;
+        /** @description Grant one or more SSH public keys access to a deployment's jobs. Keys already present (same type and material) are left as they are. The set is stored on the deployment — not on a revision, so nothing is redeployed — and injected into every job posted from now on; new keys are also authorized on the node of every job currently running. */
+        post: operations["postDeploymentsByDeploymentSshKeys"];
+        /** @description Revoke one or more SSH public keys from a deployment's jobs. A key is matched by its type and material, so a differing comment still revokes it. The key is removed from the deployment's set (future jobs won't get it) and revoked on the node of every job currently running, so access stops at once rather than only when a job restarts. */
+        delete: operations["deleteDeploymentsByDeploymentSshKeys"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1043,6 +1156,23 @@ export interface paths {
         patch: operations["patchDeploymentsByDeploymentUpdateReplicaCount"];
         trace?: never;
     };
+    "/deployments/{deployment}/update-requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Replace the node requirements of a deployment, or clear them with null, together with the market that serves them, as on create. Every job listed from now on is reserved on nodes that meet the new requirements. Omit the market (or send null) to post across markets: each job goes to the cheapest PREMIUM market with a node that meets them. Running jobs keep their hosts, unless the market changes to another one: then a RUNNING deployment's jobs are stopped and relisted on it, as with update-market. */
+        patch: operations["patchDeploymentsByDeploymentUpdateRequirements"];
+        trace?: never;
+    };
     "/deployments/{deployment}/update-schedule": {
         parameters: {
             query?: never;
@@ -1058,23 +1188,6 @@ export interface paths {
         head?: never;
         /** @description Update deployment schedule. */
         patch: operations["patchDeploymentsByDeploymentUpdateSchedule"];
-        trace?: never;
-    };
-    "/deployments/{deployment}/update-ssh-keys": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** @description Replace the deployment's SSH public keys. The new set is stored on the deployment (not on a revision — no new revision or restart) and injected into every job posted from now on. New keys are also authorized on the node of every job currently running; removed keys stop working only when a job restarts. */
-        patch: operations["patchDeploymentsByDeploymentUpdateSshKeys"];
         trace?: never;
     };
     "/deployments/{deployment}/update-startup-timeout": {
@@ -1107,7 +1220,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** @description Update deployment timeout */
+        /** @description Update deployment timeout. Pass null to unset timeout on INFINITE or SIMPLE-EXTEND deployments so jobs extend indefinitely. */
         patch: operations["patchDeploymentsByDeploymentUpdateTimeout"];
         trace?: never;
     };
@@ -1135,7 +1248,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Returns the job definition for a job. */
+        /** @description Returns the definition a confidential job runs: its deployment's active revision, with the deployment's SSH keys. */
         get: operations["getDeploymentsJobsByJobJobDefinition"];
         put?: never;
         post?: never;
@@ -1156,6 +1269,23 @@ export interface paths {
         put?: never;
         /** @description Post results for your running job. */
         post: operations["postDeploymentsJobsByJobResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deployments/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Check a job definition before creating a deployment with it: runs the Nosana Kit's validator, the same check /deployments/create applies to job_definition, and reports every problem without creating anything. Fix what it reports and validate again before creating. */
+        post: operations["postDeploymentsValidate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1256,7 +1386,7 @@ export interface paths {
         };
         /**
          * List jobs
-         * @description List jobs with optional filtering by state, market, node, poster, and payer
+         * @description List jobs with optional filtering by state, market, node, poster, and payer. Pass `nextCursor` back as `cursor` to get the next page. `offset` is limited to 10,000; use `cursor` to page further.
          */
         get: operations["getJobs"];
         put?: never;
@@ -1297,6 +1427,8 @@ export interface paths {
         /**
          * Get a job's on-chain transaction events
          * @description Returns the decoded Nosana Jobs instructions recorded for a job (list, delist, work/pickup, extend, end/stop, finish, complete), oldest first, with typed event data in `data` (e.g. Extend → { timeout } where timeout is the job's new absolute timeout after extending). Events are indexed going forward only, so an older job may return an empty list.
+         *
+         *     A `Work` event isn't always a real on-chain instruction: a job matched instantly against an already-queued node has no separate Work instruction (the program matches it inside List itself), so one is synthesized so `type === "Work"` still marks when the job started running. Synthesized events are flagged with `data.synthetic: true`.
          */
         get: operations["getJobsByAddressEvents"];
         put?: never;
@@ -1550,6 +1682,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/markets/{id}/job-timeout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A market's on-chain job timeout in seconds (admin) */
+        get: operations["getMarketsByIdJob-timeout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/markets/{id}/metadata": {
         parameters: {
             query?: never;
@@ -1582,6 +1731,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/markets/{id}/project-access-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mint a project access key for a protected market into a wallet (admin) */
+        post: operations["postMarketsByIdProject-access-keys"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/markets/{id}/project-access-keys/{wallet}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke a wallet's project access keys for a protected market (admin) */
+        delete: operations["deleteMarketsByIdProject-access-keysByWallet"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/markets/{id}/protection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The project access key of a protected market, 404 when it is open (admin) */
+        get: operations["getMarketsByIdProtection"];
+        put?: never;
+        /** Protect a market: only holders of its project access key may post jobs (admin) */
+        post: operations["postMarketsByIdProtection"];
+        /** Remove a market's protection, opening it to all projects (admin) */
+        delete: operations["deleteMarketsByIdProtection"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/markets/{id}/required-resources": {
         parameters: {
             query?: never;
@@ -1590,6 +1792,23 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getMarketsByIdRequired-resources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/markets/{id}/spare-capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Available spare capacity slots for a market */
+        get: operations["getMarketsByIdSpare-capacity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1854,22 +2073,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["patchNodesByIdNotesByNoteId"];
-        trace?: never;
-    };
-    "/nodes/{id}/recent-benchmarks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getNodesByIdRecent-benchmarks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/nodes/{id}/rewards": {
@@ -2240,6 +2443,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/nodes/signups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getNodesSignups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/nodes/sync-node": {
         parameters: {
             query?: never;
@@ -2280,6 +2499,56 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getNodesWith-access"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/knowledge/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Nosana's knowledge base
+         * @description Search Nosana's documentation, SDK reference, program interfaces, past support cases and blog. Call this for how-to questions, troubleshooting and facts about Nosana. To find or deploy a template, use the template tools instead: they list the whole catalogue with ids and VRAM requirements.
+         *     Start broad: omit source_kind so every source is searched. Only if the results are irrelevant or too noisy, call again with source_kind narrowed to the sources that fit the question.
+         *     The results are the closest matches, not necessarily answers. If none of them answers the question: Search again with different words: other terms, the product name, or the error text verbatim. If that does not answer the question either, say you do not have that information instead of answering from memory.
+         *     Each result is prefixed with its source_kind:
+         *     - markdown — official Nosana documentation and the template catalogue
+         *     - tsdoc — SDK and library API reference
+         *     - idl — on-chain program interface definitions
+         *     - discord-qa — past community support cases. These open with a STATUS line: 'resolved' cases contain the fix that worked, so ground your answer in it; 'pending' cases are known open issues already reported to the team, so say that instead of improvising a fix.
+         *     - manual — internal knowledge notes added by the team.
+         *     - blog — Nosana blog posts, each chunk headed with the post title and its published date. Newer posts can change what older ones said, so compare dates; where search_blog_graph is offered, it shows whole posts.
+         *     Results carrying a URL may be cited and linked. Results marked as an internal source have no public page: use them as context only and never fabricate a link to them.
+         */
+        get: operations["search_knowledge_base"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/official-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Official Nosana links
+         * @description Fetch a formatted list of all official Nosana links, including website, social media, docs, dashboards, and token details. Call this when the user asks for official links, socials, token contract, dashboard URLs, or general contact info. CRITICAL: Do not output the entire list to the user unless they explicitly ask for all links. Extract and return ONLY the specific link(s) the user requested.
+         */
+        get: operations["get_official_links"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2415,7 +2684,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get template by ID */
+        /**
+         * Get template by ID
+         * @description One template in full: its job definition, readme and variants.
+         */
         get: operations["getTemplatesById"];
         put?: never;
         post?: never;
@@ -2459,6 +2731,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/templates/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List templates in brief
+         * @description Every template's id, name, category, VRAM requirement in MB, parent template and a one-line description, without job definitions. A variant is its own template, with its parent's id in parent_template_id and its parent's description. Choose from this list, then get the chosen template by id for its job definition.
+         */
+        get: operations["getTemplatesSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/templates/": {
         parameters: {
             query?: never;
@@ -2488,7 +2780,9 @@ export interface paths {
         };
         /**
          * Get template by ID
-         * @description Alias of `/templates/{id}`; new callers should use that path.
+         * @description One template in full: its job definition, readme and variants.
+         *
+         *     Alias of `/templates/{id}`; new callers should use that path.
          */
         get: operations["getJobsTemplatesById"];
         put?: never;
@@ -2539,6 +2833,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/templates/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List templates in brief
+         * @description Every template's id, name, category, VRAM requirement in MB, parent template and a one-line description, without job definitions. A variant is its own template, with its parent's id in parent_template_id and its parent's description. Choose from this list, then get the chosen template by id for its job definition.
+         *
+         *     Alias of `/templates/summary`; new callers should use that path.
+         */
+        get: operations["getJobsTemplatesSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2567,11 +2883,13 @@ export interface components {
             id: string;
             name: string;
             vault: string;
-            market: string;
+            market: string | null;
+            requirements: {
+                [key: string]: (number | string | boolean) | (number | string | boolean)[];
+            } | null;
             owner: string;
             status: "DRAFT" | "ERROR" | "STARTING" | "RUNNING" | "STOPPING" | "STOPPED" | "INSUFFICIENT_FUNDS" | "ARCHIVED";
             replicas: number;
-            timeout: number;
             endpoints: {
                 opId: string;
                 port: number | string;
@@ -2587,14 +2905,21 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         } & ({
-            strategy: "SIMPLE" | "SIMPLE-EXTEND";
+            /** @enum {string} */
+            strategy: "SIMPLE";
+            timeout: number;
+        } | {
+            /** @enum {string} */
+            strategy: "SIMPLE-EXTEND";
+            timeout?: number;
         } | {
             /** @enum {string} */
             strategy: "SCHEDULED";
+            timeout: number;
             /** @description Cron expression for scheduled deployments */
             schedule: string;
         } | {
-            timeout: number;
+            timeout?: number;
             /** @enum {string} */
             strategy: "INFINITE";
             rotation_time: number;
@@ -2639,7 +2964,7 @@ export interface components {
             /** @enum {string} */
             type: "task";
             id: string;
-            task: "LIST" | "EXTEND" | "STOP";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
             status: "PENDING" | "PROCESSING";
             attempts: number;
             /** Format: date-time */
@@ -2657,7 +2982,7 @@ export interface components {
             /** @enum {string} */
             type: "task";
             id: string;
-            task: "LIST" | "EXTEND" | "STOP";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
             /** @enum {string} */
             status: "DONE";
         };
@@ -2665,15 +2990,22 @@ export interface components {
         DeploymentManagerDeploymentStrategy: "SIMPLE" | "SIMPLE-EXTEND" | "SCHEDULED" | "INFINITE";
         /** DeploymentCreateBody */
         DeploymentManagerDeploymentCreateBody: {
+            /** @description Optional owner-scoped create key. A duplicate returns 409; omit for independent creates. Deleting the deployment releases the key. */
+            idempotency_key?: string;
             name: string;
-            market: string;
+            /** @description Market to post every job in. Omit to post across markets: each job goes to the cheapest PREMIUM market with a node that meets `requirements`. */
+            market?: string;
+            /** @description Node requirements as a map of metric key to value: a number is a minimum, a string or boolean an exact match, and a list is any of its values (e.g. `"name": ["NVIDIA GeForce RTX 4090", "NVIDIA GeForce RTX 5090"]`). Keys are validated by the host manager when nodes are reserved. */
+            requirements?: {
+                [key: string]: (number | string | boolean) | (number | string | boolean)[];
+            };
             replicas: number;
-            /** @description Timeout in minutes, must be at least 1 minute. */
-            timeout: number;
+            /** @description Timeout in minutes, at least 1. Required for SIMPLE and SCHEDULED, and at least 60 for INFINITE. Null (or omitted on create) leaves SIMPLE-EXTEND and INFINITE without one: jobs extend indefinitely using the market's max timeout until they end or, for INFINITE, an extension is rejected. */
+            timeout?: number | null;
             confidential?: boolean;
             /** @description If true, the deployment is started immediately after creation instead of being left as a DRAFT. */
             autostart?: boolean;
-            /** @description The complete set of SSH public keys allowed to reach this deployment's jobs (at most 10). Replaces the current set; an empty array revokes SSH access. */
+            /** @description SSH public keys, each an OpenSSH line. At most 10 keys total on a deployment; a key already present (same type and material) is left as it is. */
             ssh_public_keys?: string[];
             job_definition: components["schemas"]["DeploymentManagerJobDefinition"];
         } & ({
@@ -2684,18 +3016,20 @@ export interface components {
             new_vault?: boolean;
             vault?: unknown;
         }) & ({
-            strategy: "SIMPLE" | "SIMPLE-EXTEND";
+            /** @enum {string} */
+            strategy: "SIMPLE";
+        } | {
+            /** @enum {string} */
+            strategy: "SIMPLE-EXTEND";
         } | {
             /** @enum {string} */
             strategy: "SCHEDULED";
             /** @description Cron expression for scheduled deployments */
             schedule: string;
         } | {
-            /** @description Timeout in minutes, must be at least 60 minute. */
-            timeout: number;
             /** @enum {string} */
             strategy: "INFINITE";
-            /** @description Rotation time in seconds. Must be at least 10 minutes less than timeout to allow for proper rotation. */
+            /** @description Rotation time in minutes, at least 5. When timeout is set, must be at least 10 minutes less than timeout to allow for proper rotation. */
             rotation_time?: number;
             /** @description Minutes a job has, from the moment a node starts running it, to open its network tunnel. A job that does not come online in time is stopped and replaced on another node. Must cover the image pull and any operations that run before the exposed one. Requires the job definition to expose at least one port. */
             startup_timeout?: number;
@@ -2741,7 +3075,7 @@ export interface components {
         DeploymentManagerPublicKey: string;
         /** Task */
         DeploymentManagerTask: {
-            task: "LIST" | "EXTEND" | "STOP";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
             deploymentId: string;
             tx?: string;
             job?: string;
@@ -2777,12 +3111,11 @@ export interface components {
         };
         /** JobDefinition */
         DeploymentManagerJobDefinition: {
-            /** @enum {string} */
-            version: "0.1";
-            /** @enum {string} */
-            type: "container";
+            version: string;
+            /** @deprecated */
+            type?: string;
             logistics?: {
-                send: {
+                send?: {
                     /**
                      * @description api        - we receive and send via an endpoint endpoint
                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -2794,7 +3127,7 @@ export interface components {
                         endpoint?: string;
                     };
                 };
-                receive: {
+                receive?: {
                     /**
                      * @description api        - we receive and send via an endpoint endpoint
                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -2818,9 +3151,7 @@ export interface components {
                     [key: string]: string | number;
                 };
             } & {
-                [key: string]: string | number | (string | number)[] | {
-                    [key: string]: string | number | (string | number)[];
-                };
+                [key: string]: unknown;
             };
             global?: {
                 image?: string;
@@ -2836,7 +3167,7 @@ export interface components {
             };
             ops: {
                 /** @enum {string} */
-                type: "container/run" | "container/create-volume";
+                type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                 id: string;
                 args: {
                     image: string;
@@ -2850,9 +3181,9 @@ export interface components {
                         __spread__: string;
                         chunked?: boolean;
                     } | {
-                        port: number;
+                        port: number | string;
                         /** @enum {string} */
-                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                         health_checks?: ({
                             /** @enum {string} */
                             type: "http";
@@ -2876,9 +3207,9 @@ export interface components {
                         __spread__: string;
                         chunked?: boolean;
                     } | {
-                        port: number;
+                        port: number | string;
                         /** @enum {string} */
-                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                         health_checks?: ({
                             /** @enum {string} */
                             type: "http";
@@ -2901,6 +3232,7 @@ export interface components {
                     })[];
                     gpu?: boolean;
                     work_dir?: string;
+                    output?: string;
                     entrypoint?: string | string[];
                     env?: {
                         [key: string]: string;
@@ -2910,6 +3242,13 @@ export interface components {
                         policy: "on-failure";
                         restart_tries?: number;
                     } | ("on-failure" | "no" | "always" | "unless-stopped");
+                    /**
+                     * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                     *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                     *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                     */
+                    shm_size?: string;
+                    required_vram?: number;
                     private?: boolean;
                     resources?: ({
                         __spread__: string;
@@ -2975,6 +3314,86 @@ export interface components {
                             server?: string;
                         };
                     };
+                    /** @enum {string} */
+                    trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                } | {
+                    /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                    image: string;
+                    /** @description vCPU count. */
+                    cpu?: number;
+                    /** @description Memory — MiB as a number, or a human string like "4G". */
+                    memory?: string | number;
+                    /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                    disk?: string | number;
+                    /** @description Pass a GPU through to the guest (VFIO). */
+                    gpu?: boolean;
+                    /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                    cmd?: string | string[];
+                    env?: {
+                        [key: string]: string;
+                    };
+                    /** @description Ports to expose — same grammar as `container/run`. */
+                    expose?: number | string | {
+                        __spread__: string;
+                        chunked?: boolean;
+                    } | {
+                        port: number | string;
+                        /** @enum {string} */
+                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                        health_checks?: ({
+                            /** @enum {string} */
+                            type: "http";
+                            path: string;
+                            /** @enum {string} */
+                            method: "GET" | "POST" | "PUT" | "DELETE";
+                            expected_status: number;
+                            /** @description Construct a type with a set of properties K of type T */
+                            headers?: {
+                                [key: string]: string;
+                            };
+                            body?: unknown;
+                            continuous: boolean;
+                        } | {
+                            /** @enum {string} */
+                            type: "websocket";
+                            expected_response: string;
+                            continuous: boolean;
+                        })[];
+                    } | (number | string | {
+                        __spread__: string;
+                        chunked?: boolean;
+                    } | {
+                        port: number | string;
+                        /** @enum {string} */
+                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                        health_checks?: ({
+                            /** @enum {string} */
+                            type: "http";
+                            path: string;
+                            /** @enum {string} */
+                            method: "GET" | "POST" | "PUT" | "DELETE";
+                            expected_status: number;
+                            /** @description Construct a type with a set of properties K of type T */
+                            headers?: {
+                                [key: string]: string;
+                            };
+                            body?: unknown;
+                            continuous: boolean;
+                        } | {
+                            /** @enum {string} */
+                            type: "websocket";
+                            expected_response: string;
+                            continuous: boolean;
+                        })[];
+                    })[];
+                    /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                    private?: boolean;
+                    /** @description Restart policy — same grammar as `container/run`. */
+                    restart_policy?: {
+                        /** @enum {string} */
+                        policy: "on-failure";
+                        restart_tries?: number;
+                    } | ("on-failure" | "no" | "always" | "unless-stopped");
                 } | {
                     name: string;
                 };
@@ -2987,11 +3406,8 @@ export interface components {
                 execution?: {
                     group?: string;
                     timeout?: number;
-                    depends_on: string[];
+                    depends_on?: string[];
                     stop_if_dependent_stops?: boolean;
-                } | {
-                    group?: string;
-                    timeout?: number;
                 };
             }[];
         };
@@ -3018,6 +3434,12 @@ export interface components {
                 results?: {
                     [key: string]: string | string[];
                 };
+                /** @description Every error the operation hit, in order. */
+                errors: {
+                    event: string;
+                    message: string;
+                    code?: number;
+                }[];
                 error?: {
                     event: string;
                     message: string;
@@ -3070,6 +3492,69 @@ export interface components {
                     };
                 } | ("private" | "public");
             };
+            revisions?: {
+                opStates: {
+                    providerId: string | null;
+                    operationId: string | null;
+                    group: string | null;
+                    status: string | null;
+                    startTime: number | null;
+                    endTime: number | null;
+                    exitCode: number | null;
+                    logs: {
+                        /** @enum {string} */
+                        type: "stdin" | "stdout" | "stderr" | "nodeerr";
+                        log?: string;
+                        timestamp: string;
+                    }[];
+                    results?: {
+                        [key: string]: string | string[];
+                    };
+                    /** @description Every error the operation hit, in order. */
+                    errors: {
+                        event: string;
+                        message: string;
+                        code?: number;
+                    }[];
+                    error?: {
+                        event: string;
+                        message: string;
+                        code?: number;
+                    };
+                    diagnostics: {
+                        reason: {
+                            hostShutDown: boolean;
+                            jobStopped: boolean;
+                            jobExpired: boolean;
+                            reason?: string;
+                        };
+                        state?: {
+                            Status: string;
+                            Running: boolean;
+                            Paused: boolean;
+                            Restarting: boolean;
+                            OOMKilled: boolean;
+                            Dead: boolean;
+                            Pid: number;
+                            ExitCode: number;
+                            Error: string;
+                            StartedAt: string;
+                            FinishedAt: string;
+                            Health?: {
+                                Status: string;
+                                FailingStreak: number;
+                                Log: {
+                                    Start: string;
+                                    End: string;
+                                    ExitCode: number;
+                                    Output: string;
+                                }[] | null;
+                            };
+                            RestartCount: number;
+                        };
+                    };
+                }[];
+            }[];
         };
         /**
          * @description Machine-readable idempotency control code. Branch on this, not the HTTP status alone. IN_PROGRESS → retry the SAME key; EXPIRED → mint a fresh key and re-post; PAYLOAD_MISMATCH → key reused with a different payload, do not retry.
@@ -3123,6 +3608,838 @@ export interface components {
                 tx?: string;
             }[];
         };
+        ClientManagerJobDefinition: {
+            version: string;
+            /** @deprecated */
+            type?: string;
+            logistics?: components["schemas"]["ClientManagerLogistics"];
+            deployment_id?: string;
+            ssh?: components["schemas"]["ClientManagerSSH"];
+            meta?: components["schemas"]["ClientManagerMeta"];
+            global?: components["schemas"]["ClientManagerGlobal"];
+            ops: components["schemas"]["ClientManagerOps"];
+        };
+        ClientManagerLogistics: {
+            send?: components["schemas"]["ClientManagerLogistic"];
+            receive?: components["schemas"]["ClientManagerLogistic"];
+        };
+        ClientManagerLogistic: {
+            type: components["schemas"]["ClientManagerLogisticType"];
+            args: components["schemas"]["ClientManagerPartial__type"];
+        };
+        /**
+         * @description api        - we receive and send via an endpoint endpoint
+         *     api-listen - we create an endpoint to listen for incoming requests
+         */
+        ClientManagerLogisticType: "api" | "api-listen";
+        /** @description Make all properties in T optional */
+        ClientManagerPartial__type: {
+            endpoint?: string;
+        };
+        ClientManagerSSH: {
+            public_keys?: string[];
+        };
+        ClientManagerMeta: {
+            trigger?: string;
+            system_resources?: components["schemas"]["ClientManagerRecordstringstringnumber"];
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description Construct a type with a set of properties K of type T */
+        ClientManagerRecordstringstringnumber: {
+            [key: string]: string | number;
+        };
+        ClientManagerGlobal: {
+            image?: string;
+            gpu?: boolean;
+            entrypoint?: string | components["schemas"]["ClientManagerCMDArray"];
+            env?: components["schemas"]["ClientManagerEnv"];
+            work_dir?: string;
+            variables?: components["schemas"]["ClientManagerVariables"];
+        };
+        ClientManagerCMDArray: string[];
+        ClientManagerEnv: {
+            [key: string]: string;
+        };
+        ClientManagerVariables: {
+            [key: string]: string;
+        };
+        ClientManagerOps: components["schemas"]["ClientManagerOperationkeyofOperationArgsMap"][];
+        ClientManagerOperationkeyofOperationArgsMap: {
+            type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
+            id: components["schemas"]["ClientManagerOperationId"];
+            args: components["schemas"]["ClientManagerContainerRun"] | components["schemas"]["ClientManagerVmRunArgs"] | components["schemas"]["ClientManagerContainerCreateVolume"];
+            results?: components["schemas"]["ClientManagerOperationResults"];
+            execution?: components["schemas"]["ClientManagerExecution"];
+        };
+        ClientManagerOperationId: string;
+        ClientManagerContainerRun: {
+            image: string;
+            aliases?: string | components["schemas"]["ClientManagerAliases"];
+            cmd?: string | components["schemas"]["ClientManagerCMDArray"];
+            volumes?: components["schemas"]["ClientManagerVolume"][];
+            expose?: number | components["schemas"]["ClientManagerLiteralString"] | {
+                __spread__: components["schemas"]["ClientManagerLiteralString"];
+                chunked?: boolean;
+            } | components["schemas"]["ClientManagerPortRangeString"] | components["schemas"]["ClientManagerExposedPort"] | components["schemas"]["ClientManagerUniqueExposedPorts"];
+            gpu?: boolean;
+            work_dir?: string;
+            output?: string;
+            entrypoint?: string | components["schemas"]["ClientManagerCMDArray"];
+            env?: components["schemas"]["ClientManagerEnv"];
+            restart_policy?: "on-failure" | "no" | "always" | "unless-stopped" | {
+                /** @constant */
+                policy: "on-failure";
+                restart_tries?: number;
+            };
+            /** @description Size of `/dev/shm`, in Docker's `--shm-size` format (`"512m"`, `"8g"`). */
+            shm_size?: components["schemas"]["ClientManagerShmSize"];
+            required_vram?: number;
+            private?: boolean;
+            resources?: components["schemas"]["ClientManagerResources"];
+            authentication?: components["schemas"]["ClientManagerAuthentication"];
+            trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+        };
+        ClientManagerAliases: string[];
+        ClientManagerVolume: {
+            name: string;
+            dest: string;
+        };
+        ClientManagerLiteralString: string;
+        ClientManagerPortRangeString: string;
+        ClientManagerExposedPort: {
+            port: number | components["schemas"]["ClientManagerPortRangeString"];
+            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+            health_checks?: components["schemas"]["ClientManagerHealthCheck"][];
+        };
+        ClientManagerHealthCheck: components["schemas"]["ClientManagerHttpHealthCheck"] | components["schemas"]["ClientManagerWebSocketHealthCheck"];
+        ClientManagerHttpHealthCheck: {
+            /** @constant */
+            type: "http";
+            path: string;
+            method: "GET" | "POST" | "PUT" | "DELETE";
+            expected_status: number;
+            headers?: components["schemas"]["ClientManagerRecordstringstring"];
+            body?: unknown;
+            continuous: boolean;
+        };
+        /** @description Construct a type with a set of properties K of type T */
+        ClientManagerRecordstringstring: {
+            [key: string]: string;
+        };
+        ClientManagerWebSocketHealthCheck: {
+            /** @constant */
+            type: "websocket";
+            expected_response: string;
+            continuous: boolean;
+        };
+        ClientManagerUniqueExposedPorts: components["schemas"]["ClientManagerExposeBase"][];
+        ClientManagerExposeBase: number | components["schemas"]["ClientManagerLiteralString"] | {
+            __spread__: components["schemas"]["ClientManagerLiteralString"];
+            chunked?: boolean;
+        } | components["schemas"]["ClientManagerPortRangeString"] | components["schemas"]["ClientManagerExposedPort"];
+        /**
+         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+         */
+        ClientManagerShmSize: string;
+        ClientManagerResources: ("__remove-if-empty__" | {
+            __spread__: components["schemas"]["ClientManagerLiteralString"];
+            chunked?: boolean;
+        } | components["schemas"]["ClientManagerS3Base"] | components["schemas"]["ClientManagerS3WithBucket"] | components["schemas"]["ClientManagerS3WithBuckets"] | components["schemas"]["ClientManagerHFResource"] | components["schemas"]["ClientManagerOllamaResource"])[];
+        ClientManagerS3Base: {
+            /** @constant */
+            type: "S3";
+            target: string;
+            url?: string;
+            allowWrite?: boolean;
+            files?: string[];
+            IAM?: components["schemas"]["ClientManagerS3Auth"];
+        };
+        ClientManagerS3Auth: {
+            REGION: string;
+            ACCESS_KEY_ID: string;
+            SECRET_ACCESS_KEY: string;
+        };
+        ClientManagerS3WithBucket: {
+            /** @constant */
+            type: "S3";
+            target: string;
+            bucket: string;
+            url?: string;
+            allowWrite?: boolean;
+            IAM?: components["schemas"]["ClientManagerS3Auth"];
+        };
+        ClientManagerS3WithBuckets: {
+            /** @constant */
+            type: "S3";
+            target: string;
+            buckets: {
+                url: string;
+                files?: string[];
+            }[];
+            url?: string;
+            allowWrite?: boolean;
+            IAM?: components["schemas"]["ClientManagerS3Auth"];
+        };
+        ClientManagerHFResource: {
+            /** @constant */
+            type: "HF";
+            target: string;
+            repo: string;
+            revision?: string;
+            files?: string[];
+            accessToken?: string;
+        };
+        ClientManagerOllamaResource: {
+            /** @constant */
+            type: "Ollama";
+            model: string;
+            target?: string;
+        };
+        ClientManagerAuthentication: {
+            docker?: components["schemas"]["ClientManagerDockerAuth"];
+        };
+        ClientManagerDockerAuth: {
+            username?: string;
+            password?: string;
+            email?: string;
+            server?: string;
+        };
+        /**
+         * @description Arguments for a `vm/run` / `cvm/run` hypervisor operation — a declarative
+         *     façade over the VM orchestrator that mirrors `container/run` (the QEMU knobs
+         *     are hidden). `cvm/run` is the confidential (SEV-SNP) variant and shares this
+         *     exact arg shape: the operation *key* selects confidentiality, not an argument.
+         */
+        ClientManagerVmRunArgs: {
+            /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+            image: string;
+            /** @description vCPU count. */
+            cpu?: number;
+            /** @description Memory — MiB as a number, or a human string like "4G". */
+            memory?: string | number;
+            /** @description Root disk size — MiB as a number, or a human string like "20G". */
+            disk?: string | number;
+            /** @description Pass a GPU through to the guest (VFIO). */
+            gpu?: boolean;
+            /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+            cmd?: string | string[];
+            /** @description Environment variables injected into the guest. */
+            env?: components["schemas"]["ClientManagerEnv"];
+            /** @description Ports to expose — same grammar as `container/run`. */
+            expose?: number | components["schemas"]["ClientManagerLiteralString"] | {
+                __spread__: components["schemas"]["ClientManagerLiteralString"];
+                chunked?: boolean;
+            } | components["schemas"]["ClientManagerPortRangeString"] | components["schemas"]["ClientManagerExposedPort"] | components["schemas"]["ClientManagerUniqueExposedPorts"];
+            /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+            private?: boolean;
+            /** @description Restart policy — same grammar as `container/run`. */
+            restart_policy?: "on-failure" | "no" | "always" | "unless-stopped" | {
+                /** @constant */
+                policy: "on-failure";
+                restart_tries?: number;
+            };
+        };
+        ClientManagerContainerCreateVolume: {
+            name: string;
+        };
+        ClientManagerOperationResults: {
+            [key: string]: string | components["schemas"]["ClientManagerOperationResult"];
+        };
+        ClientManagerOperationResult: {
+            regex: string;
+            logType: components["schemas"]["ClientManagerLogTypeTuple"];
+        };
+        ClientManagerLogTypeTuple: components["schemas"]["ClientManagerStdOption"][];
+        ClientManagerStdOption: "stdin" | "stdout" | "stderr" | "nodeerr";
+        ClientManagerExecution: {
+            group?: string;
+            timeout?: number;
+            depends_on?: string[];
+            stop_if_dependent_stops?: boolean;
+        };
+        ClientManagerFlowState: {
+            status: string;
+            startTime: number;
+            endTime: null | number;
+            errors?: unknown[];
+            opStates: components["schemas"]["ClientManagerOpState"][];
+            secrets?: components["schemas"]["ClientManagerFlowSecrets"];
+        };
+        ClientManagerOpState: {
+            providerId: null | string;
+            operationId: null | string;
+            group: null | string;
+            status: null | string;
+            startTime: null | number;
+            endTime: null | number;
+            exitCode: null | number;
+            logs: components["schemas"]["ClientManagerLog"][];
+            results?: {
+                [key: string]: string | string[];
+            };
+            /** @description Every error the operation hit, in order. */
+            errors: components["schemas"]["ClientManagerOpStateError"][];
+            /** @description Single-error form; the node records each error in `errors`. */
+            error?: components["schemas"]["ClientManagerOpStateError"];
+            diagnostics: {
+                reason: components["schemas"]["ClientManagerDiagnosticsReason"];
+                state?: components["schemas"]["ClientManagerDiagnosticsState"];
+            };
+        };
+        ClientManagerLog: {
+            type: components["schemas"]["ClientManagerStdOption"];
+            log?: string;
+            timestamp: string;
+        };
+        ClientManagerOpStateError: {
+            event: string;
+            message: string;
+            code?: number;
+        };
+        ClientManagerDiagnosticsReason: {
+            hostShutDown: boolean;
+            jobStopped: boolean;
+            jobExpired: boolean;
+            reason?: string;
+        };
+        ClientManagerDiagnosticsState: {
+            Status: string;
+            Running: boolean;
+            Paused: boolean;
+            Restarting: boolean;
+            OOMKilled: boolean;
+            Dead: boolean;
+            Pid: number;
+            ExitCode: number;
+            Error: string;
+            StartedAt: string;
+            FinishedAt: string;
+            Health?: {
+                Status: string;
+                FailingStreak: number;
+                Log: null | {
+                    Start: string;
+                    End: string;
+                    ExitCode: number;
+                    Output: string;
+                }[];
+            };
+            RestartCount: number;
+        };
+        ClientManagerFlowSecrets: {
+            urlmode?: "private" | "public";
+        } & {
+            [key: string]: "private" | "public" | components["schemas"]["ClientManagerJobExposeSecrets"];
+        };
+        ClientManagerJobExposeSecrets: {
+            [key: string]: components["schemas"]["ClientManagerEndpointSecret"];
+        };
+        ClientManagerEndpointSecret: {
+            opID: string;
+            port: string | number;
+            url: string;
+            status: components["schemas"]["ClientManagerEndpointStatus"];
+        };
+        ClientManagerEndpointStatus: "ONLINE" | "OFFLINE" | "UNKNOWN";
+        /** @description A Solana address in base58. */
+        ClientManagerAddress: string;
+        /** @description The node answers failures with a sentence or with `{ error }`. */
+        ClientManagerNodeError: string | {
+            error: string;
+        };
+        ClientManagerNodeInfo: {
+            /** @description What the node is doing right now, as classified by its monitor. */
+            state: string;
+            info: {
+                gpus?: {
+                    devices?: ({
+                        index?: number;
+                        name?: string;
+                        uuid?: string;
+                        memory?: unknown;
+                        network_architecture?: unknown;
+                    } & {
+                        [key: string]: unknown;
+                    })[];
+                } & {
+                    [key: string]: unknown;
+                };
+                /** @description Network details with the IP address redacted. */
+                network?: {
+                    [key: string]: unknown;
+                };
+            } & {
+                [key: string]: unknown;
+            };
+            resources: {
+                images: string[];
+                volumes: string[];
+            };
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description An operation's state as the info stream sends it: `OpState` without its logs and provider handle. */
+        ClientManagerOpStateSummary: {
+            operationId?: string | null;
+            group?: string | null;
+            status?: string | null;
+            startTime?: number | null;
+            endTime?: number | null;
+            exitCode?: number | null;
+            results?: {
+                [key: string]: string | string[];
+            };
+            error?: {
+                event: string;
+                message: string;
+                code?: number;
+            };
+            errors?: components["schemas"]["ClientManagerOpStateError"][];
+            diagnostics?: {
+                reason: components["schemas"]["ClientManagerDiagnosticsReason"];
+                state?: components["schemas"]["ClientManagerDiagnosticsState"];
+            };
+        };
+        /** @description Status per operation, keyed by operation id. */
+        ClientManagerOperationStatuses: {
+            [key: string]: string | null;
+        };
+        /** @description One frame of the job info stream: the flow without logs, plus task status. */
+        ClientManagerJobInfo: {
+            status: string;
+            startTime: number;
+            endTime: number | null;
+            errors: unknown[];
+            opStates: components["schemas"]["ClientManagerOpStateSummary"][];
+            secrets?: components["schemas"]["ClientManagerFlowSecrets"];
+            operations: {
+                all: components["schemas"]["ClientManagerOperationStatuses"] | null;
+                currentGroup?: string;
+                currentGroupStatus: components["schemas"]["ClientManagerOperationStatuses"] | null;
+            } | null;
+        };
+        ClientManagerJobEndpoints: {
+            urls: components["schemas"]["ClientManagerJobExposeSecrets"];
+            /** @enum {string} */
+            status: "ONLINE" | "OFFLINE";
+        };
+        ClientManagerTaskStat: {
+            opId: string;
+            /** @description Unix milliseconds. */
+            timestamp: number;
+            cpu: {
+                cpu_percent: number;
+            };
+            memory: {
+                memory_usage: number;
+                memory_limit: number;
+                memory_percent: number;
+            };
+            disk: {
+                read: number;
+                write: number;
+            };
+            network: {
+                received: number;
+                sent: number;
+            };
+            /** @description The container's share of the node's GPUs, attributed by the processes it owns. Only on GPU operations, absent when the reading is unavailable, and only from the job's runtime sidecar: the node's own stats never carry it. */
+            gpu?: components["schemas"]["ClientManagerTaskGpuStat"];
+        };
+        /** @description GPU load and VRAM in total and per device. Memory is in MiB (usage) and GiB (limit), like `memory`. */
+        ClientManagerTaskGpuStat: {
+            gpu_percent: number;
+            memory_usage: number;
+            memory_limit: number;
+            memory_percent: number;
+            devices: {
+                /** @description The device's index on the node. */
+                index: number;
+                gpu_percent: number;
+                memory_usage: number;
+                memory_limit: number;
+                memory_percent: number;
+            }[];
+        };
+        ClientManagerTaskLog: {
+            opId: string;
+            group: string;
+            type: string;
+            timestamp: number;
+            message: unknown;
+        };
+        ClientManagerActionResult: {
+            message: string;
+        };
+        /** @description One OpenSSH `authorized_keys` line: algorithm, base64 key material and an optional comment. */
+        ClientManagerSshPublicKey: string;
+        ClientManagerSshAuthorizationRequest: {
+            sshPublicKey: components["schemas"]["ClientManagerSshPublicKey"];
+            /**
+             * Format: date-time
+             * @description Omit for access until the key is revoked or the job ends.
+             */
+            expiresAt?: string;
+        };
+        ClientManagerSshAuthorization: {
+            job: components["schemas"]["ClientManagerAddress"];
+            /** @description Always `nosana`; the hostname identifies the job and operation. */
+            sshUser: string;
+            /** @constant */
+            authorized: true;
+            /** Format: date-time */
+            expiresAt?: string;
+        };
+        ClientManagerSshAuthorizedKey: {
+            sshPublicKey: components["schemas"]["ClientManagerSshPublicKey"];
+            /**
+             * Format: date-time
+             * @description Absent for permanent keys.
+             */
+            expiresAt?: string;
+        };
+        ClientManagerSshKeys: {
+            job: components["schemas"]["ClientManagerAddress"];
+            sshUser: string;
+            keys: components["schemas"]["ClientManagerSshAuthorizedKey"][];
+        };
+        ClientManagerSshRevocationRequest: {
+            sshPublicKey: components["schemas"]["ClientManagerSshPublicKey"];
+        };
+        ClientManagerSshRevocation: {
+            job: components["schemas"]["ClientManagerAddress"];
+            sshUser: string;
+            /** @constant */
+            revoked: true;
+        };
+        HostManagerError: {
+            message: string;
+        };
+        HostManagerCheck: {
+            id: string;
+            title: string;
+            /** @description system | runtime | network | gpu */
+            group?: string;
+            /**
+             * @default ok
+             * @enum {string}
+             */
+            status: "ok" | "warn" | "fail" | "skip";
+            detail?: string;
+            /** @description What to do about a warn or fail */
+            fix?: string;
+            /** @description The agent applies the fix itself on fix-check */
+            fixable?: boolean;
+        };
+        HostManagerGpu: {
+            index: number;
+            name: string;
+            memoryMb: number;
+            uuid?: string;
+        };
+        HostManagerUpdateStatus: {
+            /** @description idle | checking | available (a newer release while auto-update is off) | downloading | pending | deferred | halted | error */
+            state: string;
+            detail?: string;
+            latestVersion?: string;
+            /**
+             * Format: date-time
+             * @description When the release manifest was last read
+             */
+            checkedAt?: string;
+            /** @description The release notes of latestVersion */
+            notes?: string;
+        };
+        HostManagerAgentSettings: {
+            /** @description The agent installs new releases by itself; off, it only reports them */
+            autoUpdate: boolean;
+        };
+        HostManagerAgentInfo: {
+            version: string;
+            /** @description The command verbs this agent accepts */
+            commands: string[];
+            update: components["schemas"]["HostManagerUpdateStatus"];
+            settings?: components["schemas"]["HostManagerAgentSettings"];
+        };
+        HostManagerNodeActivity: {
+            /** @description benchmark | queue | job | restart */
+            kind: string;
+            /** @description What the node's log says about it, in a few words */
+            detail: string;
+            /** Format: date-time */
+            since: string;
+        };
+        HostManagerReachStatus: {
+            /** @description The node's public domain answers /node/info for this node */
+            ok: boolean;
+            url: string;
+            /** Format: date-time */
+            checkedAt: string;
+            error?: string;
+        };
+        HostManagerNodeStatus: {
+            /**
+             * @default running
+             * @enum {string}
+             */
+            desired: "running" | "stopped";
+            /** @description missing | created | running | exited | unknown */
+            container: string;
+            /** @description The node's own state from /node/info */
+            state?: string;
+            image: string;
+            restarts: number;
+            lastError?: string;
+            activity?: components["schemas"]["HostManagerNodeActivity"];
+            /** @description registration: the node waits at its terminal sign-up prompt */
+            prompt?: string;
+            reach?: components["schemas"]["HostManagerReachStatus"];
+            /** @description What a move from the old node waits for; set while one runs */
+            moving?: string;
+        };
+        HostManagerSystemStatus: {
+            /** @description The distro asks for a reboot (/run/reboot-required) */
+            rebootRequired: boolean;
+            rebootPackages?: string[];
+            /**
+             * Format: date-time
+             * @description Since when a reboot waits for the node to be idle
+             */
+            rebootPending?: string;
+            /** Format: date-time */
+            bootedAt?: string;
+        };
+        HostManagerGpuStatus: {
+            detected: boolean;
+            driver?: string;
+            gpus: components["schemas"]["HostManagerGpu"][];
+        };
+        HostManagerDiskStatus: {
+            freeGb: number;
+            totalGb: number;
+            mount: string;
+        };
+        HostManagerRuntimeImage: {
+            ref: string;
+            /** Format: double */
+            sizeGb: number;
+            inUse: boolean;
+        };
+        HostManagerRuntimeContainer: {
+            name: string;
+            image: string;
+            state: string;
+        };
+        HostManagerRuntimeStorage: {
+            /**
+             * Format: double
+             * @description Images, containers and volumes together
+             */
+            usedGb: number;
+            /**
+             * Format: double
+             * @description What prune-images would free: unused images and exited job containers
+             */
+            reclaimableGb: number;
+            images: components["schemas"]["HostManagerRuntimeImage"][];
+            containers: components["schemas"]["HostManagerRuntimeContainer"][];
+            volumes: number;
+            /** Format: date-time */
+            readAt: string;
+        };
+        HostManagerRuntimeStatus: {
+            reachable: boolean;
+            podmanVersion?: string;
+            bundle?: string;
+            storage?: components["schemas"]["HostManagerRuntimeStorage"];
+        };
+        HostManagerWalletStatus: {
+            /**
+             * Format: double
+             * @description The node wallet's SOL balance at readAt; the node needs 0.005 SOL
+             */
+            sol?: number;
+            /**
+             * Format: double
+             * @description The node wallet's NOS balance at readAt
+             */
+            nos?: number;
+            /**
+             * Format: date-time
+             * @description When the balances were read
+             */
+            readAt?: string;
+            /** @description Why the last read failed; sol and readAt stay the last good reading */
+            error?: string;
+        };
+        HostManagerAgentStatus: {
+            /** @description The status document version */
+            version: number;
+            agent: components["schemas"]["HostManagerAgentInfo"];
+            node: components["schemas"]["HostManagerNodeStatus"];
+            gpu: components["schemas"]["HostManagerGpuStatus"];
+            disk: components["schemas"]["HostManagerDiskStatus"];
+            checks: components["schemas"]["HostManagerCheck"][];
+            runtime: components["schemas"]["HostManagerRuntimeStatus"];
+            wallet?: components["schemas"]["HostManagerWalletStatus"];
+            /** @enum {string} */
+            network?: "mainnet" | "devnet";
+            system?: components["schemas"]["HostManagerSystemStatus"];
+        };
+        HostManagerClaimToken: {
+            token: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        HostManagerCommandResult: {
+            ok: boolean;
+            message: string;
+        };
+        HostManagerCommand: {
+            id: number;
+            verb: string;
+            args: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            deliveredAt: (string | null) | null;
+            doneAt: (string | null) | null;
+            result: (components["schemas"]["HostManagerCommandResult"] | null) | null;
+        };
+        HostManagerHostEvent: {
+            id: number;
+            /** Format: date-time */
+            at: string;
+            /** @description agent, update, runtime, node or command */
+            type: string;
+            /**
+             * @default info
+             * @enum {string}
+             */
+            level: "info" | "warn" | "error";
+            message: string;
+            verb: (string | null) | null;
+        };
+        HostManagerHost: {
+            nodeAddress: string;
+            hostname: (string | null) | null;
+            label: (string | null) | null;
+            /** @description A heartbeat arrived in the last 60 seconds */
+            online: boolean;
+            lastSeenAt: (string | null) | null;
+            status: (components["schemas"]["HostManagerAgentStatus"] | null) | null;
+            /** @description The node has its contact details (an email); a host the console linked has none until the owner registers it */
+            registered: boolean;
+        };
+        HostManagerHostDetail: {
+            nodeAddress: string;
+            hostname: (string | null) | null;
+            label: (string | null) | null;
+            /** @description A heartbeat arrived in the last 60 seconds */
+            online: boolean;
+            lastSeenAt: (string | null) | null;
+            status: (components["schemas"]["HostManagerAgentStatus"] | null) | null;
+            /** @description The node has its contact details (an email); a host the console linked has none until the owner registers it */
+            registered: boolean;
+            /** @description The newest 20, newest first */
+            commands: components["schemas"]["HostManagerCommand"][];
+            /** @description What the agent did by itself or for its CLI: the newest 50 of the last 30 days, newest first */
+            events: components["schemas"]["HostManagerHostEvent"][];
+            registration: (components["schemas"]["HostManagerRegistration"] | null) | null;
+        };
+        HostManagerRegistration: {
+            /** Format: email */
+            email: string;
+            discord?: string;
+            twitter?: string;
+        };
+        HostManagerHostList: components["schemas"]["HostManagerHost"][];
+        HostManagerAdminHost: {
+            nodeAddress: string;
+            hostname: (string | null) | null;
+            label: (string | null) | null;
+            /** @description A heartbeat arrived in the last 60 seconds */
+            online: boolean;
+            lastSeenAt: (string | null) | null;
+            status: (components["schemas"]["HostManagerAgentStatus"] | null) | null;
+            /** @description The node has its contact details (an email); a host the console linked has none until the owner registers it */
+            registered: boolean;
+            ownerAccountId: string;
+            email: (string | null) | null;
+        };
+        HostManagerAdminHostList: components["schemas"]["HostManagerAdminHost"][];
+        HostManagerAdminHostDetail: {
+            nodeAddress: string;
+            hostname: (string | null) | null;
+            label: (string | null) | null;
+            /** @description A heartbeat arrived in the last 60 seconds */
+            online: boolean;
+            lastSeenAt: (string | null) | null;
+            status: (components["schemas"]["HostManagerAgentStatus"] | null) | null;
+            /** @description The node has its contact details (an email); a host the console linked has none until the owner registers it */
+            registered: boolean;
+            /** @description The newest 20, newest first */
+            commands: components["schemas"]["HostManagerCommand"][];
+            /** @description What the agent did by itself or for its CLI: the newest 50 of the last 30 days, newest first */
+            events: components["schemas"]["HostManagerHostEvent"][];
+            registration: (components["schemas"]["HostManagerRegistration"] | null) | null;
+            ownerAccountId: string;
+        };
+        HostManagerUpdateHostBody: {
+            label: (string | null) | null;
+        };
+        HostManagerQueueCommandBody: {
+            verb: string;
+            args?: {
+                [key: string]: string;
+            };
+        };
+        HostManagerClaimBody: {
+            token: string;
+            hostname: string;
+        };
+        HostManagerClaimResult: {
+            nodeAddress: string;
+        };
+        HostManagerHeartbeatBody: {
+            status: components["schemas"]["HostManagerAgentStatus"];
+        };
+        HostManagerAgentCommand: {
+            id: number;
+            verb: string;
+            args: {
+                [key: string]: string;
+            };
+        };
+        HostManagerAgentCommands: {
+            commands: components["schemas"]["HostManagerAgentCommand"][];
+        };
+        HostManagerAgentEvent: {
+            /** @description The agent's id; a resent event is stored once */
+            id: string;
+            /** Format: date-time */
+            at: string;
+            /** @description agent, update, runtime, node or command (a command typed on the machine) */
+            type: string;
+            /**
+             * @default info
+             * @enum {string}
+             */
+            level: "info" | "warn" | "error";
+            message: string;
+            /** @description The command, for type command */
+            verb?: string;
+        };
+        HostManagerAgentEventsBody: {
+            events: components["schemas"]["HostManagerAgentEvent"][];
+        };
+        HostManagerAgentRegistration: {
+            registration?: components["schemas"]["HostManagerRegistration"];
+        };
     };
     responses: never;
     parameters: never;
@@ -3148,11 +4465,14 @@ export interface operations {
                 content: {
                     "application/json": {
                         keys: {
+                            llmModels: (string[] | null) | null;
                             id: string;
                             name: string;
                             /** @description Full API key */
                             key: string;
                             status: string;
+                            /** @description What this key is allowed to do. */
+                            scopes: string[];
                             lastUsedAt: (string | null) | null;
                             expiresAt: (string | null) | null;
                             createdAt: string;
@@ -3162,11 +4482,14 @@ export interface operations {
                     };
                     "multipart/form-data": {
                         keys: {
+                            llmModels: (string[] | null) | null;
                             id: string;
                             name: string;
                             /** @description Full API key */
                             key: string;
                             status: string;
+                            /** @description What this key is allowed to do. */
+                            scopes: string[];
                             lastUsedAt: (string | null) | null;
                             expiresAt: (string | null) | null;
                             createdAt: string;
@@ -3176,11 +4499,14 @@ export interface operations {
                     };
                     "text/plain": {
                         keys: {
+                            llmModels: (string[] | null) | null;
                             id: string;
                             name: string;
                             /** @description Full API key */
                             key: string;
                             status: string;
+                            /** @description What this key is allowed to do. */
+                            scopes: string[];
                             lastUsedAt: (string | null) | null;
                             expiresAt: (string | null) | null;
                             createdAt: string;
@@ -3202,22 +4528,31 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    llmModels?: (string[] | null) | null;
                     /** @description A descriptive name for the API key. */
                     name: string;
                     /** @description Key expiration time in seconds. If not provided, key never expires. */
                     expiresIn?: number;
+                    /** @description What the key may do. Must be a subset of the scopes the calling credential holds. Defaults to the caller's own scopes. */
+                    scopes?: string[];
                 };
                 "multipart/form-data": {
+                    llmModels?: (string[] | null) | null;
                     /** @description A descriptive name for the API key. */
                     name: string;
                     /** @description Key expiration time in seconds. If not provided, key never expires. */
                     expiresIn?: number;
+                    /** @description What the key may do. Must be a subset of the scopes the calling credential holds. Defaults to the caller's own scopes. */
+                    scopes?: string[];
                 };
                 "text/plain": {
+                    llmModels?: (string[] | null) | null;
                     /** @description A descriptive name for the API key. */
                     name: string;
                     /** @description Key expiration time in seconds. If not provided, key never expires. */
                     expiresIn?: number;
+                    /** @description What the key may do. Must be a subset of the scopes the calling credential holds. Defaults to the caller's own scopes. */
+                    scopes?: string[];
                 };
             };
         };
@@ -3228,29 +4563,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        llmModels: (string[] | null) | null;
                         /** @description The full API key. */
                         key: string;
                         id: string;
                         name: string;
                         status: string;
+                        /** @description What this key is allowed to do. */
+                        scopes: string[];
                         expiresAt: (string | null) | null;
                         createdAt: string;
                     };
                     "multipart/form-data": {
+                        llmModels: (string[] | null) | null;
                         /** @description The full API key. */
                         key: string;
                         id: string;
                         name: string;
                         status: string;
+                        /** @description What this key is allowed to do. */
+                        scopes: string[];
                         expiresAt: (string | null) | null;
                         createdAt: string;
                     };
                     "text/plain": {
+                        llmModels: (string[] | null) | null;
                         /** @description The full API key. */
                         key: string;
                         id: string;
                         name: string;
                         status: string;
+                        /** @description What this key is allowed to do. */
+                        scopes: string[];
                         expiresAt: (string | null) | null;
                         createdAt: string;
                     };
@@ -3275,33 +4619,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        llmModels: (string[] | null) | null;
                         id: string;
                         name: string;
                         /** @description Full API key */
                         key: string;
                         status: string;
+                        /** @description What this key is allowed to do. */
+                        scopes: string[];
                         lastUsedAt: (string | null) | null;
                         expiresAt: (string | null) | null;
                         createdAt: string;
                         updatedAt: string;
                     };
                     "multipart/form-data": {
+                        llmModels: (string[] | null) | null;
                         id: string;
                         name: string;
                         /** @description Full API key */
                         key: string;
                         status: string;
+                        /** @description What this key is allowed to do. */
+                        scopes: string[];
                         lastUsedAt: (string | null) | null;
                         expiresAt: (string | null) | null;
                         createdAt: string;
                         updatedAt: string;
                     };
                     "text/plain": {
+                        llmModels: (string[] | null) | null;
                         id: string;
                         name: string;
                         /** @description Full API key */
                         key: string;
                         status: string;
+                        /** @description What this key is allowed to do. */
+                        scopes: string[];
                         lastUsedAt: (string | null) | null;
                         expiresAt: (string | null) | null;
                         createdAt: string;
@@ -3352,18 +4705,21 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    llmModels?: (string[] | null) | null;
                     /** @description Update the key name. */
                     name?: string;
                     /** @description Update the key status. */
                     status?: "active" | "disabled";
                 };
                 "multipart/form-data": {
+                    llmModels?: (string[] | null) | null;
                     /** @description Update the key name. */
                     name?: string;
                     /** @description Update the key status. */
                     status?: "active" | "disabled";
                 };
                 "text/plain": {
+                    llmModels?: (string[] | null) | null;
                     /** @description Update the key name. */
                     name?: string;
                     /** @description Update the key status. */
@@ -3378,37 +4734,94 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        llmModels: (string[] | null) | null;
                         id: string;
                         name: string;
                         /** @description Full API key */
                         key: string;
                         status: string;
+                        /** @description What this key is allowed to do. */
+                        scopes: string[];
                         lastUsedAt: (string | null) | null;
                         expiresAt: (string | null) | null;
                         createdAt: string;
                         updatedAt: string;
                     };
                     "multipart/form-data": {
+                        llmModels: (string[] | null) | null;
                         id: string;
                         name: string;
                         /** @description Full API key */
                         key: string;
                         status: string;
+                        /** @description What this key is allowed to do. */
+                        scopes: string[];
                         lastUsedAt: (string | null) | null;
                         expiresAt: (string | null) | null;
                         createdAt: string;
                         updatedAt: string;
                     };
                     "text/plain": {
+                        llmModels: (string[] | null) | null;
                         id: string;
                         name: string;
                         /** @description Full API key */
                         key: string;
                         status: string;
+                        /** @description What this key is allowed to do. */
+                        scopes: string[];
                         lastUsedAt: (string | null) | null;
                         expiresAt: (string | null) | null;
                         createdAt: string;
                         updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    getAuthScopes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        scopes: {
+                            /** @description The scope token, e.g. `credits:read`. */
+                            scope: string;
+                            /** @description User-facing wording, as shown on the consent screen. */
+                            description: string;
+                            /** @description Whether an OAuth app may hold this scope. False for scopes whose routes accept an API key only, which no access token can satisfy. */
+                            oauthGrantable: boolean;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        scopes: {
+                            /** @description The scope token, e.g. `credits:read`. */
+                            scope: string;
+                            /** @description User-facing wording, as shown on the consent screen. */
+                            description: string;
+                            /** @description Whether an OAuth app may hold this scope. False for scopes whose routes accept an API key only, which no access token can satisfy. */
+                            oauthGrantable: boolean;
+                        }[];
+                    };
+                    "text/plain": {
+                        scopes: {
+                            /** @description The scope token, e.g. `credits:read`. */
+                            scope: string;
+                            /** @description User-facing wording, as shown on the consent screen. */
+                            description: string;
+                            /** @description Whether an OAuth app may hold this scope. False for scopes whose routes accept an API key only, which no access token can satisfy. */
+                            oauthGrantable: boolean;
+                        }[];
                     };
                 };
             };
@@ -3475,6 +4888,157 @@ export interface operations {
                         userAddress: string;
                         /** @description Unix ms when the signature was created; present when includeTime was true */
                         timestamp?: number;
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        name: string;
+                        message: string;
+                    };
+                    "text/plain": {
+                        name: string;
+                        message: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        name: string;
+                        message: string;
+                    };
+                    "text/plain": {
+                        name: string;
+                        message: string;
+                    };
+                };
+            };
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        name: string;
+                        message: string;
+                    };
+                    "text/plain": {
+                        name: string;
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "postAuthSign-messagesExternal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description The messages to sign (1-100) */
+                    messages: string[];
+                    includeTime?: boolean;
+                };
+                "multipart/form-data": {
+                    /** @description The messages to sign (1-100) */
+                    messages: string[];
+                    includeTime?: boolean;
+                };
+                "text/plain": {
+                    /** @description The messages to sign (1-100) */
+                    messages: string[];
+                    includeTime?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The address of the user whose private key signed the messages */
+                        userAddress: string;
+                        /** @description One signature per message, in request order */
+                        signatures: {
+                            /** @description The original message that was signed */
+                            message: string;
+                            /** @description The signed message in base58 format */
+                            signature: string;
+                            /** @description Unix ms when the signature was created; present when includeTime was true */
+                            timestamp?: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        /** @description The address of the user whose private key signed the messages */
+                        userAddress: string;
+                        /** @description One signature per message, in request order */
+                        signatures: {
+                            /** @description The original message that was signed */
+                            message: string;
+                            /** @description The signed message in base58 format */
+                            signature: string;
+                            /** @description Unix ms when the signature was created; present when includeTime was true */
+                            timestamp?: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        /** @description The address of the user whose private key signed the messages */
+                        userAddress: string;
+                        /** @description One signature per message, in request order */
+                        signatures: {
+                            /** @description The original message that was signed */
+                            message: string;
+                            /** @description The signed message in base58 format */
+                            signature: string;
+                            /** @description Unix ms when the signature was created; present when includeTime was true */
+                            timestamp?: number;
+                        }[];
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        name: string;
+                        message: string;
+                    };
+                    "text/plain": {
+                        name: string;
+                        message: string;
                     };
                 };
             };
@@ -3554,11 +5118,11 @@ export interface operations {
                             provider: (string | null) | null;
                             providerUsername: (string | null) | null;
                             generatedAddress: string;
-                            authenticationHeader: string;
-                            systemApiKey: string;
                             created_at: ((Record<string, never> | string | number) | null) | null;
                         };
                         apiKeyId?: string;
+                        /** @description What the validated key is allowed to do. */
+                        scopes?: string[];
                     };
                     "multipart/form-data": {
                         valid: boolean;
@@ -3570,11 +5134,11 @@ export interface operations {
                             provider: (string | null) | null;
                             providerUsername: (string | null) | null;
                             generatedAddress: string;
-                            authenticationHeader: string;
-                            systemApiKey: string;
                             created_at: ((Record<string, never> | string | number) | null) | null;
                         };
                         apiKeyId?: string;
+                        /** @description What the validated key is allowed to do. */
+                        scopes?: string[];
                     };
                     "text/plain": {
                         valid: boolean;
@@ -3586,11 +5150,11 @@ export interface operations {
                             provider: (string | null) | null;
                             providerUsername: (string | null) | null;
                             generatedAddress: string;
-                            authenticationHeader: string;
-                            systemApiKey: string;
                             created_at: ((Record<string, never> | string | number) | null) | null;
                         };
                         apiKeyId?: string;
+                        /** @description What the validated key is allowed to do. */
+                        scopes?: string[];
                     };
                 };
             };
@@ -3811,7 +5375,7 @@ export interface operations {
                                 source?: string;
                                 ops: {
                                     /** @enum {string} */
-                                    type: "container/run" | "container/create-volume";
+                                    type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                     id: string;
                                     args: {
                                         image: string;
@@ -3825,9 +5389,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -3851,9 +5415,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -3876,6 +5440,7 @@ export interface operations {
                                         })[];
                                         gpu?: boolean;
                                         work_dir?: string;
+                                        output?: string;
                                         entrypoint?: string | string[];
                                         env?: {
                                             [key: string]: string;
@@ -3885,6 +5450,13 @@ export interface operations {
                                             policy: "on-failure";
                                             restart_tries?: number;
                                         } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                        /**
+                                         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                         */
+                                        shm_size?: string;
+                                        required_vram?: number;
                                         private?: boolean;
                                         resources?: ({
                                             __spread__: string;
@@ -3950,6 +5522,86 @@ export interface operations {
                                                 server?: string;
                                             };
                                         };
+                                        /** @enum {string} */
+                                        trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                    } | {
+                                        /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                        image: string;
+                                        /** @description vCPU count. */
+                                        cpu?: number;
+                                        /** @description Memory — MiB as a number, or a human string like "4G". */
+                                        memory?: string | number;
+                                        /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                        disk?: string | number;
+                                        /** @description Pass a GPU through to the guest (VFIO). */
+                                        gpu?: boolean;
+                                        /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                        cmd?: string | string[];
+                                        env?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Ports to expose — same grammar as `container/run`. */
+                                        expose?: number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        } | (number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        })[];
+                                        /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                        private?: boolean;
+                                        /** @description Restart policy — same grammar as `container/run`. */
+                                        restart_policy?: {
+                                            /** @enum {string} */
+                                            policy: "on-failure";
+                                            restart_tries?: number;
+                                        } | ("on-failure" | "no" | "always" | "unless-stopped");
                                     } | {
                                         name: string;
                                     };
@@ -3991,9 +5643,9 @@ export interface operations {
                             existingMarketThresholds: {
                                 thresholdId: number;
                                 marketAddress: (string | null) | null;
-                                jsonLogic: {
+                                jsonLogic: ({
                                     [key: string]: unknown;
-                                };
+                                } | null) | null;
                                 isOptional: boolean;
                             }[];
                             reconciliation: {
@@ -4028,7 +5680,7 @@ export interface operations {
                                 source?: string;
                                 ops: {
                                     /** @enum {string} */
-                                    type: "container/run" | "container/create-volume";
+                                    type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                     id: string;
                                     args: {
                                         image: string;
@@ -4042,9 +5694,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4068,9 +5720,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4093,6 +5745,7 @@ export interface operations {
                                         })[];
                                         gpu?: boolean;
                                         work_dir?: string;
+                                        output?: string;
                                         entrypoint?: string | string[];
                                         env?: {
                                             [key: string]: string;
@@ -4102,6 +5755,13 @@ export interface operations {
                                             policy: "on-failure";
                                             restart_tries?: number;
                                         } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                        /**
+                                         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                         */
+                                        shm_size?: string;
+                                        required_vram?: number;
                                         private?: boolean;
                                         resources?: ({
                                             __spread__: string;
@@ -4167,6 +5827,86 @@ export interface operations {
                                                 server?: string;
                                             };
                                         };
+                                        /** @enum {string} */
+                                        trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                    } | {
+                                        /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                        image: string;
+                                        /** @description vCPU count. */
+                                        cpu?: number;
+                                        /** @description Memory — MiB as a number, or a human string like "4G". */
+                                        memory?: string | number;
+                                        /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                        disk?: string | number;
+                                        /** @description Pass a GPU through to the guest (VFIO). */
+                                        gpu?: boolean;
+                                        /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                        cmd?: string | string[];
+                                        env?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Ports to expose — same grammar as `container/run`. */
+                                        expose?: number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        } | (number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        })[];
+                                        /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                        private?: boolean;
+                                        /** @description Restart policy — same grammar as `container/run`. */
+                                        restart_policy?: {
+                                            /** @enum {string} */
+                                            policy: "on-failure";
+                                            restart_tries?: number;
+                                        } | ("on-failure" | "no" | "always" | "unless-stopped");
                                     } | {
                                         name: string;
                                     };
@@ -4208,9 +5948,9 @@ export interface operations {
                             existingMarketThresholds: {
                                 thresholdId: number;
                                 marketAddress: (string | null) | null;
-                                jsonLogic: {
+                                jsonLogic: ({
                                     [key: string]: unknown;
-                                };
+                                } | null) | null;
                                 isOptional: boolean;
                             }[];
                             reconciliation: {
@@ -4245,7 +5985,7 @@ export interface operations {
                                 source?: string;
                                 ops: {
                                     /** @enum {string} */
-                                    type: "container/run" | "container/create-volume";
+                                    type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                     id: string;
                                     args: {
                                         image: string;
@@ -4259,9 +5999,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4285,9 +6025,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4310,6 +6050,7 @@ export interface operations {
                                         })[];
                                         gpu?: boolean;
                                         work_dir?: string;
+                                        output?: string;
                                         entrypoint?: string | string[];
                                         env?: {
                                             [key: string]: string;
@@ -4319,6 +6060,13 @@ export interface operations {
                                             policy: "on-failure";
                                             restart_tries?: number;
                                         } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                        /**
+                                         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                         */
+                                        shm_size?: string;
+                                        required_vram?: number;
                                         private?: boolean;
                                         resources?: ({
                                             __spread__: string;
@@ -4384,6 +6132,86 @@ export interface operations {
                                                 server?: string;
                                             };
                                         };
+                                        /** @enum {string} */
+                                        trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                    } | {
+                                        /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                        image: string;
+                                        /** @description vCPU count. */
+                                        cpu?: number;
+                                        /** @description Memory — MiB as a number, or a human string like "4G". */
+                                        memory?: string | number;
+                                        /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                        disk?: string | number;
+                                        /** @description Pass a GPU through to the guest (VFIO). */
+                                        gpu?: boolean;
+                                        /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                        cmd?: string | string[];
+                                        env?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Ports to expose — same grammar as `container/run`. */
+                                        expose?: number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        } | (number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        })[];
+                                        /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                        private?: boolean;
+                                        /** @description Restart policy — same grammar as `container/run`. */
+                                        restart_policy?: {
+                                            /** @enum {string} */
+                                            policy: "on-failure";
+                                            restart_tries?: number;
+                                        } | ("on-failure" | "no" | "always" | "unless-stopped");
                                     } | {
                                         name: string;
                                     };
@@ -4425,9 +6253,9 @@ export interface operations {
                             existingMarketThresholds: {
                                 thresholdId: number;
                                 marketAddress: (string | null) | null;
-                                jsonLogic: {
+                                jsonLogic: ({
                                     [key: string]: unknown;
-                                };
+                                } | null) | null;
                                 isOptional: boolean;
                             }[];
                             reconciliation: {
@@ -4482,7 +6310,7 @@ export interface operations {
                                 source?: string;
                                 ops: {
                                     /** @enum {string} */
-                                    type: "container/run" | "container/create-volume";
+                                    type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                     id: string;
                                     args: {
                                         image: string;
@@ -4496,9 +6324,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4522,9 +6350,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4547,6 +6375,7 @@ export interface operations {
                                         })[];
                                         gpu?: boolean;
                                         work_dir?: string;
+                                        output?: string;
                                         entrypoint?: string | string[];
                                         env?: {
                                             [key: string]: string;
@@ -4556,6 +6385,13 @@ export interface operations {
                                             policy: "on-failure";
                                             restart_tries?: number;
                                         } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                        /**
+                                         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                         */
+                                        shm_size?: string;
+                                        required_vram?: number;
                                         private?: boolean;
                                         resources?: ({
                                             __spread__: string;
@@ -4621,6 +6457,86 @@ export interface operations {
                                                 server?: string;
                                             };
                                         };
+                                        /** @enum {string} */
+                                        trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                    } | {
+                                        /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                        image: string;
+                                        /** @description vCPU count. */
+                                        cpu?: number;
+                                        /** @description Memory — MiB as a number, or a human string like "4G". */
+                                        memory?: string | number;
+                                        /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                        disk?: string | number;
+                                        /** @description Pass a GPU through to the guest (VFIO). */
+                                        gpu?: boolean;
+                                        /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                        cmd?: string | string[];
+                                        env?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Ports to expose — same grammar as `container/run`. */
+                                        expose?: number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        } | (number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        })[];
+                                        /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                        private?: boolean;
+                                        /** @description Restart policy — same grammar as `container/run`. */
+                                        restart_policy?: {
+                                            /** @enum {string} */
+                                            policy: "on-failure";
+                                            restart_tries?: number;
+                                        } | ("on-failure" | "no" | "always" | "unless-stopped");
                                     } | {
                                         name: string;
                                     };
@@ -4651,9 +6567,9 @@ export interface operations {
                             marketThresholds: {
                                 thresholdId: number;
                                 marketAddress: (string | null) | null;
-                                jsonLogic: {
+                                jsonLogic: ({
                                     [key: string]: unknown;
-                                };
+                                } | null) | null;
                                 isOptional: boolean;
                             }[];
                         }[];
@@ -4668,7 +6584,7 @@ export interface operations {
                                 source?: string;
                                 ops: {
                                     /** @enum {string} */
-                                    type: "container/run" | "container/create-volume";
+                                    type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                     id: string;
                                     args: {
                                         image: string;
@@ -4682,9 +6598,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4708,9 +6624,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4733,6 +6649,7 @@ export interface operations {
                                         })[];
                                         gpu?: boolean;
                                         work_dir?: string;
+                                        output?: string;
                                         entrypoint?: string | string[];
                                         env?: {
                                             [key: string]: string;
@@ -4742,6 +6659,13 @@ export interface operations {
                                             policy: "on-failure";
                                             restart_tries?: number;
                                         } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                        /**
+                                         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                         */
+                                        shm_size?: string;
+                                        required_vram?: number;
                                         private?: boolean;
                                         resources?: ({
                                             __spread__: string;
@@ -4807,6 +6731,86 @@ export interface operations {
                                                 server?: string;
                                             };
                                         };
+                                        /** @enum {string} */
+                                        trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                    } | {
+                                        /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                        image: string;
+                                        /** @description vCPU count. */
+                                        cpu?: number;
+                                        /** @description Memory — MiB as a number, or a human string like "4G". */
+                                        memory?: string | number;
+                                        /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                        disk?: string | number;
+                                        /** @description Pass a GPU through to the guest (VFIO). */
+                                        gpu?: boolean;
+                                        /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                        cmd?: string | string[];
+                                        env?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Ports to expose — same grammar as `container/run`. */
+                                        expose?: number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        } | (number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        })[];
+                                        /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                        private?: boolean;
+                                        /** @description Restart policy — same grammar as `container/run`. */
+                                        restart_policy?: {
+                                            /** @enum {string} */
+                                            policy: "on-failure";
+                                            restart_tries?: number;
+                                        } | ("on-failure" | "no" | "always" | "unless-stopped");
                                     } | {
                                         name: string;
                                     };
@@ -4837,9 +6841,9 @@ export interface operations {
                             marketThresholds: {
                                 thresholdId: number;
                                 marketAddress: (string | null) | null;
-                                jsonLogic: {
+                                jsonLogic: ({
                                     [key: string]: unknown;
-                                };
+                                } | null) | null;
                                 isOptional: boolean;
                             }[];
                         }[];
@@ -4854,7 +6858,7 @@ export interface operations {
                                 source?: string;
                                 ops: {
                                     /** @enum {string} */
-                                    type: "container/run" | "container/create-volume";
+                                    type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                     id: string;
                                     args: {
                                         image: string;
@@ -4868,9 +6872,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4894,9 +6898,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -4919,6 +6923,7 @@ export interface operations {
                                         })[];
                                         gpu?: boolean;
                                         work_dir?: string;
+                                        output?: string;
                                         entrypoint?: string | string[];
                                         env?: {
                                             [key: string]: string;
@@ -4928,6 +6933,13 @@ export interface operations {
                                             policy: "on-failure";
                                             restart_tries?: number;
                                         } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                        /**
+                                         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                         */
+                                        shm_size?: string;
+                                        required_vram?: number;
                                         private?: boolean;
                                         resources?: ({
                                             __spread__: string;
@@ -4993,6 +7005,86 @@ export interface operations {
                                                 server?: string;
                                             };
                                         };
+                                        /** @enum {string} */
+                                        trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                    } | {
+                                        /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                        image: string;
+                                        /** @description vCPU count. */
+                                        cpu?: number;
+                                        /** @description Memory — MiB as a number, or a human string like "4G". */
+                                        memory?: string | number;
+                                        /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                        disk?: string | number;
+                                        /** @description Pass a GPU through to the guest (VFIO). */
+                                        gpu?: boolean;
+                                        /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                        cmd?: string | string[];
+                                        env?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Ports to expose — same grammar as `container/run`. */
+                                        expose?: number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        } | (number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        })[];
+                                        /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                        private?: boolean;
+                                        /** @description Restart policy — same grammar as `container/run`. */
+                                        restart_policy?: {
+                                            /** @enum {string} */
+                                            policy: "on-failure";
+                                            restart_tries?: number;
+                                        } | ("on-failure" | "no" | "always" | "unless-stopped");
                                     } | {
                                         name: string;
                                     };
@@ -5023,9 +7115,9 @@ export interface operations {
                             marketThresholds: {
                                 thresholdId: number;
                                 marketAddress: (string | null) | null;
-                                jsonLogic: {
+                                jsonLogic: ({
                                     [key: string]: unknown;
-                                };
+                                } | null) | null;
                                 isOptional: boolean;
                             }[];
                         }[];
@@ -5060,7 +7152,7 @@ export interface operations {
                                 source?: string;
                                 ops: {
                                     /** @enum {string} */
-                                    type: "container/run" | "container/create-volume";
+                                    type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                     id: string;
                                     args: {
                                         image: string;
@@ -5074,9 +7166,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -5100,9 +7192,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -5125,6 +7217,7 @@ export interface operations {
                                         })[];
                                         gpu?: boolean;
                                         work_dir?: string;
+                                        output?: string;
                                         entrypoint?: string | string[];
                                         env?: {
                                             [key: string]: string;
@@ -5134,6 +7227,13 @@ export interface operations {
                                             policy: "on-failure";
                                             restart_tries?: number;
                                         } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                        /**
+                                         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                         */
+                                        shm_size?: string;
+                                        required_vram?: number;
                                         private?: boolean;
                                         resources?: ({
                                             __spread__: string;
@@ -5199,6 +7299,86 @@ export interface operations {
                                                 server?: string;
                                             };
                                         };
+                                        /** @enum {string} */
+                                        trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                    } | {
+                                        /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                        image: string;
+                                        /** @description vCPU count. */
+                                        cpu?: number;
+                                        /** @description Memory — MiB as a number, or a human string like "4G". */
+                                        memory?: string | number;
+                                        /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                        disk?: string | number;
+                                        /** @description Pass a GPU through to the guest (VFIO). */
+                                        gpu?: boolean;
+                                        /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                        cmd?: string | string[];
+                                        env?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Ports to expose — same grammar as `container/run`. */
+                                        expose?: number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        } | (number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        })[];
+                                        /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                        private?: boolean;
+                                        /** @description Restart policy — same grammar as `container/run`. */
+                                        restart_policy?: {
+                                            /** @enum {string} */
+                                            policy: "on-failure";
+                                            restart_tries?: number;
+                                        } | ("on-failure" | "no" | "always" | "unless-stopped");
                                     } | {
                                         name: string;
                                     };
@@ -5240,9 +7420,9 @@ export interface operations {
                             existingMarketThresholds: {
                                 thresholdId: number;
                                 marketAddress: (string | null) | null;
-                                jsonLogic: {
+                                jsonLogic: ({
                                     [key: string]: unknown;
-                                };
+                                } | null) | null;
                                 isOptional: boolean;
                             }[];
                             reconciliation: {
@@ -5277,7 +7457,7 @@ export interface operations {
                                 source?: string;
                                 ops: {
                                     /** @enum {string} */
-                                    type: "container/run" | "container/create-volume";
+                                    type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                     id: string;
                                     args: {
                                         image: string;
@@ -5291,9 +7471,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -5317,9 +7497,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -5342,6 +7522,7 @@ export interface operations {
                                         })[];
                                         gpu?: boolean;
                                         work_dir?: string;
+                                        output?: string;
                                         entrypoint?: string | string[];
                                         env?: {
                                             [key: string]: string;
@@ -5351,6 +7532,13 @@ export interface operations {
                                             policy: "on-failure";
                                             restart_tries?: number;
                                         } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                        /**
+                                         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                         */
+                                        shm_size?: string;
+                                        required_vram?: number;
                                         private?: boolean;
                                         resources?: ({
                                             __spread__: string;
@@ -5416,6 +7604,86 @@ export interface operations {
                                                 server?: string;
                                             };
                                         };
+                                        /** @enum {string} */
+                                        trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                    } | {
+                                        /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                        image: string;
+                                        /** @description vCPU count. */
+                                        cpu?: number;
+                                        /** @description Memory — MiB as a number, or a human string like "4G". */
+                                        memory?: string | number;
+                                        /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                        disk?: string | number;
+                                        /** @description Pass a GPU through to the guest (VFIO). */
+                                        gpu?: boolean;
+                                        /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                        cmd?: string | string[];
+                                        env?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Ports to expose — same grammar as `container/run`. */
+                                        expose?: number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        } | (number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        })[];
+                                        /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                        private?: boolean;
+                                        /** @description Restart policy — same grammar as `container/run`. */
+                                        restart_policy?: {
+                                            /** @enum {string} */
+                                            policy: "on-failure";
+                                            restart_tries?: number;
+                                        } | ("on-failure" | "no" | "always" | "unless-stopped");
                                     } | {
                                         name: string;
                                     };
@@ -5457,9 +7725,9 @@ export interface operations {
                             existingMarketThresholds: {
                                 thresholdId: number;
                                 marketAddress: (string | null) | null;
-                                jsonLogic: {
+                                jsonLogic: ({
                                     [key: string]: unknown;
-                                };
+                                } | null) | null;
                                 isOptional: boolean;
                             }[];
                             reconciliation: {
@@ -5494,7 +7762,7 @@ export interface operations {
                                 source?: string;
                                 ops: {
                                     /** @enum {string} */
-                                    type: "container/run" | "container/create-volume";
+                                    type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                     id: string;
                                     args: {
                                         image: string;
@@ -5508,9 +7776,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -5534,9 +7802,9 @@ export interface operations {
                                             __spread__: string;
                                             chunked?: boolean;
                                         } | {
-                                            port: number;
+                                            port: number | string;
                                             /** @enum {string} */
-                                            type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                             health_checks?: ({
                                                 /** @enum {string} */
                                                 type: "http";
@@ -5559,6 +7827,7 @@ export interface operations {
                                         })[];
                                         gpu?: boolean;
                                         work_dir?: string;
+                                        output?: string;
                                         entrypoint?: string | string[];
                                         env?: {
                                             [key: string]: string;
@@ -5568,6 +7837,13 @@ export interface operations {
                                             policy: "on-failure";
                                             restart_tries?: number;
                                         } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                        /**
+                                         * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                         *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                         *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                         */
+                                        shm_size?: string;
+                                        required_vram?: number;
                                         private?: boolean;
                                         resources?: ({
                                             __spread__: string;
@@ -5633,6 +7909,86 @@ export interface operations {
                                                 server?: string;
                                             };
                                         };
+                                        /** @enum {string} */
+                                        trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                    } | {
+                                        /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                        image: string;
+                                        /** @description vCPU count. */
+                                        cpu?: number;
+                                        /** @description Memory — MiB as a number, or a human string like "4G". */
+                                        memory?: string | number;
+                                        /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                        disk?: string | number;
+                                        /** @description Pass a GPU through to the guest (VFIO). */
+                                        gpu?: boolean;
+                                        /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                        cmd?: string | string[];
+                                        env?: {
+                                            [key: string]: string;
+                                        };
+                                        /** @description Ports to expose — same grammar as `container/run`. */
+                                        expose?: number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        } | (number | string | {
+                                            __spread__: string;
+                                            chunked?: boolean;
+                                        } | {
+                                            port: number | string;
+                                            /** @enum {string} */
+                                            type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                            health_checks?: ({
+                                                /** @enum {string} */
+                                                type: "http";
+                                                path: string;
+                                                /** @enum {string} */
+                                                method: "GET" | "POST" | "PUT" | "DELETE";
+                                                expected_status: number;
+                                                /** @description Construct a type with a set of properties K of type T */
+                                                headers?: {
+                                                    [key: string]: string;
+                                                };
+                                                body?: unknown;
+                                                continuous: boolean;
+                                            } | {
+                                                /** @enum {string} */
+                                                type: "websocket";
+                                                expected_response: string;
+                                                continuous: boolean;
+                                            })[];
+                                        })[];
+                                        /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                        private?: boolean;
+                                        /** @description Restart policy — same grammar as `container/run`. */
+                                        restart_policy?: {
+                                            /** @enum {string} */
+                                            policy: "on-failure";
+                                            restart_tries?: number;
+                                        } | ("on-failure" | "no" | "always" | "unless-stopped");
                                     } | {
                                         name: string;
                                     };
@@ -5674,9 +8030,9 @@ export interface operations {
                             existingMarketThresholds: {
                                 thresholdId: number;
                                 marketAddress: (string | null) | null;
-                                jsonLogic: {
+                                jsonLogic: ({
                                     [key: string]: unknown;
-                                };
+                                } | null) | null;
                                 isOptional: boolean;
                             }[];
                             reconciliation: {
@@ -5705,7 +8061,7 @@ export interface operations {
             };
         };
     };
-    postBenchmarksByIdPrediction: {
+    "getBenchmarksByIdAgent-run": {
         parameters: {
             query?: never;
             header: {
@@ -5716,58 +8072,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    uuid: string;
-                    prediction: number;
-                };
-                "multipart/form-data": {
-                    uuid: string;
-                    prediction: number;
-                };
-                "text/plain": {
-                    uuid: string;
-                    prediction: number;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    postBenchmarksByIdSeed: {
-        parameters: {
-            query?: never;
-            header: {
-                authorization: string;
-            };
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    uuid: string;
-                    type: string;
-                }[];
-                "multipart/form-data": {
-                    uuid: string;
-                    type: string;
-                }[];
-                "text/plain": {
-                    uuid: string;
-                    type: string;
-                }[];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -5775,19 +8080,151 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        seeds: {
-                            [key: string]: number;
-                        };
+                        benchmarkId: string;
+                        /**
+                         * @default waiting
+                         * @enum {string}
+                         */
+                        status: "waiting" | "running" | "finished" | "closed";
+                        dispatchedAt: Record<string, never> | string | number;
+                        claimedAt: ((Record<string, never> | string | number) | null) | null;
+                        holder: (string | null) | null;
+                        leaseExpiresAt: ((Record<string, never> | string | number) | null) | null;
+                        connectedAt: ((Record<string, never> | string | number) | null) | null;
+                        tamperReason: (string | null) | null;
+                        operations: {
+                            id: string | number;
+                            timeoutSeconds: string | number;
+                            commands: {
+                                index: string | number;
+                                command: string;
+                                script: (string | null) | null;
+                                timeoutSeconds: ((string | number) | null) | null;
+                                runId: (string | null) | null;
+                                deadline: ((Record<string, never> | string | number) | null) | null;
+                                stdout: {
+                                    text: string;
+                                    bytes: string | number;
+                                    truncated: boolean;
+                                };
+                                stderr: {
+                                    text: string;
+                                    bytes: string | number;
+                                    truncated: boolean;
+                                };
+                                result: ({
+                                    /**
+                                     * @default success
+                                     * @enum {string}
+                                     */
+                                    status: "success" | "failed";
+                                    exitCode: ((string | number) | null) | null;
+                                    errors: {
+                                        event: string;
+                                        message: string;
+                                    }[];
+                                    endTime: (number | null) | null;
+                                } | null) | null;
+                            }[];
+                        }[];
                     };
                     "multipart/form-data": {
-                        seeds: {
-                            [key: string]: number;
-                        };
+                        benchmarkId: string;
+                        /**
+                         * @default waiting
+                         * @enum {string}
+                         */
+                        status: "waiting" | "running" | "finished" | "closed";
+                        dispatchedAt: Record<string, never> | string | number;
+                        claimedAt: ((Record<string, never> | string | number) | null) | null;
+                        holder: (string | null) | null;
+                        leaseExpiresAt: ((Record<string, never> | string | number) | null) | null;
+                        connectedAt: ((Record<string, never> | string | number) | null) | null;
+                        tamperReason: (string | null) | null;
+                        operations: {
+                            id: string | number;
+                            timeoutSeconds: string | number;
+                            commands: {
+                                index: string | number;
+                                command: string;
+                                script: (string | null) | null;
+                                timeoutSeconds: ((string | number) | null) | null;
+                                runId: (string | null) | null;
+                                deadline: ((Record<string, never> | string | number) | null) | null;
+                                stdout: {
+                                    text: string;
+                                    bytes: string | number;
+                                    truncated: boolean;
+                                };
+                                stderr: {
+                                    text: string;
+                                    bytes: string | number;
+                                    truncated: boolean;
+                                };
+                                result: ({
+                                    /**
+                                     * @default success
+                                     * @enum {string}
+                                     */
+                                    status: "success" | "failed";
+                                    exitCode: ((string | number) | null) | null;
+                                    errors: {
+                                        event: string;
+                                        message: string;
+                                    }[];
+                                    endTime: (number | null) | null;
+                                } | null) | null;
+                            }[];
+                        }[];
                     };
                     "text/plain": {
-                        seeds: {
-                            [key: string]: number;
-                        };
+                        benchmarkId: string;
+                        /**
+                         * @default waiting
+                         * @enum {string}
+                         */
+                        status: "waiting" | "running" | "finished" | "closed";
+                        dispatchedAt: Record<string, never> | string | number;
+                        claimedAt: ((Record<string, never> | string | number) | null) | null;
+                        holder: (string | null) | null;
+                        leaseExpiresAt: ((Record<string, never> | string | number) | null) | null;
+                        connectedAt: ((Record<string, never> | string | number) | null) | null;
+                        tamperReason: (string | null) | null;
+                        operations: {
+                            id: string | number;
+                            timeoutSeconds: string | number;
+                            commands: {
+                                index: string | number;
+                                command: string;
+                                script: (string | null) | null;
+                                timeoutSeconds: ((string | number) | null) | null;
+                                runId: (string | null) | null;
+                                deadline: ((Record<string, never> | string | number) | null) | null;
+                                stdout: {
+                                    text: string;
+                                    bytes: string | number;
+                                    truncated: boolean;
+                                };
+                                stderr: {
+                                    text: string;
+                                    bytes: string | number;
+                                    truncated: boolean;
+                                };
+                                result: ({
+                                    /**
+                                     * @default success
+                                     * @enum {string}
+                                     */
+                                    status: "success" | "failed";
+                                    exitCode: ((string | number) | null) | null;
+                                    errors: {
+                                        event: string;
+                                        message: string;
+                                    }[];
+                                    endTime: (number | null) | null;
+                                } | null) | null;
+                            }[];
+                        }[];
                     };
                 };
             };
@@ -5827,6 +8264,11 @@ export interface operations {
                         results?: {
                             [key: string]: string | string[];
                         };
+                        errors?: {
+                            event: string;
+                            message: string;
+                            code?: number;
+                        }[];
                         error?: {
                             event: string;
                             message: string;
@@ -5893,6 +8335,11 @@ export interface operations {
                         results?: {
                             [key: string]: string | string[];
                         };
+                        errors?: {
+                            event: string;
+                            message: string;
+                            code?: number;
+                        }[];
                         error?: {
                             event: string;
                             message: string;
@@ -5959,6 +8406,11 @@ export interface operations {
                         results?: {
                             [key: string]: string | string[];
                         };
+                        errors?: {
+                            event: string;
+                            message: string;
+                            code?: number;
+                        }[];
                         error?: {
                             event: string;
                             message: string;
@@ -6221,6 +8673,10 @@ export interface operations {
                     };
                     interval?: (string | null) | null;
                     isOptional?: boolean;
+                } | {
+                    thresholdId: number;
+                    marketAddresses: (string | null)[];
+                    jsonLogic: null;
                 };
                 "multipart/form-data": {
                     thresholdId: number;
@@ -6230,6 +8686,10 @@ export interface operations {
                     };
                     interval?: (string | null) | null;
                     isOptional?: boolean;
+                } | {
+                    thresholdId: number;
+                    marketAddresses: (string | null)[];
+                    jsonLogic: null;
                 };
                 "text/plain": {
                     thresholdId: number;
@@ -6239,6 +8699,10 @@ export interface operations {
                     };
                     interval?: (string | null) | null;
                     isOptional?: boolean;
+                } | {
+                    thresholdId: number;
+                    marketAddresses: (string | null)[];
+                    jsonLogic: null;
                 };
             };
         };
@@ -6335,6 +8799,137 @@ export interface operations {
             };
         };
     };
+    "postBenchmarksMarket-thresholdsSimulate-impact": {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    thresholdId: number;
+                    marketAddresses: (string | null)[];
+                    jsonLogic: {
+                        [key: string]: unknown;
+                    };
+                    interval?: (string | null) | null;
+                    isOptional?: boolean;
+                    isGating?: boolean;
+                } | {
+                    marketAddresses: (string | null)[];
+                    jsonLogic: {
+                        [key: string]: unknown;
+                    };
+                    interval?: (string | null) | null;
+                    isOptional?: boolean;
+                    draft: {
+                        metric: string;
+                        group: null;
+                        isGating: boolean;
+                    } | {
+                        metric: null;
+                        group: string;
+                        isGating: boolean;
+                    };
+                };
+                "multipart/form-data": {
+                    thresholdId: number;
+                    marketAddresses: (string | null)[];
+                    jsonLogic: {
+                        [key: string]: unknown;
+                    };
+                    interval?: (string | null) | null;
+                    isOptional?: boolean;
+                    isGating?: boolean;
+                } | {
+                    marketAddresses: (string | null)[];
+                    jsonLogic: {
+                        [key: string]: unknown;
+                    };
+                    interval?: (string | null) | null;
+                    isOptional?: boolean;
+                    draft: {
+                        metric: string;
+                        group: null;
+                        isGating: boolean;
+                    } | {
+                        metric: null;
+                        group: string;
+                        isGating: boolean;
+                    };
+                };
+                "text/plain": {
+                    thresholdId: number;
+                    marketAddresses: (string | null)[];
+                    jsonLogic: {
+                        [key: string]: unknown;
+                    };
+                    interval?: (string | null) | null;
+                    isOptional?: boolean;
+                    isGating?: boolean;
+                } | {
+                    marketAddresses: (string | null)[];
+                    jsonLogic: {
+                        [key: string]: unknown;
+                    };
+                    interval?: (string | null) | null;
+                    isOptional?: boolean;
+                    draft: {
+                        metric: string;
+                        group: null;
+                        isGating: boolean;
+                    } | {
+                        metric: null;
+                        group: string;
+                        isGating: boolean;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        evaluatedNodes: number;
+                        nodes: {
+                            nodeAddress: string;
+                            marketAddress: string;
+                            assignedMarket: (string | null) | null;
+                            reason: "missingMetric" | "noRecentData" | "expired" | "belowRequirement";
+                            measured: ((number | string | boolean) | null) | null;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        evaluatedNodes: number;
+                        nodes: {
+                            nodeAddress: string;
+                            marketAddress: string;
+                            assignedMarket: (string | null) | null;
+                            reason: "missingMetric" | "noRecentData" | "expired" | "belowRequirement";
+                            measured: ((number | string | boolean) | null) | null;
+                        }[];
+                    };
+                    "text/plain": {
+                        evaluatedNodes: number;
+                        nodes: {
+                            nodeAddress: string;
+                            marketAddress: string;
+                            assignedMarket: (string | null) | null;
+                            reason: "missingMetric" | "noRecentData" | "expired" | "belowRequirement";
+                            measured: ((number | string | boolean) | null) | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     "postBenchmarksMarket-thresholdsUpdate": {
         parameters: {
             query?: never;
@@ -6354,6 +8949,10 @@ export interface operations {
                     };
                     interval?: (string | null) | null;
                     isOptional?: boolean;
+                } | {
+                    thresholdId: number;
+                    marketAddresses: (string | null)[];
+                    jsonLogic: null;
                 };
                 "multipart/form-data": {
                     thresholdId: number;
@@ -6363,6 +8962,10 @@ export interface operations {
                     };
                     interval?: (string | null) | null;
                     isOptional?: boolean;
+                } | {
+                    thresholdId: number;
+                    marketAddresses: (string | null)[];
+                    jsonLogic: null;
                 };
                 "text/plain": {
                     thresholdId: number;
@@ -6372,6 +8975,10 @@ export interface operations {
                     };
                     interval?: (string | null) | null;
                     isOptional?: boolean;
+                } | {
+                    thresholdId: number;
+                    marketAddresses: (string | null)[];
+                    jsonLogic: null;
                 };
             };
         };
@@ -6464,6 +9071,7 @@ export interface operations {
                     expiry?: string;
                     internal?: boolean;
                     lifecycle?: boolean;
+                    match?: (("exact" | "minimum") | null) | null;
                     processor?: string;
                     operationId?: number;
                     group?: (string | null) | null;
@@ -6479,6 +9087,7 @@ export interface operations {
                     expiry?: string;
                     internal?: boolean;
                     lifecycle?: boolean;
+                    match?: (("exact" | "minimum") | null) | null;
                     processor?: string;
                     operationId?: number;
                     group?: (string | null) | null;
@@ -6494,6 +9103,7 @@ export interface operations {
                     expiry?: string;
                     internal?: boolean;
                     lifecycle?: boolean;
+                    match?: (("exact" | "minimum") | null) | null;
                     processor?: string;
                     operationId?: number;
                     group?: (string | null) | null;
@@ -6531,6 +9141,7 @@ export interface operations {
                     expiry?: string;
                     internal?: boolean;
                     lifecycle?: boolean;
+                    match?: (("exact" | "minimum") | null) | null;
                     processor?: string;
                     operationId?: number;
                     group?: (string | null) | null;
@@ -6546,6 +9157,7 @@ export interface operations {
                     expiry?: string;
                     internal?: boolean;
                     lifecycle?: boolean;
+                    match?: (("exact" | "minimum") | null) | null;
                     processor?: string;
                     operationId?: number;
                     group?: (string | null) | null;
@@ -6561,6 +9173,7 @@ export interface operations {
                     expiry?: string;
                     internal?: boolean;
                     lifecycle?: boolean;
+                    match?: (("exact" | "minimum") | null) | null;
                     processor?: string;
                     operationId?: number;
                     group?: (string | null) | null;
@@ -6582,7 +9195,9 @@ export interface operations {
     getBenchmarksOperations: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                authorization: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6633,9 +9248,10 @@ export interface operations {
                 "application/json": {
                     name: string;
                     description?: string;
+                    kind?: "job" | "command";
                     ops: {
                         /** @enum {string} */
-                        type: "container/run" | "container/create-volume";
+                        type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                         id: string;
                         args: {
                             image: string;
@@ -6649,9 +9265,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -6675,9 +9291,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -6700,6 +9316,7 @@ export interface operations {
                             })[];
                             gpu?: boolean;
                             work_dir?: string;
+                            output?: string;
                             entrypoint?: string | string[];
                             env?: {
                                 [key: string]: string;
@@ -6709,6 +9326,13 @@ export interface operations {
                                 policy: "on-failure";
                                 restart_tries?: number;
                             } | ("on-failure" | "no" | "always" | "unless-stopped");
+                            /**
+                             * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                             *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                             *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                             */
+                            shm_size?: string;
+                            required_vram?: number;
                             private?: boolean;
                             resources?: ({
                                 __spread__: string;
@@ -6774,6 +9398,86 @@ export interface operations {
                                     server?: string;
                                 };
                             };
+                            /** @enum {string} */
+                            trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                        } | {
+                            /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                            image: string;
+                            /** @description vCPU count. */
+                            cpu?: number;
+                            /** @description Memory — MiB as a number, or a human string like "4G". */
+                            memory?: string | number;
+                            /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                            disk?: string | number;
+                            /** @description Pass a GPU through to the guest (VFIO). */
+                            gpu?: boolean;
+                            /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                            cmd?: string | string[];
+                            env?: {
+                                [key: string]: string;
+                            };
+                            /** @description Ports to expose — same grammar as `container/run`. */
+                            expose?: number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            } | (number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            })[];
+                            /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                            private?: boolean;
+                            /** @description Restart policy — same grammar as `container/run`. */
+                            restart_policy?: {
+                                /** @enum {string} */
+                                policy: "on-failure";
+                                restart_tries?: number;
+                            } | ("on-failure" | "no" | "always" | "unless-stopped");
                         } | {
                             name: string;
                         };
@@ -6789,6 +9493,10 @@ export interface operations {
                             depends_on?: string[];
                             stop_if_dependent_stops?: boolean;
                         };
+                    }[] | {
+                        command: string;
+                        script?: string;
+                        timeoutSeconds?: string | number;
                     }[];
                     source?: string;
                     timeoutSeconds?: string | number;
@@ -6800,6 +9508,7 @@ export interface operations {
                         expiry?: string;
                         internal?: boolean;
                         lifecycle?: boolean;
+                        match?: (("exact" | "minimum") | null) | null;
                         processor?: string;
                         operationId?: number;
                         group?: (string | null) | null;
@@ -6811,9 +9520,10 @@ export interface operations {
                 "multipart/form-data": {
                     name: string;
                     description?: string;
+                    kind?: "job" | "command";
                     ops: {
                         /** @enum {string} */
-                        type: "container/run" | "container/create-volume";
+                        type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                         id: string;
                         args: {
                             image: string;
@@ -6827,9 +9537,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -6853,9 +9563,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -6878,6 +9588,7 @@ export interface operations {
                             })[];
                             gpu?: boolean;
                             work_dir?: string;
+                            output?: string;
                             entrypoint?: string | string[];
                             env?: {
                                 [key: string]: string;
@@ -6887,6 +9598,13 @@ export interface operations {
                                 policy: "on-failure";
                                 restart_tries?: number;
                             } | ("on-failure" | "no" | "always" | "unless-stopped");
+                            /**
+                             * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                             *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                             *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                             */
+                            shm_size?: string;
+                            required_vram?: number;
                             private?: boolean;
                             resources?: ({
                                 __spread__: string;
@@ -6952,6 +9670,86 @@ export interface operations {
                                     server?: string;
                                 };
                             };
+                            /** @enum {string} */
+                            trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                        } | {
+                            /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                            image: string;
+                            /** @description vCPU count. */
+                            cpu?: number;
+                            /** @description Memory — MiB as a number, or a human string like "4G". */
+                            memory?: string | number;
+                            /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                            disk?: string | number;
+                            /** @description Pass a GPU through to the guest (VFIO). */
+                            gpu?: boolean;
+                            /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                            cmd?: string | string[];
+                            env?: {
+                                [key: string]: string;
+                            };
+                            /** @description Ports to expose — same grammar as `container/run`. */
+                            expose?: number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            } | (number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            })[];
+                            /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                            private?: boolean;
+                            /** @description Restart policy — same grammar as `container/run`. */
+                            restart_policy?: {
+                                /** @enum {string} */
+                                policy: "on-failure";
+                                restart_tries?: number;
+                            } | ("on-failure" | "no" | "always" | "unless-stopped");
                         } | {
                             name: string;
                         };
@@ -6967,6 +9765,10 @@ export interface operations {
                             depends_on?: string[];
                             stop_if_dependent_stops?: boolean;
                         };
+                    }[] | {
+                        command: string;
+                        script?: string;
+                        timeoutSeconds?: string | number;
                     }[];
                     source?: string;
                     timeoutSeconds?: string | number;
@@ -6978,6 +9780,7 @@ export interface operations {
                         expiry?: string;
                         internal?: boolean;
                         lifecycle?: boolean;
+                        match?: (("exact" | "minimum") | null) | null;
                         processor?: string;
                         operationId?: number;
                         group?: (string | null) | null;
@@ -6989,9 +9792,10 @@ export interface operations {
                 "text/plain": {
                     name: string;
                     description?: string;
+                    kind?: "job" | "command";
                     ops: {
                         /** @enum {string} */
-                        type: "container/run" | "container/create-volume";
+                        type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                         id: string;
                         args: {
                             image: string;
@@ -7005,9 +9809,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -7031,9 +9835,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -7056,6 +9860,7 @@ export interface operations {
                             })[];
                             gpu?: boolean;
                             work_dir?: string;
+                            output?: string;
                             entrypoint?: string | string[];
                             env?: {
                                 [key: string]: string;
@@ -7065,6 +9870,13 @@ export interface operations {
                                 policy: "on-failure";
                                 restart_tries?: number;
                             } | ("on-failure" | "no" | "always" | "unless-stopped");
+                            /**
+                             * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                             *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                             *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                             */
+                            shm_size?: string;
+                            required_vram?: number;
                             private?: boolean;
                             resources?: ({
                                 __spread__: string;
@@ -7130,6 +9942,86 @@ export interface operations {
                                     server?: string;
                                 };
                             };
+                            /** @enum {string} */
+                            trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                        } | {
+                            /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                            image: string;
+                            /** @description vCPU count. */
+                            cpu?: number;
+                            /** @description Memory — MiB as a number, or a human string like "4G". */
+                            memory?: string | number;
+                            /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                            disk?: string | number;
+                            /** @description Pass a GPU through to the guest (VFIO). */
+                            gpu?: boolean;
+                            /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                            cmd?: string | string[];
+                            env?: {
+                                [key: string]: string;
+                            };
+                            /** @description Ports to expose — same grammar as `container/run`. */
+                            expose?: number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            } | (number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            })[];
+                            /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                            private?: boolean;
+                            /** @description Restart policy — same grammar as `container/run`. */
+                            restart_policy?: {
+                                /** @enum {string} */
+                                policy: "on-failure";
+                                restart_tries?: number;
+                            } | ("on-failure" | "no" | "always" | "unless-stopped");
                         } | {
                             name: string;
                         };
@@ -7145,6 +10037,10 @@ export interface operations {
                             depends_on?: string[];
                             stop_if_dependent_stops?: boolean;
                         };
+                    }[] | {
+                        command: string;
+                        script?: string;
+                        timeoutSeconds?: string | number;
                     }[];
                     source?: string;
                     timeoutSeconds?: string | number;
@@ -7156,6 +10052,7 @@ export interface operations {
                         expiry?: string;
                         internal?: boolean;
                         lifecycle?: boolean;
+                        match?: (("exact" | "minimum") | null) | null;
                         processor?: string;
                         operationId?: number;
                         group?: (string | null) | null;
@@ -7189,9 +10086,10 @@ export interface operations {
                 "application/json": {
                     name: string;
                     description?: string;
+                    kind?: "job" | "command";
                     ops: {
                         /** @enum {string} */
-                        type: "container/run" | "container/create-volume";
+                        type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                         id: string;
                         args: {
                             image: string;
@@ -7205,9 +10103,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -7231,9 +10129,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -7256,6 +10154,7 @@ export interface operations {
                             })[];
                             gpu?: boolean;
                             work_dir?: string;
+                            output?: string;
                             entrypoint?: string | string[];
                             env?: {
                                 [key: string]: string;
@@ -7265,6 +10164,13 @@ export interface operations {
                                 policy: "on-failure";
                                 restart_tries?: number;
                             } | ("on-failure" | "no" | "always" | "unless-stopped");
+                            /**
+                             * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                             *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                             *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                             */
+                            shm_size?: string;
+                            required_vram?: number;
                             private?: boolean;
                             resources?: ({
                                 __spread__: string;
@@ -7330,6 +10236,86 @@ export interface operations {
                                     server?: string;
                                 };
                             };
+                            /** @enum {string} */
+                            trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                        } | {
+                            /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                            image: string;
+                            /** @description vCPU count. */
+                            cpu?: number;
+                            /** @description Memory — MiB as a number, or a human string like "4G". */
+                            memory?: string | number;
+                            /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                            disk?: string | number;
+                            /** @description Pass a GPU through to the guest (VFIO). */
+                            gpu?: boolean;
+                            /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                            cmd?: string | string[];
+                            env?: {
+                                [key: string]: string;
+                            };
+                            /** @description Ports to expose — same grammar as `container/run`. */
+                            expose?: number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            } | (number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            })[];
+                            /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                            private?: boolean;
+                            /** @description Restart policy — same grammar as `container/run`. */
+                            restart_policy?: {
+                                /** @enum {string} */
+                                policy: "on-failure";
+                                restart_tries?: number;
+                            } | ("on-failure" | "no" | "always" | "unless-stopped");
                         } | {
                             name: string;
                         };
@@ -7345,6 +10331,10 @@ export interface operations {
                             depends_on?: string[];
                             stop_if_dependent_stops?: boolean;
                         };
+                    }[] | {
+                        command: string;
+                        script?: string;
+                        timeoutSeconds?: string | number;
                     }[];
                     source?: string;
                     timeoutSeconds?: string | number;
@@ -7356,6 +10346,7 @@ export interface operations {
                         expiry?: string;
                         internal?: boolean;
                         lifecycle?: boolean;
+                        match?: (("exact" | "minimum") | null) | null;
                         processor?: string;
                         operationId?: number;
                         group?: (string | null) | null;
@@ -7367,9 +10358,10 @@ export interface operations {
                 "multipart/form-data": {
                     name: string;
                     description?: string;
+                    kind?: "job" | "command";
                     ops: {
                         /** @enum {string} */
-                        type: "container/run" | "container/create-volume";
+                        type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                         id: string;
                         args: {
                             image: string;
@@ -7383,9 +10375,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -7409,9 +10401,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -7434,6 +10426,7 @@ export interface operations {
                             })[];
                             gpu?: boolean;
                             work_dir?: string;
+                            output?: string;
                             entrypoint?: string | string[];
                             env?: {
                                 [key: string]: string;
@@ -7443,6 +10436,13 @@ export interface operations {
                                 policy: "on-failure";
                                 restart_tries?: number;
                             } | ("on-failure" | "no" | "always" | "unless-stopped");
+                            /**
+                             * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                             *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                             *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                             */
+                            shm_size?: string;
+                            required_vram?: number;
                             private?: boolean;
                             resources?: ({
                                 __spread__: string;
@@ -7508,6 +10508,86 @@ export interface operations {
                                     server?: string;
                                 };
                             };
+                            /** @enum {string} */
+                            trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                        } | {
+                            /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                            image: string;
+                            /** @description vCPU count. */
+                            cpu?: number;
+                            /** @description Memory — MiB as a number, or a human string like "4G". */
+                            memory?: string | number;
+                            /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                            disk?: string | number;
+                            /** @description Pass a GPU through to the guest (VFIO). */
+                            gpu?: boolean;
+                            /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                            cmd?: string | string[];
+                            env?: {
+                                [key: string]: string;
+                            };
+                            /** @description Ports to expose — same grammar as `container/run`. */
+                            expose?: number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            } | (number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            })[];
+                            /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                            private?: boolean;
+                            /** @description Restart policy — same grammar as `container/run`. */
+                            restart_policy?: {
+                                /** @enum {string} */
+                                policy: "on-failure";
+                                restart_tries?: number;
+                            } | ("on-failure" | "no" | "always" | "unless-stopped");
                         } | {
                             name: string;
                         };
@@ -7523,6 +10603,10 @@ export interface operations {
                             depends_on?: string[];
                             stop_if_dependent_stops?: boolean;
                         };
+                    }[] | {
+                        command: string;
+                        script?: string;
+                        timeoutSeconds?: string | number;
                     }[];
                     source?: string;
                     timeoutSeconds?: string | number;
@@ -7534,6 +10618,7 @@ export interface operations {
                         expiry?: string;
                         internal?: boolean;
                         lifecycle?: boolean;
+                        match?: (("exact" | "minimum") | null) | null;
                         processor?: string;
                         operationId?: number;
                         group?: (string | null) | null;
@@ -7545,9 +10630,10 @@ export interface operations {
                 "text/plain": {
                     name: string;
                     description?: string;
+                    kind?: "job" | "command";
                     ops: {
                         /** @enum {string} */
-                        type: "container/run" | "container/create-volume";
+                        type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                         id: string;
                         args: {
                             image: string;
@@ -7561,9 +10647,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -7587,9 +10673,9 @@ export interface operations {
                                 __spread__: string;
                                 chunked?: boolean;
                             } | {
-                                port: number;
+                                port: number | string;
                                 /** @enum {string} */
-                                type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                 health_checks?: ({
                                     /** @enum {string} */
                                     type: "http";
@@ -7612,6 +10698,7 @@ export interface operations {
                             })[];
                             gpu?: boolean;
                             work_dir?: string;
+                            output?: string;
                             entrypoint?: string | string[];
                             env?: {
                                 [key: string]: string;
@@ -7621,6 +10708,13 @@ export interface operations {
                                 policy: "on-failure";
                                 restart_tries?: number;
                             } | ("on-failure" | "no" | "always" | "unless-stopped");
+                            /**
+                             * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                             *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                             *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                             */
+                            shm_size?: string;
+                            required_vram?: number;
                             private?: boolean;
                             resources?: ({
                                 __spread__: string;
@@ -7686,6 +10780,86 @@ export interface operations {
                                     server?: string;
                                 };
                             };
+                            /** @enum {string} */
+                            trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                        } | {
+                            /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                            image: string;
+                            /** @description vCPU count. */
+                            cpu?: number;
+                            /** @description Memory — MiB as a number, or a human string like "4G". */
+                            memory?: string | number;
+                            /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                            disk?: string | number;
+                            /** @description Pass a GPU through to the guest (VFIO). */
+                            gpu?: boolean;
+                            /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                            cmd?: string | string[];
+                            env?: {
+                                [key: string]: string;
+                            };
+                            /** @description Ports to expose — same grammar as `container/run`. */
+                            expose?: number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            } | (number | string | {
+                                __spread__: string;
+                                chunked?: boolean;
+                            } | {
+                                port: number | string;
+                                /** @enum {string} */
+                                type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                health_checks?: ({
+                                    /** @enum {string} */
+                                    type: "http";
+                                    path: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                    expected_status: number;
+                                    /** @description Construct a type with a set of properties K of type T */
+                                    headers?: {
+                                        [key: string]: string;
+                                    };
+                                    body?: unknown;
+                                    continuous: boolean;
+                                } | {
+                                    /** @enum {string} */
+                                    type: "websocket";
+                                    expected_response: string;
+                                    continuous: boolean;
+                                })[];
+                            })[];
+                            /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                            private?: boolean;
+                            /** @description Restart policy — same grammar as `container/run`. */
+                            restart_policy?: {
+                                /** @enum {string} */
+                                policy: "on-failure";
+                                restart_tries?: number;
+                            } | ("on-failure" | "no" | "always" | "unless-stopped");
                         } | {
                             name: string;
                         };
@@ -7701,6 +10875,10 @@ export interface operations {
                             depends_on?: string[];
                             stop_if_dependent_stops?: boolean;
                         };
+                    }[] | {
+                        command: string;
+                        script?: string;
+                        timeoutSeconds?: string | number;
                     }[];
                     source?: string;
                     timeoutSeconds?: string | number;
@@ -7712,6 +10890,7 @@ export interface operations {
                         expiry?: string;
                         internal?: boolean;
                         lifecycle?: boolean;
+                        match?: (("exact" | "minimum") | null) | null;
                         processor?: string;
                         operationId?: number;
                         group?: (string | null) | null;
@@ -7784,6 +10963,13 @@ export interface operations {
                                 seedAt: Record<string, never> | string | number;
                                 predictedAt: ((Record<string, never> | string | number) | null) | null;
                             }[];
+                            deviceChecks: {
+                                gpuType: string;
+                                gpuUUID: string;
+                                verified: boolean;
+                                issuedAt: Record<string, never> | string | number;
+                                answeredAt: ((Record<string, never> | string | number) | null) | null;
+                            }[];
                         }[];
                     };
                     "multipart/form-data": {
@@ -7823,6 +11009,13 @@ export interface operations {
                                 seedAt: Record<string, never> | string | number;
                                 predictedAt: ((Record<string, never> | string | number) | null) | null;
                             }[];
+                            deviceChecks: {
+                                gpuType: string;
+                                gpuUUID: string;
+                                verified: boolean;
+                                issuedAt: Record<string, never> | string | number;
+                                answeredAt: ((Record<string, never> | string | number) | null) | null;
+                            }[];
                         }[];
                     };
                     "text/plain": {
@@ -7861,6 +11054,13 @@ export interface operations {
                                 verified: boolean;
                                 seedAt: Record<string, never> | string | number;
                                 predictedAt: ((Record<string, never> | string | number) | null) | null;
+                            }[];
+                            deviceChecks: {
+                                gpuType: string;
+                                gpuUUID: string;
+                                verified: boolean;
+                                issuedAt: Record<string, never> | string | number;
+                                answeredAt: ((Record<string, never> | string | number) | null) | null;
                             }[];
                         }[];
                     };
@@ -8092,6 +11292,79 @@ export interface operations {
             };
         };
     };
+    postCreditsInternalLlmFinalize: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    requestId: string;
+                    usage: {
+                        promptTokens: string | number;
+                        completionTokens: string | number;
+                        costNano: string | number;
+                        estimated?: boolean;
+                        streamed?: boolean;
+                        status: string | number;
+                    };
+                };
+                "multipart/form-data": {
+                    /** Format: uuid */
+                    requestId: string;
+                    usage: {
+                        promptTokens: string | number;
+                        completionTokens: string | number;
+                        costNano: string | number;
+                        estimated?: boolean;
+                        streamed?: boolean;
+                        status: string | number;
+                    };
+                };
+                "text/plain": {
+                    /** Format: uuid */
+                    requestId: string;
+                    usage: {
+                        promptTokens: string | number;
+                        completionTokens: string | number;
+                        costNano: string | number;
+                        estimated?: boolean;
+                        streamed?: boolean;
+                        status: string | number;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getCreditsInternalLlmModels: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getCreditsInvitationsByToken: {
         parameters: {
             query?: never;
@@ -8165,6 +11438,26 @@ export interface operations {
                         amount: number;
                     };
                 };
+            };
+        };
+    };
+    getCreditsLlmUsage: {
+        parameters: {
+            query?: {
+                limit?: string | number;
+                offset?: string | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -8409,6 +11702,8 @@ export interface operations {
                 limit?: 10 | 20 | 50 | 100 | "10" | "20" | "50" | "100";
                 /** @description Sort order: 'asc' (oldest first) or 'desc' (newest first) */
                 sort_order?: "asc" | "desc";
+                /** @description Exact owner-scoped creation key. */
+                idempotency_key?: string;
                 /** @description Search for partial matches in deployment ID or name (case-insensitive) */
                 search?: string;
                 /** @description Filter by exact deployment ID */
@@ -8421,6 +11716,10 @@ export interface operations {
                 strategy?: ("SIMPLE" | "SIMPLE-EXTEND" | "SCHEDULED" | "INFINITE") | string;
                 /** @description Filter by vault public key */
                 vault?: string;
+                /** @description Filter by pinned market address. Can be single value or comma-separated list; `none` selects deployments that post across markets */
+                market?: string;
+                /** @description Filter by GPU model in the node requirements (`requirements.name`, exact as hosts report it). Can be single value or comma-separated list; `none` selects deployments whose requirements name no GPU */
+                gpu?: string;
                 /** @description Filter deployments created after this date (ISO 8601 format) */
                 created_after?: string;
                 /** @description Filter deployments created before this date (ISO 8601 format) */
@@ -8740,11 +12039,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
-                    /** @description Name of the new deployment. */
-                    name: string;
+                    /** @description Name for the new deployment. Defaults to "<source name> (copy)". */
+                    name?: string;
+                    /** @description Market for the new deployment. Defaults to the source deployment's market. */
+                    market?: string;
                     /** @description If true, the new deployment is started immediately after creation instead of being left as a DRAFT. */
                     autostart?: boolean;
                 };
@@ -8899,6 +12200,65 @@ export interface operations {
                 content: {
                     "application/json": {
                         header: string;
+                    };
+                };
+            };
+            /** @description Unauthorized. Invalid or missing authentication. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": "Unauthorized";
+                };
+            };
+            /** @description Deployment not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+            /** @description Internal Server Error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+        };
+    };
+    getDeploymentsByDeploymentHeaders: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-user-id": string;
+                /** @description Signed authentication message, */
+                authorization: string;
+                /** @description Nosana API key */
+                "x-nosana-api"?: string;
+            };
+            path: {
+                deployment: components["schemas"]["DeploymentManagerPublicKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One header per running job, keyed by job address. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        headers: {
+                            [key: string]: string;
+                        };
                     };
                 };
             };
@@ -9216,6 +12576,170 @@ export interface operations {
             };
         };
     };
+    postDeploymentsByDeploymentSshKeys: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-user-id": string;
+                /** @description Signed authentication message, */
+                authorization: string;
+                /** @description Nosana API key */
+                "x-nosana-api"?: string;
+            };
+            path: {
+                deployment: components["schemas"]["DeploymentManagerPublicKey"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description SSH public keys, each an OpenSSH line. At most 10 keys total on a deployment; a key already present (same type and material) is left as it is. */
+                    public_keys: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description The deployment's SSH keys after the change. Check `jobs` for nodes that rejected or did not receive the new keys. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        public_keys: string[];
+                        /** Format: date-time */
+                        updated_at: string;
+                        /** @description Per running job whose node was contacted to apply the change. Empty when nothing changed or nothing is running. */
+                        jobs: {
+                            job: string;
+                            node: string;
+                            status: "authorized" | "revoked" | "failed";
+                            error?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Bad Request. A key is not a valid OpenSSH public key, or the set exceeds the limits. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+            /** @description Unauthorized. Invalid or missing authentication. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+            /** @description Deployment not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+            /** @description Internal Server Error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+        };
+    };
+    deleteDeploymentsByDeploymentSshKeys: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-user-id": string;
+                /** @description Signed authentication message, */
+                authorization: string;
+                /** @description Nosana API key */
+                "x-nosana-api"?: string;
+            };
+            path: {
+                deployment: components["schemas"]["DeploymentManagerPublicKey"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description SSH public keys, each an OpenSSH line. At most 10 keys total on a deployment; a key already present (same type and material) is left as it is. */
+                    public_keys: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description The deployment's SSH keys after the change. Check `jobs` for nodes that did not apply the revocation. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        public_keys: string[];
+                        /** Format: date-time */
+                        updated_at: string;
+                        /** @description Per running job whose node was contacted to apply the change. Empty when nothing changed or nothing is running. */
+                        jobs: {
+                            job: string;
+                            node: string;
+                            status: "authorized" | "revoked" | "failed";
+                            error?: string;
+                        }[];
+                    };
+                };
+            };
+            /** @description Bad Request. A key is not a valid OpenSSH public key. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+            /** @description Unauthorized. Invalid or missing authentication. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+            /** @description Deployment not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+            /** @description Internal Server Error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+        };
+    };
     postDeploymentsByDeploymentStart: {
         parameters: {
             query?: never;
@@ -9374,7 +12898,7 @@ export interface operations {
                 /** @description Sort order: 'asc' (oldest first) or 'desc' (newest first) */
                 sort_order?: "asc" | "desc";
                 /** @description Filter by task type. Can be single value or comma-separated list */
-                task?: ("LIST" | "EXTEND" | "STOP") | string;
+                task?: ("LIST" | "EXTEND" | "STOP" | "UPDATE") | string;
                 /** @description Filter tasks due after this date (ISO 8601 format) */
                 due_after?: string;
                 /** @description Filter tasks due before this date (ISO 8601 format) */
@@ -9702,6 +13226,77 @@ export interface operations {
             };
         };
     };
+    patchDeploymentsByDeploymentUpdateRequirements: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-user-id": string;
+                /** @description Signed authentication message, */
+                authorization: string;
+                /** @description Nosana API key */
+                "x-nosana-api"?: string;
+            };
+            path: {
+                deployment: components["schemas"]["DeploymentManagerPublicKey"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    requirements: {
+                        [key: string]: (number | string | boolean) | (number | string | boolean)[];
+                    } | null;
+                    market?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Deployment requirements updated successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requirements: {
+                            [key: string]: (number | string | boolean) | (number | string | boolean)[];
+                        } | null;
+                        market: string | null;
+                        /** Format: date-time */
+                        updated_at: string;
+                    };
+                };
+            };
+            /** @description Unauthorized. Invalid or missing authentication. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": "Unauthorized";
+                };
+            };
+            /** @description Deployment not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+            /** @description Internal Server Error. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+        };
+    };
     patchDeploymentsByDeploymentUpdateSchedule: {
         parameters: {
             query?: never;
@@ -9746,88 +13341,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeploymentManagerError"];
-                };
-            };
-            /** @description Deployment not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeploymentManagerError"];
-                };
-            };
-            /** @description Internal Server Error. */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeploymentManagerError"];
-                };
-            };
-        };
-    };
-    patchDeploymentsByDeploymentUpdateSshKeys: {
-        parameters: {
-            query?: never;
-            header: {
-                "x-user-id": string;
-                /** @description Signed authentication message, */
-                authorization: string;
-                /** @description Nosana API key */
-                "x-nosana-api"?: string;
-            };
-            path: {
-                deployment: components["schemas"]["DeploymentManagerPublicKey"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @description The complete set of SSH public keys allowed to reach this deployment's jobs (at most 10). Replaces the current set; an empty array revokes SSH access. */
-                    public_keys: string[];
-                };
-            };
-        };
-        responses: {
-            /** @description SSH keys updated. Check `jobs` for nodes that rejected or did not receive the new keys. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        public_keys: string[];
-                        /** Format: date-time */
-                        updated_at: string;
-                        /** @description Per running job: whether its node authorized the new keys. Empty when the new set is empty — a revocation cannot reach running jobs. */
-                        jobs: {
-                            job: string;
-                            node: string;
-                            status: "authorized" | "failed";
-                            error?: string;
-                        }[];
-                    };
-                };
-            };
-            /** @description Bad Request. A key is not a valid OpenSSH public key, or the set exceeds the limits. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeploymentManagerError"];
-                };
-            };
-            /** @description Unauthorized. Invalid or missing authentication. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": "Unauthorized";
                 };
             };
             /** @description Deployment not found. */
@@ -9942,7 +13455,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    timeout: number;
+                    /** @description Timeout in minutes, at least 1. Required for SIMPLE and SCHEDULED, and at least 60 for INFINITE. Null (or omitted on create) leaves SIMPLE-EXTEND and INFINITE without one: jobs extend indefinitely using the market's max timeout until they end or, for INFINITE, an extension is rejected. */
+                    timeout: number | null;
                 };
             };
         };
@@ -9954,9 +13468,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        timeout: number;
+                        timeout: number | null;
                         updated_at: string;
                     };
+                };
+            };
+            /** @description Invalid timeout for the deployment's strategy. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
                 };
             };
             /** @description Unauthorized. Invalid or missing authentication. */
@@ -10032,6 +13555,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": "Unauthorized";
+                };
+            };
+            /** @description A deployment with this creation key already exists. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentManagerError"];
                 };
             };
             /** @description Internal Server Error. */
@@ -10134,6 +13666,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeploymentManagerError"];
+                };
+            };
+        };
+    };
+    postDeploymentsValidate: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-user-id": string;
+                /** @description Signed authentication message, */
+                authorization: string;
+                /** @description Nosana API key */
+                "x-nosana-api"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    job_definition: components["schemas"]["DeploymentManagerJobDefinition"];
+                };
+            };
+        };
+        responses: {
+            /** @description Whether the job definition would be accepted, and why not. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        valid: boolean;
+                        /** @description Why the job definition would be rejected, one entry per problem; empty when valid. */
+                        errors: string[];
+                    };
                 };
             };
         };
@@ -10396,6 +13964,8 @@ export interface operations {
             query?: {
                 limit?: string | number;
                 offset?: string | number;
+                cursor?: string;
+                order?: "desc" | "asc";
                 state?: "QUEUED" | "RUNNING" | "COMPLETED" | "STOPPED";
                 market?: string;
                 node?: string;
@@ -10482,11 +14052,13 @@ export interface operations {
                         nodeAddress: (string | null) | null;
                         marketAddress: (string | null) | null;
                         runAddress: (string | null) | null;
+                        /** @description Instruction type (List, Delist, Work, Extend, End, Finish, Complete, ...). "Work" isn't always a real on-chain instruction: a job matched instantly against an already-queued node has none, so one is synthesized — see `data.synthetic`. */
                         type: string;
                         signature: string;
                         instructionIndex: number;
                         slot: (number | null) | null;
                         blockTime: (number | null) | null;
+                        /** @description Typed per-event fields (e.g. Extend -> { timeout }). A synthesized Work event (see `type`) carries { synthetic: true } here instead of real instruction data. */
                         data: (unknown | null) | null;
                     }[];
                     "multipart/form-data": {
@@ -10494,11 +14066,13 @@ export interface operations {
                         nodeAddress: (string | null) | null;
                         marketAddress: (string | null) | null;
                         runAddress: (string | null) | null;
+                        /** @description Instruction type (List, Delist, Work, Extend, End, Finish, Complete, ...). "Work" isn't always a real on-chain instruction: a job matched instantly against an already-queued node has none, so one is synthesized — see `data.synthetic`. */
                         type: string;
                         signature: string;
                         instructionIndex: number;
                         slot: (number | null) | null;
                         blockTime: (number | null) | null;
+                        /** @description Typed per-event fields (e.g. Extend -> { timeout }). A synthesized Work event (see `type`) carries { synthetic: true } here instead of real instruction data. */
                         data: (unknown | null) | null;
                     }[];
                     "text/plain": {
@@ -10506,11 +14080,13 @@ export interface operations {
                         nodeAddress: (string | null) | null;
                         marketAddress: (string | null) | null;
                         runAddress: (string | null) | null;
+                        /** @description Instruction type (List, Delist, Work, Extend, End, Finish, Complete, ...). "Work" isn't always a real on-chain instruction: a job matched instantly against an already-queued node has none, so one is synthesized — see `data.synthetic`. */
                         type: string;
                         signature: string;
                         instructionIndex: number;
                         slot: (number | null) | null;
                         blockTime: (number | null) | null;
+                        /** @description Typed per-event fields (e.g. Extend -> { timeout }). A synthesized Work event (see `type`) carries { synthetic: true } here instead of real instruction data. */
                         data: (unknown | null) | null;
                     }[];
                 };
@@ -10946,6 +14522,8 @@ export interface operations {
             query?: {
                 limit?: string | number;
                 offset?: string | number;
+                cursor?: string;
+                order?: "desc" | "asc";
                 state?: "QUEUED" | "RUNNING" | "COMPLETED" | "STOPPED";
                 market?: string;
                 node?: string;
@@ -11073,9 +14651,12 @@ export interface operations {
                     sft?: (string | null) | null;
                     usd_reward_per_hour?: number;
                     nos_reward_per_second?: number;
+                    max_usd_uptime_reward_per_day?: number;
                     utilization_target?: (number | null) | null;
+                    spare_utilization_percent?: ((string | number) | null) | null;
+                    spare_max_timeout_seconds?: ((string | number) | null) | null;
                     job_price?: number;
-                    job_timeout?: number;
+                    job_timeout?: string | number;
                     job_expiration?: number;
                     node_access_key?: string;
                     minimum_stake?: number;
@@ -11098,9 +14679,12 @@ export interface operations {
                     sft?: (string | null) | null;
                     usd_reward_per_hour?: number;
                     nos_reward_per_second?: number;
+                    max_usd_uptime_reward_per_day?: number;
                     utilization_target?: (number | null) | null;
+                    spare_utilization_percent?: ((string | number) | null) | null;
+                    spare_max_timeout_seconds?: ((string | number) | null) | null;
                     job_price?: number;
-                    job_timeout?: number;
+                    job_timeout?: string | number;
                     job_expiration?: number;
                     node_access_key?: string;
                     minimum_stake?: number;
@@ -11123,9 +14707,12 @@ export interface operations {
                     sft?: (string | null) | null;
                     usd_reward_per_hour?: number;
                     nos_reward_per_second?: number;
+                    max_usd_uptime_reward_per_day?: number;
                     utilization_target?: (number | null) | null;
+                    spare_utilization_percent?: ((string | number) | null) | null;
+                    spare_max_timeout_seconds?: ((string | number) | null) | null;
                     job_price?: number;
-                    job_timeout?: number;
+                    job_timeout?: string | number;
                     job_expiration?: number;
                     node_access_key?: string;
                     minimum_stake?: number;
@@ -11170,6 +14757,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    "getMarketsByIdJob-timeout": {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        market: string;
+                        job_timeout: string | number;
+                    };
+                    "multipart/form-data": {
+                        market: string;
+                        job_timeout: string | number;
+                    };
+                    "text/plain": {
+                        market: string;
+                        job_timeout: string | number;
+                    };
+                };
             };
         };
     };
@@ -11289,6 +14910,213 @@ export interface operations {
             };
         };
     };
+    "postMarketsByIdProject-access-keys": {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    wallet: string;
+                };
+                "multipart/form-data": {
+                    wallet: string;
+                };
+                "text/plain": {
+                    wallet: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        market: string;
+                        wallet: string;
+                        mint: string;
+                        signature: string;
+                    };
+                    "multipart/form-data": {
+                        market: string;
+                        wallet: string;
+                        mint: string;
+                        signature: string;
+                    };
+                    "text/plain": {
+                        market: string;
+                        wallet: string;
+                        mint: string;
+                        signature: string;
+                    };
+                };
+            };
+        };
+    };
+    "deleteMarketsByIdProject-access-keysByWallet": {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                id: string;
+                wallet: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        market: string;
+                        wallet: string;
+                        revoked: string[];
+                    };
+                    "multipart/form-data": {
+                        market: string;
+                        wallet: string;
+                        revoked: string[];
+                    };
+                    "text/plain": {
+                        market: string;
+                        wallet: string;
+                        revoked: string[];
+                    };
+                };
+            };
+        };
+    };
+    getMarketsByIdProtection: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        market: string;
+                        projectAccessKey: string;
+                    };
+                    "multipart/form-data": {
+                        market: string;
+                        projectAccessKey: string;
+                    };
+                    "text/plain": {
+                        market: string;
+                        projectAccessKey: string;
+                    };
+                };
+            };
+        };
+    };
+    postMarketsByIdProtection: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    projectAccessKey?: string;
+                };
+                "multipart/form-data": {
+                    projectAccessKey?: string;
+                };
+                "text/plain": {
+                    projectAccessKey?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        market: string;
+                        projectAccessKey: string;
+                        signature: string;
+                    };
+                    "multipart/form-data": {
+                        market: string;
+                        projectAccessKey: string;
+                        signature: string;
+                    };
+                    "text/plain": {
+                        market: string;
+                        projectAccessKey: string;
+                        signature: string;
+                    };
+                };
+            };
+        };
+    };
+    deleteMarketsByIdProtection: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        market: string;
+                        signature: string;
+                    };
+                    "multipart/form-data": {
+                        market: string;
+                        signature: string;
+                    };
+                    "text/plain": {
+                        market: string;
+                        signature: string;
+                    };
+                };
+            };
+        };
+    };
     "getMarketsByIdRequired-resources": {
         parameters: {
             query?: never;
@@ -11382,6 +15210,38 @@ export interface operations {
                     };
                     "text/plain": {
                         message: string;
+                    };
+                };
+            };
+        };
+    };
+    "getMarketsByIdSpare-capacity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        slots: number;
+                        maxTimeoutSeconds: (number | null) | null;
+                    };
+                    "multipart/form-data": {
+                        slots: number;
+                        maxTimeoutSeconds: (number | null) | null;
+                    };
+                    "text/plain": {
+                        slots: number;
+                        maxTimeoutSeconds: (number | null) | null;
                     };
                 };
             };
@@ -11732,7 +15592,19 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    max_percentage_difference?: number;
+                };
+                "multipart/form-data": {
+                    max_percentage_difference?: number;
+                };
+                "text/plain": {
+                    max_percentage_difference?: number;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -11842,6 +15714,10 @@ export interface operations {
                             metrics: {
                                 [key: string]: unknown;
                             };
+                            hostService?: {
+                                version: (string | null) | null;
+                                online: boolean;
+                            };
                         }[];
                         total: number;
                     } | string;
@@ -11862,6 +15738,10 @@ export interface operations {
                             metrics: {
                                 [key: string]: unknown;
                             };
+                            hostService?: {
+                                version: (string | null) | null;
+                                online: boolean;
+                            };
                         }[];
                         total: number;
                     } | string;
@@ -11881,6 +15761,10 @@ export interface operations {
                             updatedAt: ((Record<string, never> | string | number) | null) | null;
                             metrics: {
                                 [key: string]: unknown;
+                            };
+                            hostService?: {
+                                version: (string | null) | null;
+                                online: boolean;
                             };
                         }[];
                         total: number;
@@ -11941,12 +15825,15 @@ export interface operations {
             content: {
                 "application/json": {
                     address: string;
+                    authorization: string;
                 };
                 "multipart/form-data": {
                     address: string;
+                    authorization: string;
                 };
                 "text/plain": {
                     address: string;
+                    authorization: string;
                 };
             };
         };
@@ -12304,787 +16191,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    "getNodesByIdRecent-benchmarks": {
-        parameters: {
-            query?: never;
-            header: {
-                authorization: string;
-            };
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        id: string;
-                        nodeAddress: string;
-                        jobDefinition: {
-                            /** @enum {string} */
-                            version: "0.1";
-                            /** @enum {string} */
-                            type: "container";
-                            logistics?: {
-                                send: {
-                                    /**
-                                     * @description api        - we receive and send via an endpoint endpoint
-                                     *     api-listen - we create an endpoint to listen for incoming requests
-                                     * @enum {string}
-                                     */
-                                    type: "api" | "api-listen";
-                                    /** @description Make all properties in T optional */
-                                    args: {
-                                        endpoint?: string;
-                                    };
-                                };
-                                receive: {
-                                    /**
-                                     * @description api        - we receive and send via an endpoint endpoint
-                                     *     api-listen - we create an endpoint to listen for incoming requests
-                                     * @enum {string}
-                                     */
-                                    type: "api" | "api-listen";
-                                    /** @description Make all properties in T optional */
-                                    args: {
-                                        endpoint?: string;
-                                    };
-                                };
-                            };
-                            deployment_id?: string;
-                            ssh?: {
-                                public_keys?: string[];
-                            };
-                            meta?: {
-                                trigger?: string;
-                                /** @description Construct a type with a set of properties K of type T */
-                                system_resources?: {
-                                    [key: string]: string | number;
-                                };
-                            } & {
-                                [key: string]: string | number | (string | number)[] | {
-                                    [key: string]: string | number | (string | number)[];
-                                };
-                            };
-                            global?: {
-                                image?: string;
-                                gpu?: boolean;
-                                entrypoint?: string | string[];
-                                env?: {
-                                    [key: string]: string;
-                                };
-                                work_dir?: string;
-                                variables?: {
-                                    [key: string]: string;
-                                };
-                            };
-                            ops: {
-                                /** @enum {string} */
-                                type: "container/run" | "container/create-volume";
-                                id: string;
-                                args: {
-                                    image: string;
-                                    aliases?: string | string[];
-                                    cmd?: string | string[];
-                                    volumes?: {
-                                        name: string;
-                                        dest: string;
-                                    }[];
-                                    expose?: number | string | {
-                                        __spread__: string;
-                                        chunked?: boolean;
-                                    } | {
-                                        port: number;
-                                        /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
-                                        health_checks?: ({
-                                            /** @enum {string} */
-                                            type: "http";
-                                            path: string;
-                                            /** @enum {string} */
-                                            method: "GET" | "POST" | "PUT" | "DELETE";
-                                            expected_status: number;
-                                            /** @description Construct a type with a set of properties K of type T */
-                                            headers?: {
-                                                [key: string]: string;
-                                            };
-                                            body?: unknown;
-                                            continuous: boolean;
-                                        } | {
-                                            /** @enum {string} */
-                                            type: "websocket";
-                                            expected_response: string;
-                                            continuous: boolean;
-                                        })[];
-                                    } | (number | string | {
-                                        __spread__: string;
-                                        chunked?: boolean;
-                                    } | {
-                                        port: number;
-                                        /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
-                                        health_checks?: ({
-                                            /** @enum {string} */
-                                            type: "http";
-                                            path: string;
-                                            /** @enum {string} */
-                                            method: "GET" | "POST" | "PUT" | "DELETE";
-                                            expected_status: number;
-                                            /** @description Construct a type with a set of properties K of type T */
-                                            headers?: {
-                                                [key: string]: string;
-                                            };
-                                            body?: unknown;
-                                            continuous: boolean;
-                                        } | {
-                                            /** @enum {string} */
-                                            type: "websocket";
-                                            expected_response: string;
-                                            continuous: boolean;
-                                        })[];
-                                    })[];
-                                    gpu?: boolean;
-                                    work_dir?: string;
-                                    entrypoint?: string | string[];
-                                    env?: {
-                                        [key: string]: string;
-                                    };
-                                    restart_policy?: {
-                                        /** @enum {string} */
-                                        policy: "on-failure";
-                                        restart_tries?: number;
-                                    } | ("on-failure" | "no" | "always" | "unless-stopped");
-                                    private?: boolean;
-                                    resources?: ({
-                                        __spread__: string;
-                                        chunked?: boolean;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "S3";
-                                        target: string;
-                                        url?: string;
-                                        allowWrite?: boolean;
-                                        files?: string[];
-                                        IAM?: {
-                                            REGION: string;
-                                            ACCESS_KEY_ID: string;
-                                            SECRET_ACCESS_KEY: string;
-                                        };
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "S3";
-                                        target: string;
-                                        bucket: string;
-                                        url?: string;
-                                        allowWrite?: boolean;
-                                        IAM?: {
-                                            REGION: string;
-                                            ACCESS_KEY_ID: string;
-                                            SECRET_ACCESS_KEY: string;
-                                        };
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "S3";
-                                        target: string;
-                                        buckets: {
-                                            url: string;
-                                            files?: string[];
-                                        }[];
-                                        url?: string;
-                                        allowWrite?: boolean;
-                                        IAM?: {
-                                            REGION: string;
-                                            ACCESS_KEY_ID: string;
-                                            SECRET_ACCESS_KEY: string;
-                                        };
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "HF";
-                                        target: string;
-                                        repo: string;
-                                        revision?: string;
-                                        files?: string[];
-                                        accessToken?: string;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "Ollama";
-                                        model: string;
-                                        target?: string;
-                                    } | "__remove-if-empty__")[];
-                                    authentication?: {
-                                        docker?: {
-                                            username?: string;
-                                            password?: string;
-                                            email?: string;
-                                            server?: string;
-                                        };
-                                    };
-                                } | {
-                                    name: string;
-                                };
-                                results?: {
-                                    [key: string]: string | {
-                                        regex: string;
-                                        logType: ("stdin" | "stdout" | "stderr" | "nodeerr")[];
-                                    };
-                                };
-                                execution?: {
-                                    group?: string;
-                                    timeout?: number;
-                                    depends_on?: string[];
-                                    stop_if_dependent_stops?: boolean;
-                                };
-                            }[];
-                        };
-                        rawResults: (unknown | null) | null;
-                        status: string;
-                        createdAt: Record<string, never> | string | number;
-                        submittedAt: ((Record<string, never> | string | number) | null) | null;
-                        operations: {
-                            benchmarkId: string;
-                            operationId: number;
-                        }[];
-                        antiSpoofs: {
-                            benchmarkId: string;
-                            seed: (number | null) | null;
-                            gpuType: string;
-                            gpuUUID: string;
-                            prediction: (number | null) | null;
-                            verified: boolean;
-                            seedAt: Record<string, never> | string | number;
-                            predictedAt: ((Record<string, never> | string | number) | null) | null;
-                            seedRef: ({
-                                seed: number;
-                                gpuType: string;
-                                prediction: number;
-                                maximumDurationSeconds: (number | null) | null;
-                            } | null) | null;
-                        }[];
-                        nodeMetrics: {
-                            nodeAddress: string;
-                            benchmarkId: (string | null) | null;
-                            metricKey: string;
-                            instance: string;
-                            value: unknown;
-                            isValid: boolean;
-                            createdAt: Record<string, never> | string | number;
-                        }[];
-                    }[];
-                    "multipart/form-data": {
-                        id: string;
-                        nodeAddress: string;
-                        jobDefinition: {
-                            /** @enum {string} */
-                            version: "0.1";
-                            /** @enum {string} */
-                            type: "container";
-                            logistics?: {
-                                send: {
-                                    /**
-                                     * @description api        - we receive and send via an endpoint endpoint
-                                     *     api-listen - we create an endpoint to listen for incoming requests
-                                     * @enum {string}
-                                     */
-                                    type: "api" | "api-listen";
-                                    /** @description Make all properties in T optional */
-                                    args: {
-                                        endpoint?: string;
-                                    };
-                                };
-                                receive: {
-                                    /**
-                                     * @description api        - we receive and send via an endpoint endpoint
-                                     *     api-listen - we create an endpoint to listen for incoming requests
-                                     * @enum {string}
-                                     */
-                                    type: "api" | "api-listen";
-                                    /** @description Make all properties in T optional */
-                                    args: {
-                                        endpoint?: string;
-                                    };
-                                };
-                            };
-                            deployment_id?: string;
-                            ssh?: {
-                                public_keys?: string[];
-                            };
-                            meta?: {
-                                trigger?: string;
-                                /** @description Construct a type with a set of properties K of type T */
-                                system_resources?: {
-                                    [key: string]: string | number;
-                                };
-                            } & {
-                                [key: string]: string | number | (string | number)[] | {
-                                    [key: string]: string | number | (string | number)[];
-                                };
-                            };
-                            global?: {
-                                image?: string;
-                                gpu?: boolean;
-                                entrypoint?: string | string[];
-                                env?: {
-                                    [key: string]: string;
-                                };
-                                work_dir?: string;
-                                variables?: {
-                                    [key: string]: string;
-                                };
-                            };
-                            ops: {
-                                /** @enum {string} */
-                                type: "container/run" | "container/create-volume";
-                                id: string;
-                                args: {
-                                    image: string;
-                                    aliases?: string | string[];
-                                    cmd?: string | string[];
-                                    volumes?: {
-                                        name: string;
-                                        dest: string;
-                                    }[];
-                                    expose?: number | string | {
-                                        __spread__: string;
-                                        chunked?: boolean;
-                                    } | {
-                                        port: number;
-                                        /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
-                                        health_checks?: ({
-                                            /** @enum {string} */
-                                            type: "http";
-                                            path: string;
-                                            /** @enum {string} */
-                                            method: "GET" | "POST" | "PUT" | "DELETE";
-                                            expected_status: number;
-                                            /** @description Construct a type with a set of properties K of type T */
-                                            headers?: {
-                                                [key: string]: string;
-                                            };
-                                            body?: unknown;
-                                            continuous: boolean;
-                                        } | {
-                                            /** @enum {string} */
-                                            type: "websocket";
-                                            expected_response: string;
-                                            continuous: boolean;
-                                        })[];
-                                    } | (number | string | {
-                                        __spread__: string;
-                                        chunked?: boolean;
-                                    } | {
-                                        port: number;
-                                        /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
-                                        health_checks?: ({
-                                            /** @enum {string} */
-                                            type: "http";
-                                            path: string;
-                                            /** @enum {string} */
-                                            method: "GET" | "POST" | "PUT" | "DELETE";
-                                            expected_status: number;
-                                            /** @description Construct a type with a set of properties K of type T */
-                                            headers?: {
-                                                [key: string]: string;
-                                            };
-                                            body?: unknown;
-                                            continuous: boolean;
-                                        } | {
-                                            /** @enum {string} */
-                                            type: "websocket";
-                                            expected_response: string;
-                                            continuous: boolean;
-                                        })[];
-                                    })[];
-                                    gpu?: boolean;
-                                    work_dir?: string;
-                                    entrypoint?: string | string[];
-                                    env?: {
-                                        [key: string]: string;
-                                    };
-                                    restart_policy?: {
-                                        /** @enum {string} */
-                                        policy: "on-failure";
-                                        restart_tries?: number;
-                                    } | ("on-failure" | "no" | "always" | "unless-stopped");
-                                    private?: boolean;
-                                    resources?: ({
-                                        __spread__: string;
-                                        chunked?: boolean;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "S3";
-                                        target: string;
-                                        url?: string;
-                                        allowWrite?: boolean;
-                                        files?: string[];
-                                        IAM?: {
-                                            REGION: string;
-                                            ACCESS_KEY_ID: string;
-                                            SECRET_ACCESS_KEY: string;
-                                        };
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "S3";
-                                        target: string;
-                                        bucket: string;
-                                        url?: string;
-                                        allowWrite?: boolean;
-                                        IAM?: {
-                                            REGION: string;
-                                            ACCESS_KEY_ID: string;
-                                            SECRET_ACCESS_KEY: string;
-                                        };
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "S3";
-                                        target: string;
-                                        buckets: {
-                                            url: string;
-                                            files?: string[];
-                                        }[];
-                                        url?: string;
-                                        allowWrite?: boolean;
-                                        IAM?: {
-                                            REGION: string;
-                                            ACCESS_KEY_ID: string;
-                                            SECRET_ACCESS_KEY: string;
-                                        };
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "HF";
-                                        target: string;
-                                        repo: string;
-                                        revision?: string;
-                                        files?: string[];
-                                        accessToken?: string;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "Ollama";
-                                        model: string;
-                                        target?: string;
-                                    } | "__remove-if-empty__")[];
-                                    authentication?: {
-                                        docker?: {
-                                            username?: string;
-                                            password?: string;
-                                            email?: string;
-                                            server?: string;
-                                        };
-                                    };
-                                } | {
-                                    name: string;
-                                };
-                                results?: {
-                                    [key: string]: string | {
-                                        regex: string;
-                                        logType: ("stdin" | "stdout" | "stderr" | "nodeerr")[];
-                                    };
-                                };
-                                execution?: {
-                                    group?: string;
-                                    timeout?: number;
-                                    depends_on?: string[];
-                                    stop_if_dependent_stops?: boolean;
-                                };
-                            }[];
-                        };
-                        rawResults: (unknown | null) | null;
-                        status: string;
-                        createdAt: Record<string, never> | string | number;
-                        submittedAt: ((Record<string, never> | string | number) | null) | null;
-                        operations: {
-                            benchmarkId: string;
-                            operationId: number;
-                        }[];
-                        antiSpoofs: {
-                            benchmarkId: string;
-                            seed: (number | null) | null;
-                            gpuType: string;
-                            gpuUUID: string;
-                            prediction: (number | null) | null;
-                            verified: boolean;
-                            seedAt: Record<string, never> | string | number;
-                            predictedAt: ((Record<string, never> | string | number) | null) | null;
-                            seedRef: ({
-                                seed: number;
-                                gpuType: string;
-                                prediction: number;
-                                maximumDurationSeconds: (number | null) | null;
-                            } | null) | null;
-                        }[];
-                        nodeMetrics: {
-                            nodeAddress: string;
-                            benchmarkId: (string | null) | null;
-                            metricKey: string;
-                            instance: string;
-                            value: unknown;
-                            isValid: boolean;
-                            createdAt: Record<string, never> | string | number;
-                        }[];
-                    }[];
-                    "text/plain": {
-                        id: string;
-                        nodeAddress: string;
-                        jobDefinition: {
-                            /** @enum {string} */
-                            version: "0.1";
-                            /** @enum {string} */
-                            type: "container";
-                            logistics?: {
-                                send: {
-                                    /**
-                                     * @description api        - we receive and send via an endpoint endpoint
-                                     *     api-listen - we create an endpoint to listen for incoming requests
-                                     * @enum {string}
-                                     */
-                                    type: "api" | "api-listen";
-                                    /** @description Make all properties in T optional */
-                                    args: {
-                                        endpoint?: string;
-                                    };
-                                };
-                                receive: {
-                                    /**
-                                     * @description api        - we receive and send via an endpoint endpoint
-                                     *     api-listen - we create an endpoint to listen for incoming requests
-                                     * @enum {string}
-                                     */
-                                    type: "api" | "api-listen";
-                                    /** @description Make all properties in T optional */
-                                    args: {
-                                        endpoint?: string;
-                                    };
-                                };
-                            };
-                            deployment_id?: string;
-                            ssh?: {
-                                public_keys?: string[];
-                            };
-                            meta?: {
-                                trigger?: string;
-                                /** @description Construct a type with a set of properties K of type T */
-                                system_resources?: {
-                                    [key: string]: string | number;
-                                };
-                            } & {
-                                [key: string]: string | number | (string | number)[] | {
-                                    [key: string]: string | number | (string | number)[];
-                                };
-                            };
-                            global?: {
-                                image?: string;
-                                gpu?: boolean;
-                                entrypoint?: string | string[];
-                                env?: {
-                                    [key: string]: string;
-                                };
-                                work_dir?: string;
-                                variables?: {
-                                    [key: string]: string;
-                                };
-                            };
-                            ops: {
-                                /** @enum {string} */
-                                type: "container/run" | "container/create-volume";
-                                id: string;
-                                args: {
-                                    image: string;
-                                    aliases?: string | string[];
-                                    cmd?: string | string[];
-                                    volumes?: {
-                                        name: string;
-                                        dest: string;
-                                    }[];
-                                    expose?: number | string | {
-                                        __spread__: string;
-                                        chunked?: boolean;
-                                    } | {
-                                        port: number;
-                                        /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
-                                        health_checks?: ({
-                                            /** @enum {string} */
-                                            type: "http";
-                                            path: string;
-                                            /** @enum {string} */
-                                            method: "GET" | "POST" | "PUT" | "DELETE";
-                                            expected_status: number;
-                                            /** @description Construct a type with a set of properties K of type T */
-                                            headers?: {
-                                                [key: string]: string;
-                                            };
-                                            body?: unknown;
-                                            continuous: boolean;
-                                        } | {
-                                            /** @enum {string} */
-                                            type: "websocket";
-                                            expected_response: string;
-                                            continuous: boolean;
-                                        })[];
-                                    } | (number | string | {
-                                        __spread__: string;
-                                        chunked?: boolean;
-                                    } | {
-                                        port: number;
-                                        /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
-                                        health_checks?: ({
-                                            /** @enum {string} */
-                                            type: "http";
-                                            path: string;
-                                            /** @enum {string} */
-                                            method: "GET" | "POST" | "PUT" | "DELETE";
-                                            expected_status: number;
-                                            /** @description Construct a type with a set of properties K of type T */
-                                            headers?: {
-                                                [key: string]: string;
-                                            };
-                                            body?: unknown;
-                                            continuous: boolean;
-                                        } | {
-                                            /** @enum {string} */
-                                            type: "websocket";
-                                            expected_response: string;
-                                            continuous: boolean;
-                                        })[];
-                                    })[];
-                                    gpu?: boolean;
-                                    work_dir?: string;
-                                    entrypoint?: string | string[];
-                                    env?: {
-                                        [key: string]: string;
-                                    };
-                                    restart_policy?: {
-                                        /** @enum {string} */
-                                        policy: "on-failure";
-                                        restart_tries?: number;
-                                    } | ("on-failure" | "no" | "always" | "unless-stopped");
-                                    private?: boolean;
-                                    resources?: ({
-                                        __spread__: string;
-                                        chunked?: boolean;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "S3";
-                                        target: string;
-                                        url?: string;
-                                        allowWrite?: boolean;
-                                        files?: string[];
-                                        IAM?: {
-                                            REGION: string;
-                                            ACCESS_KEY_ID: string;
-                                            SECRET_ACCESS_KEY: string;
-                                        };
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "S3";
-                                        target: string;
-                                        bucket: string;
-                                        url?: string;
-                                        allowWrite?: boolean;
-                                        IAM?: {
-                                            REGION: string;
-                                            ACCESS_KEY_ID: string;
-                                            SECRET_ACCESS_KEY: string;
-                                        };
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "S3";
-                                        target: string;
-                                        buckets: {
-                                            url: string;
-                                            files?: string[];
-                                        }[];
-                                        url?: string;
-                                        allowWrite?: boolean;
-                                        IAM?: {
-                                            REGION: string;
-                                            ACCESS_KEY_ID: string;
-                                            SECRET_ACCESS_KEY: string;
-                                        };
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "HF";
-                                        target: string;
-                                        repo: string;
-                                        revision?: string;
-                                        files?: string[];
-                                        accessToken?: string;
-                                    } | {
-                                        /** @enum {string} */
-                                        type: "Ollama";
-                                        model: string;
-                                        target?: string;
-                                    } | "__remove-if-empty__")[];
-                                    authentication?: {
-                                        docker?: {
-                                            username?: string;
-                                            password?: string;
-                                            email?: string;
-                                            server?: string;
-                                        };
-                                    };
-                                } | {
-                                    name: string;
-                                };
-                                results?: {
-                                    [key: string]: string | {
-                                        regex: string;
-                                        logType: ("stdin" | "stdout" | "stderr" | "nodeerr")[];
-                                    };
-                                };
-                                execution?: {
-                                    group?: string;
-                                    timeout?: number;
-                                    depends_on?: string[];
-                                    stop_if_dependent_stops?: boolean;
-                                };
-                            }[];
-                        };
-                        rawResults: (unknown | null) | null;
-                        status: string;
-                        createdAt: Record<string, never> | string | number;
-                        submittedAt: ((Record<string, never> | string | number) | null) | null;
-                        operations: {
-                            benchmarkId: string;
-                            operationId: number;
-                        }[];
-                        antiSpoofs: {
-                            benchmarkId: string;
-                            seed: (number | null) | null;
-                            gpuType: string;
-                            gpuUUID: string;
-                            prediction: (number | null) | null;
-                            verified: boolean;
-                            seedAt: Record<string, never> | string | number;
-                            predictedAt: ((Record<string, never> | string | number) | null) | null;
-                            seedRef: ({
-                                seed: number;
-                                gpuType: string;
-                                prediction: number;
-                                maximumDurationSeconds: (number | null) | null;
-                            } | null) | null;
-                        }[];
-                        nodeMetrics: {
-                            nodeAddress: string;
-                            benchmarkId: (string | null) | null;
-                            metricKey: string;
-                            instance: string;
-                            value: unknown;
-                            isValid: boolean;
-                            createdAt: Record<string, never> | string | number;
-                        }[];
-                    }[];
-                };
             };
         };
     };
@@ -14121,12 +17227,11 @@ export interface operations {
                     "application/json": {
                         benchmarkId?: string;
                         jobDefinition?: {
-                            /** @enum {string} */
-                            version: "0.1";
-                            /** @enum {string} */
-                            type: "container";
+                            version: string;
+                            /** @deprecated */
+                            type?: string;
                             logistics?: {
-                                send: {
+                                send?: {
                                     /**
                                      * @description api        - we receive and send via an endpoint endpoint
                                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -14138,7 +17243,7 @@ export interface operations {
                                         endpoint?: string;
                                     };
                                 };
-                                receive: {
+                                receive?: {
                                     /**
                                      * @description api        - we receive and send via an endpoint endpoint
                                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -14162,9 +17267,7 @@ export interface operations {
                                     [key: string]: string | number;
                                 };
                             } & {
-                                [key: string]: string | number | (string | number)[] | {
-                                    [key: string]: string | number | (string | number)[];
-                                };
+                                [key: string]: unknown;
                             };
                             global?: {
                                 image?: string;
@@ -14180,7 +17283,7 @@ export interface operations {
                             };
                             ops: {
                                 /** @enum {string} */
-                                type: "container/run" | "container/create-volume";
+                                type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                 id: string;
                                 args: {
                                     image: string;
@@ -14194,9 +17297,9 @@ export interface operations {
                                         __spread__: string;
                                         chunked?: boolean;
                                     } | {
-                                        port: number;
+                                        port: number | string;
                                         /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                         health_checks?: ({
                                             /** @enum {string} */
                                             type: "http";
@@ -14220,9 +17323,9 @@ export interface operations {
                                         __spread__: string;
                                         chunked?: boolean;
                                     } | {
-                                        port: number;
+                                        port: number | string;
                                         /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                         health_checks?: ({
                                             /** @enum {string} */
                                             type: "http";
@@ -14245,6 +17348,7 @@ export interface operations {
                                     })[];
                                     gpu?: boolean;
                                     work_dir?: string;
+                                    output?: string;
                                     entrypoint?: string | string[];
                                     env?: {
                                         [key: string]: string;
@@ -14254,6 +17358,13 @@ export interface operations {
                                         policy: "on-failure";
                                         restart_tries?: number;
                                     } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                    /**
+                                     * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                     *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                     *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                     */
+                                    shm_size?: string;
+                                    required_vram?: number;
                                     private?: boolean;
                                     resources?: ({
                                         __spread__: string;
@@ -14319,6 +17430,86 @@ export interface operations {
                                             server?: string;
                                         };
                                     };
+                                    /** @enum {string} */
+                                    trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                } | {
+                                    /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                    image: string;
+                                    /** @description vCPU count. */
+                                    cpu?: number;
+                                    /** @description Memory — MiB as a number, or a human string like "4G". */
+                                    memory?: string | number;
+                                    /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                    disk?: string | number;
+                                    /** @description Pass a GPU through to the guest (VFIO). */
+                                    gpu?: boolean;
+                                    /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                    cmd?: string | string[];
+                                    env?: {
+                                        [key: string]: string;
+                                    };
+                                    /** @description Ports to expose — same grammar as `container/run`. */
+                                    expose?: number | string | {
+                                        __spread__: string;
+                                        chunked?: boolean;
+                                    } | {
+                                        port: number | string;
+                                        /** @enum {string} */
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                        health_checks?: ({
+                                            /** @enum {string} */
+                                            type: "http";
+                                            path: string;
+                                            /** @enum {string} */
+                                            method: "GET" | "POST" | "PUT" | "DELETE";
+                                            expected_status: number;
+                                            /** @description Construct a type with a set of properties K of type T */
+                                            headers?: {
+                                                [key: string]: string;
+                                            };
+                                            body?: unknown;
+                                            continuous: boolean;
+                                        } | {
+                                            /** @enum {string} */
+                                            type: "websocket";
+                                            expected_response: string;
+                                            continuous: boolean;
+                                        })[];
+                                    } | (number | string | {
+                                        __spread__: string;
+                                        chunked?: boolean;
+                                    } | {
+                                        port: number | string;
+                                        /** @enum {string} */
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                        health_checks?: ({
+                                            /** @enum {string} */
+                                            type: "http";
+                                            path: string;
+                                            /** @enum {string} */
+                                            method: "GET" | "POST" | "PUT" | "DELETE";
+                                            expected_status: number;
+                                            /** @description Construct a type with a set of properties K of type T */
+                                            headers?: {
+                                                [key: string]: string;
+                                            };
+                                            body?: unknown;
+                                            continuous: boolean;
+                                        } | {
+                                            /** @enum {string} */
+                                            type: "websocket";
+                                            expected_response: string;
+                                            continuous: boolean;
+                                        })[];
+                                    })[];
+                                    /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                    private?: boolean;
+                                    /** @description Restart policy — same grammar as `container/run`. */
+                                    restart_policy?: {
+                                        /** @enum {string} */
+                                        policy: "on-failure";
+                                        restart_tries?: number;
+                                    } | ("on-failure" | "no" | "always" | "unless-stopped");
                                 } | {
                                     name: string;
                                 };
@@ -14360,12 +17551,11 @@ export interface operations {
                     "multipart/form-data": {
                         benchmarkId?: string;
                         jobDefinition?: {
-                            /** @enum {string} */
-                            version: "0.1";
-                            /** @enum {string} */
-                            type: "container";
+                            version: string;
+                            /** @deprecated */
+                            type?: string;
                             logistics?: {
-                                send: {
+                                send?: {
                                     /**
                                      * @description api        - we receive and send via an endpoint endpoint
                                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -14377,7 +17567,7 @@ export interface operations {
                                         endpoint?: string;
                                     };
                                 };
-                                receive: {
+                                receive?: {
                                     /**
                                      * @description api        - we receive and send via an endpoint endpoint
                                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -14401,9 +17591,7 @@ export interface operations {
                                     [key: string]: string | number;
                                 };
                             } & {
-                                [key: string]: string | number | (string | number)[] | {
-                                    [key: string]: string | number | (string | number)[];
-                                };
+                                [key: string]: unknown;
                             };
                             global?: {
                                 image?: string;
@@ -14419,7 +17607,7 @@ export interface operations {
                             };
                             ops: {
                                 /** @enum {string} */
-                                type: "container/run" | "container/create-volume";
+                                type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                 id: string;
                                 args: {
                                     image: string;
@@ -14433,9 +17621,9 @@ export interface operations {
                                         __spread__: string;
                                         chunked?: boolean;
                                     } | {
-                                        port: number;
+                                        port: number | string;
                                         /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                         health_checks?: ({
                                             /** @enum {string} */
                                             type: "http";
@@ -14459,9 +17647,9 @@ export interface operations {
                                         __spread__: string;
                                         chunked?: boolean;
                                     } | {
-                                        port: number;
+                                        port: number | string;
                                         /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                         health_checks?: ({
                                             /** @enum {string} */
                                             type: "http";
@@ -14484,6 +17672,7 @@ export interface operations {
                                     })[];
                                     gpu?: boolean;
                                     work_dir?: string;
+                                    output?: string;
                                     entrypoint?: string | string[];
                                     env?: {
                                         [key: string]: string;
@@ -14493,6 +17682,13 @@ export interface operations {
                                         policy: "on-failure";
                                         restart_tries?: number;
                                     } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                    /**
+                                     * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                     *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                     *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                     */
+                                    shm_size?: string;
+                                    required_vram?: number;
                                     private?: boolean;
                                     resources?: ({
                                         __spread__: string;
@@ -14558,6 +17754,86 @@ export interface operations {
                                             server?: string;
                                         };
                                     };
+                                    /** @enum {string} */
+                                    trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                } | {
+                                    /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                    image: string;
+                                    /** @description vCPU count. */
+                                    cpu?: number;
+                                    /** @description Memory — MiB as a number, or a human string like "4G". */
+                                    memory?: string | number;
+                                    /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                    disk?: string | number;
+                                    /** @description Pass a GPU through to the guest (VFIO). */
+                                    gpu?: boolean;
+                                    /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                    cmd?: string | string[];
+                                    env?: {
+                                        [key: string]: string;
+                                    };
+                                    /** @description Ports to expose — same grammar as `container/run`. */
+                                    expose?: number | string | {
+                                        __spread__: string;
+                                        chunked?: boolean;
+                                    } | {
+                                        port: number | string;
+                                        /** @enum {string} */
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                        health_checks?: ({
+                                            /** @enum {string} */
+                                            type: "http";
+                                            path: string;
+                                            /** @enum {string} */
+                                            method: "GET" | "POST" | "PUT" | "DELETE";
+                                            expected_status: number;
+                                            /** @description Construct a type with a set of properties K of type T */
+                                            headers?: {
+                                                [key: string]: string;
+                                            };
+                                            body?: unknown;
+                                            continuous: boolean;
+                                        } | {
+                                            /** @enum {string} */
+                                            type: "websocket";
+                                            expected_response: string;
+                                            continuous: boolean;
+                                        })[];
+                                    } | (number | string | {
+                                        __spread__: string;
+                                        chunked?: boolean;
+                                    } | {
+                                        port: number | string;
+                                        /** @enum {string} */
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                        health_checks?: ({
+                                            /** @enum {string} */
+                                            type: "http";
+                                            path: string;
+                                            /** @enum {string} */
+                                            method: "GET" | "POST" | "PUT" | "DELETE";
+                                            expected_status: number;
+                                            /** @description Construct a type with a set of properties K of type T */
+                                            headers?: {
+                                                [key: string]: string;
+                                            };
+                                            body?: unknown;
+                                            continuous: boolean;
+                                        } | {
+                                            /** @enum {string} */
+                                            type: "websocket";
+                                            expected_response: string;
+                                            continuous: boolean;
+                                        })[];
+                                    })[];
+                                    /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                    private?: boolean;
+                                    /** @description Restart policy — same grammar as `container/run`. */
+                                    restart_policy?: {
+                                        /** @enum {string} */
+                                        policy: "on-failure";
+                                        restart_tries?: number;
+                                    } | ("on-failure" | "no" | "always" | "unless-stopped");
                                 } | {
                                     name: string;
                                 };
@@ -14599,12 +17875,11 @@ export interface operations {
                     "text/plain": {
                         benchmarkId?: string;
                         jobDefinition?: {
-                            /** @enum {string} */
-                            version: "0.1";
-                            /** @enum {string} */
-                            type: "container";
+                            version: string;
+                            /** @deprecated */
+                            type?: string;
                             logistics?: {
-                                send: {
+                                send?: {
                                     /**
                                      * @description api        - we receive and send via an endpoint endpoint
                                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -14616,7 +17891,7 @@ export interface operations {
                                         endpoint?: string;
                                     };
                                 };
-                                receive: {
+                                receive?: {
                                     /**
                                      * @description api        - we receive and send via an endpoint endpoint
                                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -14640,9 +17915,7 @@ export interface operations {
                                     [key: string]: string | number;
                                 };
                             } & {
-                                [key: string]: string | number | (string | number)[] | {
-                                    [key: string]: string | number | (string | number)[];
-                                };
+                                [key: string]: unknown;
                             };
                             global?: {
                                 image?: string;
@@ -14658,7 +17931,7 @@ export interface operations {
                             };
                             ops: {
                                 /** @enum {string} */
-                                type: "container/run" | "container/create-volume";
+                                type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                                 id: string;
                                 args: {
                                     image: string;
@@ -14672,9 +17945,9 @@ export interface operations {
                                         __spread__: string;
                                         chunked?: boolean;
                                     } | {
-                                        port: number;
+                                        port: number | string;
                                         /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                         health_checks?: ({
                                             /** @enum {string} */
                                             type: "http";
@@ -14698,9 +17971,9 @@ export interface operations {
                                         __spread__: string;
                                         chunked?: boolean;
                                     } | {
-                                        port: number;
+                                        port: number | string;
                                         /** @enum {string} */
-                                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                                         health_checks?: ({
                                             /** @enum {string} */
                                             type: "http";
@@ -14723,6 +17996,7 @@ export interface operations {
                                     })[];
                                     gpu?: boolean;
                                     work_dir?: string;
+                                    output?: string;
                                     entrypoint?: string | string[];
                                     env?: {
                                         [key: string]: string;
@@ -14732,6 +18006,13 @@ export interface operations {
                                         policy: "on-failure";
                                         restart_tries?: number;
                                     } | ("on-failure" | "no" | "always" | "unless-stopped");
+                                    /**
+                                     * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                                     *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                                     *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                                     */
+                                    shm_size?: string;
+                                    required_vram?: number;
                                     private?: boolean;
                                     resources?: ({
                                         __spread__: string;
@@ -14797,6 +18078,86 @@ export interface operations {
                                             server?: string;
                                         };
                                     };
+                                    /** @enum {string} */
+                                    trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                                } | {
+                                    /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                                    image: string;
+                                    /** @description vCPU count. */
+                                    cpu?: number;
+                                    /** @description Memory — MiB as a number, or a human string like "4G". */
+                                    memory?: string | number;
+                                    /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                                    disk?: string | number;
+                                    /** @description Pass a GPU through to the guest (VFIO). */
+                                    gpu?: boolean;
+                                    /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                                    cmd?: string | string[];
+                                    env?: {
+                                        [key: string]: string;
+                                    };
+                                    /** @description Ports to expose — same grammar as `container/run`. */
+                                    expose?: number | string | {
+                                        __spread__: string;
+                                        chunked?: boolean;
+                                    } | {
+                                        port: number | string;
+                                        /** @enum {string} */
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                        health_checks?: ({
+                                            /** @enum {string} */
+                                            type: "http";
+                                            path: string;
+                                            /** @enum {string} */
+                                            method: "GET" | "POST" | "PUT" | "DELETE";
+                                            expected_status: number;
+                                            /** @description Construct a type with a set of properties K of type T */
+                                            headers?: {
+                                                [key: string]: string;
+                                            };
+                                            body?: unknown;
+                                            continuous: boolean;
+                                        } | {
+                                            /** @enum {string} */
+                                            type: "websocket";
+                                            expected_response: string;
+                                            continuous: boolean;
+                                        })[];
+                                    } | (number | string | {
+                                        __spread__: string;
+                                        chunked?: boolean;
+                                    } | {
+                                        port: number | string;
+                                        /** @enum {string} */
+                                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                                        health_checks?: ({
+                                            /** @enum {string} */
+                                            type: "http";
+                                            path: string;
+                                            /** @enum {string} */
+                                            method: "GET" | "POST" | "PUT" | "DELETE";
+                                            expected_status: number;
+                                            /** @description Construct a type with a set of properties K of type T */
+                                            headers?: {
+                                                [key: string]: string;
+                                            };
+                                            body?: unknown;
+                                            continuous: boolean;
+                                        } | {
+                                            /** @enum {string} */
+                                            type: "websocket";
+                                            expected_response: string;
+                                            continuous: boolean;
+                                        })[];
+                                    })[];
+                                    /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                                    private?: boolean;
+                                    /** @description Restart policy — same grammar as `container/run`. */
+                                    restart_policy?: {
+                                        /** @enum {string} */
+                                        policy: "on-failure";
+                                        restart_tries?: number;
+                                    } | ("on-failure" | "no" | "always" | "unless-stopped");
                                 } | {
                                     name: string;
                                 };
@@ -14877,6 +18238,89 @@ export interface operations {
             };
         };
     };
+    getNodesSignups: {
+        parameters: {
+            query?: {
+                status?: ("REJECTED" | "ONBOARDED" | "PREMIUM") | ("REJECTED" | "ONBOARDED" | "PREMIUM")[];
+                gpu?: string | string[];
+            };
+            header: {
+                authorization: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        windowStart: string;
+                        gpuOptions: string[];
+                        weeks: {
+                            week: string;
+                            premium: number;
+                            onboarded: number;
+                            rejected: number;
+                            total: number;
+                            active: number;
+                        }[];
+                        gpus: {
+                            gpu: string;
+                            premium: number;
+                            onboarded: number;
+                            rejected: number;
+                            total: number;
+                            active: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        windowStart: string;
+                        gpuOptions: string[];
+                        weeks: {
+                            week: string;
+                            premium: number;
+                            onboarded: number;
+                            rejected: number;
+                            total: number;
+                            active: number;
+                        }[];
+                        gpus: {
+                            gpu: string;
+                            premium: number;
+                            onboarded: number;
+                            rejected: number;
+                            total: number;
+                            active: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        windowStart: string;
+                        gpuOptions: string[];
+                        weeks: {
+                            week: string;
+                            premium: number;
+                            onboarded: number;
+                            rejected: number;
+                            total: number;
+                            active: number;
+                        }[];
+                        gpus: {
+                            gpu: string;
+                            premium: number;
+                            onboarded: number;
+                            rejected: number;
+                            total: number;
+                            active: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     "postNodesSync-node": {
         parameters: {
             query?: never;
@@ -14951,6 +18395,76 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    search_knowledge_base: {
+        parameters: {
+            query: {
+                /** @description Natural-language search query. For a problem report, include the error names verbatim. */
+                query: string;
+                /** @description Optional. Restrict the search to these sources. Omit on the first attempt; use it to narrow a broad search that came back unhelpful. */
+                source_kind?: ("markdown" | "tsdoc" | "idl" | "discord-qa" | "manual" | "blog")[];
+                /** @description How many results, 1 to 12; 6 when omitted. */
+                k?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The matching passages, numbered, each with its source and link. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Too many requests; retry after the number of seconds in Retry-After. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The knowledge base is not reachable right now. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_official_links: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The official links, as markdown. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        markdown: string;
+                    };
+                };
+            };
+            /** @description Too many requests; retry after the number of seconds in Retry-After. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15318,6 +18832,48 @@ export interface operations {
             };
         };
     };
+    getTemplatesSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        category: (string | null) | null;
+                        vram_requirement: (number | null) | null;
+                        parent_template_id: (string | null) | null;
+                        description: (string | null) | null;
+                    }[];
+                    "multipart/form-data": {
+                        id: string;
+                        name: string;
+                        category: (string | null) | null;
+                        vram_requirement: (number | null) | null;
+                        parent_template_id: (string | null) | null;
+                        description: (string | null) | null;
+                    }[];
+                    "text/plain": {
+                        id: string;
+                        name: string;
+                        category: (string | null) | null;
+                        vram_requirement: (number | null) | null;
+                        parent_template_id: (string | null) | null;
+                        description: (string | null) | null;
+                    }[];
+                };
+            };
+        };
+    };
     getJobsTemplates: {
         parameters: {
             query?: never;
@@ -15517,6 +19073,48 @@ export interface operations {
                             variants: unknown;
                         }[];
                     };
+                };
+            };
+        };
+    };
+    getJobsTemplatesSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        category: (string | null) | null;
+                        vram_requirement: (number | null) | null;
+                        parent_template_id: (string | null) | null;
+                        description: (string | null) | null;
+                    }[];
+                    "multipart/form-data": {
+                        id: string;
+                        name: string;
+                        category: (string | null) | null;
+                        vram_requirement: (number | null) | null;
+                        parent_template_id: (string | null) | null;
+                        description: (string | null) | null;
+                    }[];
+                    "text/plain": {
+                        id: string;
+                        name: string;
+                        category: (string | null) | null;
+                        vram_requirement: (number | null) | null;
+                        parent_template_id: (string | null) | null;
+                        description: (string | null) | null;
+                    }[];
                 };
             };
         };

@@ -168,7 +168,6 @@ All groups are wired into `createNosanaApi()`.
 | `hosts.getMetrics()` | GET | `/nodes/{id}/metrics` |  |
 | `hosts.getMinimumRequiredVersion()` | GET | `/nodes/minimum-required-version` |  |
 | `hosts.getQueuedNodes()` | GET | `/nodes/queued-nodes` |  |
-| `hosts.getRecentBenchmarks()` | GET | `/nodes/{id}/recent-benchmarks` |  |
 | `hosts.getRequestMarket()` | GET | `/nodes/request-market` |  |
 | `hosts.getRewards()` | GET | `/nodes/rewards` |  |
 | `hosts.getRewardsById()` | GET | `/nodes/{id}/rewards` |  |
@@ -222,13 +221,11 @@ All groups are wired into `createNosanaApi()`.
 | `benchmarks.getMetricProcessors()` | GET | `/benchmarks/metric-processors` |  |
 | `benchmarks.getMetrics()` | GET | `/benchmarks/metrics` |  |
 | `benchmarks.getOperations()` | GET | `/benchmarks/operations` |  |
-| `benchmarks.getPrediction()` | POST | `/benchmarks/{id}/prediction` |  |
 | `benchmarks.getRecent()` | GET | `/benchmarks/recent` |  |
 | `benchmarks.getTemplatesConfig()` | GET | `/benchmark-templates/config` | Current stored benchmark templates — operations + metrics + their thre |
 | `benchmarks.getTemplatesRefresh()` | GET | `/benchmark-templates/refresh` | Preview the benchmark template diff against stored github operations ( |
 | `benchmarks.getThresholds()` | GET | `/benchmarks/thresholds` |  |
 | `benchmarks.getVersion()` | GET | `/benchmarks/benchmark-version` |  |
-| `benchmarks.seed()` | POST | `/benchmarks/{id}/seed` |  |
 | `benchmarks.submitResults()` | POST | `/benchmarks/{id}/submit-results` |  |
 
 ### `reservations` — GPU Models & Requirement Lookups
@@ -351,8 +348,6 @@ Legend: a method name = exposed as a curated SDK method; **—** = reachable onl
 | POST | `/benchmark-templates/apply` | Apply the operation/metric diff, the supplied human-reviewed threshold | — |
 | GET | `/benchmark-templates/config` | Current stored benchmark templates — operations + metrics + their thre | `benchmarks.getTemplatesConfig()` |
 | GET | `/benchmark-templates/refresh` | Preview the benchmark template diff against stored github operations ( | `benchmarks.getTemplatesRefresh()` |
-| POST | `/benchmarks/{id}/prediction` |  | `benchmarks.getPrediction()` |
-| POST | `/benchmarks/{id}/seed` |  | `benchmarks.seed()` |
 | POST | `/benchmarks/{id}/submit-results` |  | `benchmarks.submitResults()` |
 | GET | `/benchmarks/benchmark-version` |  | `benchmarks.getVersion()` |
 | POST | `/benchmarks/benchmark-version` |  | — |
@@ -413,7 +408,6 @@ Legend: a method name = exposed as a curated SDK method; **—** = reachable onl
 | POST | `/nodes/{id}/notes` |  | — |
 | DELETE | `/nodes/{id}/notes/{noteId}` |  | — |
 | PATCH | `/nodes/{id}/notes/{noteId}` |  | — |
-| GET | `/nodes/{id}/recent-benchmarks` |  | `hosts.getRecentBenchmarks()` |
 | GET | `/nodes/{id}/rewards` |  | `hosts.getRewardsById()` |
 | POST | `/nodes/assign-node` |  | — |
 | GET | `/nodes/available-gpus` |  | `hosts.getAvailableGpus()` |

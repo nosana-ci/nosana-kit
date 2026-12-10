@@ -7,9 +7,7 @@ import type {
   BenchmarkThresholdsRequest,
   BenchmarkMetricsRequest,
   MarketThresholdsRequest,
-  BenchmarkPredictionRequest,
   BenchmarkSubmitResultsRequest,
-  BenchmarkSeedRequest,
 } from './types.js';
 
 export * from './types.js';
@@ -140,21 +138,6 @@ export function createNosanaBenchmarksApi(clients: {
 
       return data as unknown as Record<string, unknown>;
     },
-    async getPrediction(
-      id: string,
-      request: BenchmarkPredictionRequest,
-    ): Promise<Record<string, unknown>> {
-      const { data, error } = await client.POST('/benchmarks/{id}/prediction', {
-        params: { path: { id } },
-        body: request,
-      });
-
-      if (error || !data) {
-        throw errorFormatter('Failed to get benchmark prediction', error);
-      }
-
-      return data as unknown as Record<string, unknown>;
-    },
     async submitResults(
       id: string,
       request: BenchmarkSubmitResultsRequest,
@@ -169,21 +152,6 @@ export function createNosanaBenchmarksApi(clients: {
 
       if (error || !data) {
         throw errorFormatter('Failed to submit benchmark results', error);
-      }
-
-      return data as unknown as Record<string, unknown>;
-    },
-    async seed(
-      id: string,
-      request: BenchmarkSeedRequest,
-    ): Promise<Record<string, unknown>> {
-      const { data, error } = await client.POST('/benchmarks/{id}/seed', {
-        params: { path: { id } },
-        body: request,
-      });
-
-      if (error || !data) {
-        throw errorFormatter('Failed to seed benchmark', error);
       }
 
       return data as unknown as Record<string, unknown>;
