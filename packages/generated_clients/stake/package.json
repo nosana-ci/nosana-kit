@@ -1,6 +1,6 @@
 {
   "name": "@nosana/stake-program",
-  "version": "2.24.3",
+  "version": "3.0.0",
   "description": "Nosana Stake program generated client",
   "repository": {
     "type": "git",

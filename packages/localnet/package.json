@@ -1,6 +1,6 @@
 {
   "name": "@nosana/localnet",
-  "version": "2.26.3",
+  "version": "3.0.0",
   "description": "Nosana localnet: Solana test validator with pre-baked Nosana programs + localnet test helpers",
   "type": "module",
   "main": "dist/index.js",
