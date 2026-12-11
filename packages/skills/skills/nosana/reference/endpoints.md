@@ -68,6 +68,15 @@ the life of the service.
 | `http` | `type`, `path`, `method` (`GET`/`POST`/`PUT`/`DELETE`), `expected_status`, `continuous`. Optional: `headers`, `body` |
 | `websocket` | `type`, `expected_response`, `continuous` |
 
+A continuous check also takes `interval_seconds` (default 30), `timeout_seconds`
+(default 20), `failure_threshold` (probes in a row that must fail before the
+service counts as down, default 1), `restart_on_failure` and `max_restarts`;
+validation rejects them on a check with `continuous: false`. On a deployment the
+gateway routes traffic by the first continuous `GET` check expecting `200`, with
+its settings (gateway defaults 5, 3 and 1); an `INFINITE` deployment replaces
+a replica it keeps out of rotation for more than about a minute. Point that
+check at an endpoint that answers only once the service can serve.
+
 Add one for anything slow to boot — without it, the endpoint is published
 immediately and returns errors while your process is still starting, which is
 indistinguishable from a broken deployment.

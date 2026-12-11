@@ -79,6 +79,35 @@ export const HealthCheckType = {
 
 // Union type for all health check types
 export type HealthCheckType = typeof HealthCheckType[keyof typeof HealthCheckType];
+
+type PositiveInteger = number & tags.Type<"uint32"> & tags.Minimum<1>;
+
+/** A check that only gates startup: it stops probing once the service is up. */
+export type StartupProbe = {
+  continuous: false;
+};
+
+/**
+ * A check that keeps probing once every check on the port has passed at
+ * startup. Each setting left out keeps the runtime's default.
+ */
+export type ContinuousProbe = {
+  continuous: true;
+  /** Seconds between probes. */
+  interval_seconds?: PositiveInteger;
+  /** Seconds one probe may take before it counts as failed. */
+  timeout_seconds?: PositiveInteger;
+  /**
+   * Probes in a row that must fail before the service counts as down, so a
+   * single slow answer or network blip does not take it offline.
+   */
+  failure_threshold?: PositiveInteger;
+  /** Restart the container once the service counts as down. */
+  restart_on_failure?: boolean;
+  /** Most health-triggered restarts of the container; no limit when left out. */
+  max_restarts?: number & tags.Type<"uint32">;
+};
+
 // Define HealthCheck structure based on HealthCheckType
 export type HttpHealthCheck = {
   type: typeof HealthCheckType.HTTP;
@@ -87,14 +116,12 @@ export type HttpHealthCheck = {
   expected_status: number;
   headers?: Record<string, string>;
   body?: unknown;
-  continuous: boolean;
-};
+} & (StartupProbe | ContinuousProbe);
 
 export type WebSocketHealthCheck = {
   type: typeof HealthCheckType.WEBSOCKET;
   expected_response: string;
-  continuous: boolean;
-};
+} & (StartupProbe | ContinuousProbe);
 
 // Union type for health checks
 export type HealthCheck = HttpHealthCheck | WebSocketHealthCheck;
