@@ -73,6 +73,50 @@ describe("validateJobDefinition", () => {
     expect(validateJobDefinition(runWith({ expose: ["8000-8010", 8005] })).success).toBe(false);
   });
 
+  describe("health checks", () => {
+    const http = { type: "http", path: "/health", method: "GET", expected_status: 200 };
+    const websocket = { type: "websocket", expected_response: "pong" };
+    const withChecks = (...health_checks: object[]) =>
+      runWith({ expose: [{ port: 8000, health_checks }] });
+    const probeSettings = {
+      interval_seconds: 30,
+      timeout_seconds: 10,
+      failure_threshold: 3,
+      restart_on_failure: true,
+      max_restarts: 0,
+    };
+
+    it.each([
+      ["a startup-only check", { ...http, continuous: false }],
+      ["a continuous check without settings", { ...http, continuous: true }],
+      ["a continuous http check with probe settings", { ...http, continuous: true, ...probeSettings }],
+      ["a continuous websocket check with probe settings", { ...websocket, continuous: true, ...probeSettings }],
+    ])("accepts %s", (_, check) => {
+      expect(validateJobDefinition(withChecks(check)).success).toBe(true);
+    });
+
+    it("accepts a startup check followed by a continuous one", () => {
+      const startup = { ...http, path: "/startup", continuous: false };
+      const liveness = { ...http, path: "/liveness", continuous: true, failure_threshold: 3 };
+      expect(validateJobDefinition(withChecks(startup, liveness)).success).toBe(true);
+    });
+
+    it.each(Object.entries(probeSettings))("rejects %s on a startup-only check", (key, value) => {
+      expect(validateJobDefinition(withChecks({ ...http, continuous: false, [key]: value })).success).toBe(false);
+    });
+
+    it.each([
+      ["interval_seconds", 0],
+      ["timeout_seconds", 0],
+      ["failure_threshold", 0],
+      ["failure_threshold", 2.5],
+      ["interval_seconds", -30],
+      ["max_restarts", -1],
+    ])("rejects %s of %s", (key, value) => {
+      expect(validateJobDefinition(withChecks({ ...http, continuous: true, [key]: value })).success).toBe(false);
+    });
+  });
+
   it("accepts container/run with trusted_execution_env", () => {
     const result = validateJobDefinition(
       definition([
