@@ -1,6 +1,6 @@
 {
   "name": "@nosana/kit",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Nosana KIT",
   "type": "module",
   "main": "dist/index.js",
