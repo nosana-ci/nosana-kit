@@ -1930,7 +1930,7 @@
           "name",
           "dest"
         ],
-        "description": "A named volume mounted into a `container/run` operation. Operations\nreferencing the same `name` share the same underlying volume without needing\na separate `container/create-volume` operation; shared volumes are scoped to\nthe job's project and cached on the node for 24 hours."
+        "description": "A named volume mounted into a `container/run` operation. Operations\nreferencing the same `name` share the same underlying job-scoped volume\nwithout needing a separate `container/create-volume` operation; the volume\npersists across operations and mid-job definition updates and is removed\nwhen the job ends."
       },
       "VolumeName": {
         "type": "string",
@@ -2609,7 +2609,7 @@
         "required": [
           "name"
         ],
-        "description": "Legacy syntax for pre-creating a named shared volume. Resolves through the\nsame project-scoped, 24-hour cached volume store as `container/run`\n`args.volumes` — new job definitions can omit this op and list volumes\ndirectly on the `container/run` operations that mount them."
+        "description": "Legacy syntax for pre-creating a named shared volume. Resolves to the same\njob-scoped volume as `container/run` `args.volumes` — new job definitions\ncan omit this op and list volumes directly on the `container/run` operations\nthat mount them."
       },
       "OperationResults": {
         "type": "object",

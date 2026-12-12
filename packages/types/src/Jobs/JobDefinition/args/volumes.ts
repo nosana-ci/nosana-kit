@@ -56,9 +56,10 @@ export type VolumeDest = string &
 
 /**
  * A named volume mounted into a `container/run` operation. Operations
- * referencing the same `name` share the same underlying volume without needing
- * a separate `container/create-volume` operation; shared volumes are scoped to
- * the job's project and cached on the node for 24 hours.
+ * referencing the same `name` share the same underlying job-scoped volume
+ * without needing a separate `container/create-volume` operation; the volume
+ * persists across operations and mid-job definition updates and is removed
+ * when the job ends.
  */
 export type Volume = {
   /** Volume name shared across operations. */

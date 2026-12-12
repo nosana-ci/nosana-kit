@@ -88,10 +88,10 @@ export interface VmRunArgs {
 }
 
 /**
- * Legacy syntax for pre-creating a named shared volume. Resolves through the
- * same project-scoped, 24-hour cached volume store as `container/run`
- * `args.volumes` — new job definitions can omit this op and list volumes
- * directly on the `container/run` operations that mount them.
+ * Legacy syntax for pre-creating a named shared volume. Resolves to the same
+ * job-scoped volume as `container/run` `args.volumes` — new job definitions
+ * can omit this op and list volumes directly on the `container/run` operations
+ * that mount them.
  */
 export interface ContainerCreateVolume {
   name: VolumeName;

@@ -483,9 +483,10 @@ export interface components {
         Aliases: string[];
         /**
          * @description A named volume mounted into a `container/run` operation. Operations
-         *     referencing the same `name` share the same underlying volume without needing
-         *     a separate `container/create-volume` operation; shared volumes are scoped to
-         *     the job's project and cached on the node for 24 hours.
+         *     referencing the same `name` share the same underlying job-scoped volume
+         *     without needing a separate `container/create-volume` operation; the volume
+         *     persists across operations and mid-job definition updates and is removed
+         *     when the job ends.
          */
         Volume: {
             /** @description Volume name shared across operations. */
@@ -684,10 +685,10 @@ export interface components {
             };
         };
         /**
-         * @description Legacy syntax for pre-creating a named shared volume. Resolves through the
-         *     same project-scoped, 24-hour cached volume store as `container/run`
-         *     `args.volumes` — new job definitions can omit this op and list volumes
-         *     directly on the `container/run` operations that mount them.
+         * @description Legacy syntax for pre-creating a named shared volume. Resolves to the same
+         *     job-scoped volume as `container/run` `args.volumes` — new job definitions
+         *     can omit this op and list volumes directly on the `container/run` operations
+         *     that mount them.
          */
         ContainerCreateVolume: {
             name: components["schemas"]["VolumeName"];

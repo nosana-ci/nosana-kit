@@ -126,7 +126,7 @@ Mounts named volumes into a `container/run` operation. Operations that reference
 | `dest`     | `string`  | ✅        | Absolute mount path inside the container (must start with `/`, e.g. `"/cache"`)             |
 | `readonly` | `boolean` | ❌        | Mount read-only when `true`. Defaults to `false` (read-write)                               |
 
-Shared volumes work for both concurrent operations in the same execution group and sequential operations across stages or mid-job definition updates. They are scoped to the job's project and cached on the node for **24 hours**, matching remote resource caching so subsequent jobs in the same project reuse cached data without cross-project access.
+Shared volumes work for both concurrent operations in the same execution group and sequential operations across stages or mid-job definition updates. They are scoped to the job and automatically removed when the job ends.
 
 ```json
 {
@@ -151,7 +151,7 @@ Shared volumes work for both concurrent operations in the same execution group a
 }
 ```
 
-> `container/create-volume` is legacy syntax backed by the same project-scoped, 24-hour cached volume store — you can omit it and reference the volume name directly in `container/run` `args.volumes`.
+> `container/create-volume` is legacy syntax backed by the same job-scoped shared volume — you can omit it and reference the volume name directly in `container/run` `args.volumes`.
 
 #### cmd
 
