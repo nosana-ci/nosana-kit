@@ -28,5 +28,13 @@ export type JobDefinition = {
   ssh?: SSH,
   meta?: Meta;
   global?: Global;
+  /**
+   * When `true`, the job stays alive after all operations finish (whether they
+   * succeeded, failed, or `ops` is empty) instead of finalizing and releasing
+   * the node. The job remains running — with its job API active for updates
+   * (`POST /job-definition`), restarts, logs, and SSH — until explicitly
+   * stopped or expired.
+   */
+  stay_alive?: boolean;
   ops: Ops;
 };

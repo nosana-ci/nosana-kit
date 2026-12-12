@@ -10,13 +10,18 @@ Nosana job definitions outline how tasks execute on Nosana's decentralized GPU n
 
 ### 🔹 **Top-Level Fields**
 
-| Field     | Type            | Required? | Description                                       |
-| --------- | --------------- | --------- | ------------------------------------------------- |
-| `version` | `string`        | ✅        | Job definition schema version (currently `"0.1"`) |
-| `type`    | `"container"`   | ✅        | Specifies the execution type                      |
-| `meta`    | `object`        | ❌        | Job metadata like trigger type and resources      |
-| `global`  | `object`        | ❌        | Defaults applied globally across all operations   |
-| `ops`     | `Ops` (`Array`) | ✅        | Ordered operations/tasks for execution            |
+| Field        | Type            | Required? | Description                                                                                      |
+| ------------ | --------------- | --------- | ------------------------------------------------------------------------------------------------ |
+| `version`    | `string`        | ✅        | Job definition schema version (currently `"0.1"`)                                                |
+| `type`       | `"container"`   | ✅        | Specifies the execution type                                                                     |
+| `meta`       | `object`        | ❌        | Job metadata like trigger type and resources                                                     |
+| `global`     | `object`        | ❌        | Defaults applied globally across all operations                                                  |
+| `stay_alive` | `boolean`       | ❌        | Keep the job alive after all operations finish instead of finalizing and releasing the node      |
+| `ops`        | `Ops` (`Array`) | ✅        | Ordered operations/tasks for execution                                                           |
+
+#### stay_alive
+
+When `stay_alive` is `true`, the job does not finalize or release the node once its operations finish (whether they succeeded, failed, or `ops` is empty `[]`). The job remains running with its job API active so you can inspect logs, restart operations, or push a new revision via `POST /job-definition`, until the job is explicitly stopped (`POST /stop`, on-chain stop) or expires. When `false` or omitted, the job finishes as soon as all operations exit.
 
 ---
 
