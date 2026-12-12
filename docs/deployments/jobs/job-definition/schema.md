@@ -151,7 +151,7 @@ Shared volumes work for both concurrent operations in the same execution group a
 }
 ```
 
-> If a job explicitly declares a `container/create-volume` operation with the same `name`, the node keeps the legacy job-scoped volume behavior and deletes it when the job finishes.
+> `container/create-volume` is legacy syntax backed by the same project-scoped, 24-hour cached volume store — you can omit it and reference the volume name directly in `container/run` `args.volumes`.
 
 #### cmd
 
