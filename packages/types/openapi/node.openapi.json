@@ -1785,7 +1785,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Volume"
-            }
+            },
+            "description": "Named volumes mounted into the container, shared across operations referencing the same name."
           },
           "expose": {
             "oneOf": [
@@ -1913,16 +1914,33 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "$ref": "#/components/schemas/VolumeName",
+            "description": "Volume name shared across operations."
           },
           "dest": {
-            "type": "string"
+            "$ref": "#/components/schemas/VolumeDest",
+            "description": "Absolute mount path inside the container."
+          },
+          "readonly": {
+            "type": "boolean",
+            "description": "Mount read-only when `true`. Defaults to `false` (read-write)."
           }
         },
         "required": [
           "name",
           "dest"
-        ]
+        ],
+        "description": "A named volume mounted into a `container/run` operation. Operations\nreferencing the same `name` share the same underlying volume without needing\na separate `container/create-volume` operation; shared volumes are scoped to\nthe job's project and cached on the node for 24 hours."
+      },
+      "VolumeName": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+        "description": "Safe volume identifier (`\"model-cache\"`, `\"shared_data\"`, `\"v1.0\"`)."
+      },
+      "VolumeDest": {
+        "type": "string",
+        "pattern": "^/.+",
+        "description": "Absolute destination path inside the container (`\"/cache\"`, `\"/data/models\"`)."
       },
       "LiteralString": {
         "type": "string"
@@ -1979,14 +1997,20 @@
       "HealthCheck": {
         "oneOf": [
           {
-            "$ref": "#/components/schemas/HttpHealthCheck"
+            "$ref": "#/components/schemas/typehttppathstringmethodGETPOSTPUTDELETEexpected_statusnumberheadersRecordstringstringundefinedbodyunknownStartupProbe"
           },
           {
-            "$ref": "#/components/schemas/WebSocketHealthCheck"
+            "$ref": "#/components/schemas/typehttppathstringmethodGETPOSTPUTDELETEexpected_statusnumberheadersRecordstringstringundefinedbodyunknownContinuousProbe"
+          },
+          {
+            "$ref": "#/components/schemas/typewebsocketexpected_responsestringStartupProbe"
+          },
+          {
+            "$ref": "#/components/schemas/typewebsocketexpected_responsestringContinuousProbe"
           }
         ]
       },
-      "HttpHealthCheck": {
+      "typehttppathstringmethodGETPOSTPUTDELETEexpected_statusnumberheadersRecordstringstringundefinedbodyunknownStartupProbe": {
         "type": "object",
         "properties": {
           "type": {
@@ -2019,7 +2043,7 @@
           },
           "body": {},
           "continuous": {
-            "type": "boolean"
+            "const": false
           }
         },
         "required": [
@@ -2039,7 +2063,76 @@
           "type": "string"
         }
       },
-      "WebSocketHealthCheck": {
+      "typehttppathstringmethodGETPOSTPUTDELETEexpected_statusnumberheadersRecordstringstringundefinedbodyunknownContinuousProbe": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "http"
+          },
+          "path": {
+            "type": "string"
+          },
+          "method": {
+            "oneOf": [
+              {
+                "const": "GET"
+              },
+              {
+                "const": "POST"
+              },
+              {
+                "const": "PUT"
+              },
+              {
+                "const": "DELETE"
+              }
+            ]
+          },
+          "expected_status": {
+            "type": "number"
+          },
+          "headers": {
+            "$ref": "#/components/schemas/Recordstringstring"
+          },
+          "body": {},
+          "continuous": {
+            "const": true
+          },
+          "interval_seconds": {
+            "$ref": "#/components/schemas/PositiveInteger",
+            "description": "Seconds between probes."
+          },
+          "timeout_seconds": {
+            "$ref": "#/components/schemas/PositiveInteger",
+            "description": "Seconds one probe may take before it counts as failed."
+          },
+          "failure_threshold": {
+            "$ref": "#/components/schemas/PositiveInteger",
+            "description": "Probes in a row that must fail before the service counts as down, so a\nsingle slow answer or network blip does not take it offline."
+          },
+          "restart_on_failure": {
+            "type": "boolean",
+            "description": "Restart the container once the service counts as down."
+          },
+          "max_restarts": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Most health-triggered restarts of the container; no limit when left out."
+          }
+        },
+        "required": [
+          "type",
+          "path",
+          "method",
+          "expected_status",
+          "continuous"
+        ]
+      },
+      "PositiveInteger": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "typewebsocketexpected_responsestringStartupProbe": {
         "type": "object",
         "properties": {
           "type": {
@@ -2049,7 +2142,47 @@
             "type": "string"
           },
           "continuous": {
-            "type": "boolean"
+            "const": false
+          }
+        },
+        "required": [
+          "type",
+          "expected_response",
+          "continuous"
+        ]
+      },
+      "typewebsocketexpected_responsestringContinuousProbe": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "websocket"
+          },
+          "expected_response": {
+            "type": "string"
+          },
+          "continuous": {
+            "const": true
+          },
+          "interval_seconds": {
+            "$ref": "#/components/schemas/PositiveInteger",
+            "description": "Seconds between probes."
+          },
+          "timeout_seconds": {
+            "$ref": "#/components/schemas/PositiveInteger",
+            "description": "Seconds one probe may take before it counts as failed."
+          },
+          "failure_threshold": {
+            "$ref": "#/components/schemas/PositiveInteger",
+            "description": "Probes in a row that must fail before the service counts as down, so a\nsingle slow answer or network blip does not take it offline."
+          },
+          "restart_on_failure": {
+            "type": "boolean",
+            "description": "Restart the container once the service counts as down."
+          },
+          "max_restarts": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Most health-triggered restarts of the container; no limit when left out."
           }
         },
         "required": [
@@ -2470,7 +2603,7 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "$ref": "#/components/schemas/VolumeName"
           }
         },
         "required": [

@@ -14,7 +14,7 @@ import { RestartPolicy } from "./restart_policy.js";
 import type { ShmSize } from "./shm_size.js";
 import type { TrustedExecutionEnv } from "./trusted_execution_env.js";
 import type { Variables } from "./variables.js";
-import type { Volume } from "./volumes.js";
+import type { Volume, VolumeName } from "./volumes.js";
 import type { WorkDir } from "./work_dir.js";
 
 export * from "./aliases.js";
@@ -40,6 +40,7 @@ export interface ContainerRun {
   image: Image;
   aliases?: Alias | Aliases;
   cmd?: CMDString | CMDArray;
+  /** Named volumes mounted into the container, shared across operations referencing the same name. */
   volumes?: Volume[];
   expose?: Expose
   gpu?: GPU;
@@ -87,7 +88,7 @@ export interface VmRunArgs {
 }
 
 export interface ContainerCreateVolume {
-  name: string
+  name: VolumeName;
 }
 
 export const validateImage: (input: unknown) => IValidation<Image> =

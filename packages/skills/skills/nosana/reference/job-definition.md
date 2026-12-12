@@ -59,6 +59,7 @@ Prefer `system_resources`, since that is the declared field.
 | `env` | `object` | Environment variables |
 | `work_dir` | `string` | Working directory |
 | `resources` | `Resource[]` | HF/S3 mounts — see resources.md |
+| `volumes` | `Volume[]` | Shared named volumes (`{ name, dest, readonly? }`), project-scoped and cached 24h on the node |
 | `authentication` | `{ docker: DockerAuth }` | Private registry credentials |
 | `private` | `boolean` | Suppress public endpoint exposure |
 | `shm_size` | `string` | `/dev/shm` size in Docker format: `"512m"`, `"8g"`. Default 64 MiB; raise it for PyTorch DataLoader workers / NCCL |

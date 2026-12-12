@@ -102,6 +102,7 @@ Defines tasks within the job:
 | `gpu`            | `boolean`                 | ❌        | GPU requirement                                                     |
 | `expose`         | `number \| ExposedPort[]` | ❌        | Ports exposed                                                       |
 | `resources`      | `Resource[]`              | ❌        | External data sources                                               |
+| `volumes`        | `Volume[]`                | ❌        | Shared named volumes mounted into the container                     |
 | `authentication` | `{docker: DockerAuth}`    | ❌        | Docker registry authentication                                      |
 | `shm_size`       | `string`                  | ❌        | Size of `/dev/shm` in Docker format, e.g. `"512m"` or `"8g"` (default 64 MiB) |
 
@@ -114,6 +115,43 @@ The value is a string: a number followed by an optional unit `k`, `m`, `g`, `t` 
 ```json
 { "image": "pytorch/pytorch:latest", "gpu": true, "shm_size": "8g" }
 ```
+
+#### volumes
+
+Mounts named volumes into a `container/run` operation. Operations that reference the same `name` automatically mount the same underlying volume — no separate `container/create-volume` operation is required.
+
+| Field      | Type      | Required? | Description                                                                                 |
+| ---------- | --------- | --------- | ------------------------------------------------------------------------------------------- |
+| `name`     | `string`  | ✅        | Volume identifier (`^[a-zA-Z0-9][a-zA-Z0-9_.-]*$`) shared across operations                 |
+| `dest`     | `string`  | ✅        | Absolute mount path inside the container (must start with `/`, e.g. `"/cache"`)             |
+| `readonly` | `boolean` | ❌        | Mount read-only when `true`. Defaults to `false` (read-write)                               |
+
+Shared volumes work for both concurrent operations in the same execution group and sequential operations across stages or mid-job definition updates. They are scoped to the job's project and cached on the node for **24 hours**, matching remote resource caching so subsequent jobs in the same project reuse cached data without cross-project access.
+
+```json
+{
+  "ops": [
+    {
+      "id": "writer",
+      "type": "container/run",
+      "args": {
+        "image": "ubuntu",
+        "volumes": [{ "name": "model-cache", "dest": "/cache" }]
+      }
+    },
+    {
+      "id": "reader",
+      "type": "container/run",
+      "args": {
+        "image": "ubuntu",
+        "volumes": [{ "name": "model-cache", "dest": "/models", "readonly": true }]
+      }
+    }
+  ]
+}
+```
+
+> If a job explicitly declares a `container/create-volume` operation with the same `name`, the node keeps the legacy job-scoped volume behavior and deletes it when the job finishes.
 
 #### cmd
 
