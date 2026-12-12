@@ -1,4 +1,5 @@
 import type { DeploymentId } from "../../Deployments/index.js";
+import type { VolumeDefinitions } from "./args/volumes.js";
 import type { Global } from "./global/index.js";
 import type { Logistics } from "./logistics/index.js";
 import type { Meta } from "./meta/index.js";
@@ -36,5 +37,7 @@ export type JobDefinition = {
    * stopped or expired.
    */
   stay_alive?: boolean;
+  /** Optional top-level named volume declarations referenced by `container/run` `args.volumes`. */
+  volumes?: VolumeDefinitions;
   ops: Ops;
 };

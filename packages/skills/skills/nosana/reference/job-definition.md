@@ -29,6 +29,7 @@ create, or pinned to IPFS for one-shot jobs.
 | `meta` | ❌ | `trigger` (any string), `system_resources` (e.g. `required_vram` in GB) — see the caveat below |
 | `global` | ❌ | Defaults for all ops: `image`, `gpu`, `entrypoint`, `env`, `work_dir` |
 | `stay_alive` | ❌ | `boolean`. When `true`, keeps the job alive after all ops finish (or with `ops: []`) instead of releasing the node; ends only on stop or expiry |
+| `volumes` | ❌ | Optional top-level named volume declarations (`Record<VolumeName, { type: "local" }>`); unlisted names in `op.args.volumes` default to local |
 
 ### `meta` resource hints are advisory
 

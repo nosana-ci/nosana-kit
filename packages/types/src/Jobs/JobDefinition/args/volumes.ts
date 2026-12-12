@@ -69,3 +69,27 @@ export type Volume = {
   /** Mount read-only when `true`. Defaults to `false` (read-write). */
   readonly?: boolean;
 };
+
+/**
+ * Local job-scoped volume declared under top-level `volumes`. Persists across
+ * operations and mid-job definition updates and is removed when the job ends.
+ */
+export type LocalVolumeDefinition = {
+  type: "local";
+};
+
+/**
+ * Backing definition for a named volume declared under top-level `volumes`.
+ * Discriminated on `type` so additional volume backends can extend this union.
+ */
+export type VolumeDefinition = LocalVolumeDefinition;
+
+/**
+ * Optional top-level map of named volume definitions (`volumes.<name>`),
+ * referenced by `name` from `container/run` `args.volumes`. Volume names not
+ * listed here default to local job-scoped volumes.
+ */
+export type VolumeDefinitions = Record<
+  string & tags.Pattern<typeof VOLUME_NAME_JSON_PATTERN>,
+  VolumeDefinition
+>;

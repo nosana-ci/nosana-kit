@@ -443,6 +443,22 @@ export interface components {
         Variables: {
             [key: string]: string;
         };
+        /**
+         * @description Optional top-level map of named volume definitions (`volumes.<name>`),
+         *     referenced by `name` from `container/run` `args.volumes`. Volume names not
+         *     listed here default to local job-scoped volumes.
+         */
+        VolumeDefinitions: {
+            [key: string]: components["schemas"]["LocalVolumeDefinition"];
+        };
+        /**
+         * @description Local job-scoped volume declared under top-level `volumes`. Persists across
+         *     operations and mid-job definition updates and is removed when the job ends.
+         */
+        LocalVolumeDefinition: {
+            /** @constant */
+            type: "local";
+        };
         Ops: components["schemas"]["OperationkeyofOperationArgsMap"][];
         OperationkeyofOperationArgsMap: {
             type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";

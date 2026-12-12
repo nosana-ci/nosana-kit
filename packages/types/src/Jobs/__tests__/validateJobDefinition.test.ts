@@ -258,6 +258,61 @@ describe("validateJobDefinition", () => {
         ).success,
       ).toBe(false);
     });
+
+    it("accepts optional top-level local volume definitions", () => {
+      expect(
+        validateJobDefinition({
+          ...definition([
+            {
+              type: "container/run",
+              id: "writer",
+              args: {
+                image: "ubuntu",
+                volumes: [{ name: "model-cache", dest: "/cache" }],
+              },
+            },
+          ]),
+          volumes: {
+            "model-cache": { type: "local" },
+          },
+        }).success,
+      ).toBe(true);
+
+      expect(
+        validateJobDefinition({
+          ...definition([run]),
+          volumes: {},
+        }).success,
+      ).toBe(true);
+    });
+
+    it.each(["", "has space", "a/b", "a:b", "-bad", ".bad", "_bad"])(
+      "rejects top-level volume with invalid name %s",
+      (name) => {
+        expect(
+          validateJobDefinition({
+            ...definition([run]),
+            volumes: { [name]: { type: "local" } },
+          }).success,
+        ).toBe(false);
+      },
+    );
+
+    it("rejects top-level volume with unknown type or extra properties", () => {
+      expect(
+        validateJobDefinition({
+          ...definition([run]),
+          volumes: { cache: { type: "unknown" } },
+        }).success,
+      ).toBe(false);
+
+      expect(
+        validateJobDefinition({
+          ...definition([run]),
+          volumes: { cache: { type: "local", extra: true } },
+        }).success,
+      ).toBe(false);
+    });
   });
 
   it.each(["vm/run", "cvm/run"])("accepts a %s op", (type) => {
