@@ -28,6 +28,7 @@ create, or pinned to IPFS for one-shot jobs.
 | `ops` | ✅ | Ordered operations. `id` must be unique across the array |
 | `meta` | ❌ | `trigger` (any string), `system_resources` (e.g. `required_vram` in GB) — see the caveat below |
 | `global` | ❌ | Defaults for all ops: `image`, `gpu`, `entrypoint`, `env`, `work_dir` |
+| `stay_alive` | ❌ | `boolean`. When `true`, keeps the job alive after all ops finish (or with `ops: []`) instead of releasing the node; ends only on stop or expiry |
 
 ### `meta` resource hints are advisory
 
@@ -79,8 +80,7 @@ With the array form you almost always need `-c` after the shell. Mixing the two
 — an array whose first element is a full command line with spaces — is the most
 common authoring mistake.
 
-The container must **stay alive**. A command that returns ends the job. For a
-background service, finish with `tail -f /dev/null` or `wait -n`.
+The container must **stay alive** unless top-level `stay_alive: true` is set. Without `stay_alive: true`, a command that returns ends the job; for a background service, finish with `tail -f /dev/null` or `wait -n`. With `stay_alive: true`, the job stays active after all ops finish or fail so you can inspect logs, restart ops, or push a new revision via `POST /job-definition`.
 
 ## Validation
 

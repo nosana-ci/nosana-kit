@@ -32,6 +32,20 @@ describe("validateJobDefinition", () => {
     expect(validateJobDefinition({ ops: [run] }).success).toBe(false);
   });
 
+  describe("stay_alive", () => {
+    it.each([true, false])("accepts stay_alive: %s", (stay_alive) => {
+      expect(validateJobDefinition({ ...definition([run]), stay_alive }).success).toBe(true);
+    });
+
+    it("accepts stay_alive: true with empty ops", () => {
+      expect(validateJobDefinition({ ...definition([]), stay_alive: true }).success).toBe(true);
+    });
+
+    it.each([["true"], [1], [0], [null], [{}]])("rejects non-boolean stay_alive %s", (stay_alive) => {
+      expect(validateJobDefinition({ ...definition([run]), stay_alive }).success).toBe(false);
+    });
+  });
+
   it.each([
     ["send only", { send: { type: "api", args: { endpoint: "https://example.com" } } }],
     ["receive only", { receive: { type: "api-listen", args: {} } }],
