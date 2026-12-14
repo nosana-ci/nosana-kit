@@ -475,8 +475,6 @@ export interface components {
             bucket: components["schemas"]["S3VolumeBucket"];
             /** @description Optional custom S3-compatible endpoint URL. Omit for AWS S3. */
             url?: components["schemas"]["S3EndpointUrl"];
-            /** @description Set `true` when multiple nodes share this remote concurrently (shorter dir-cache TTL). */
-            shared?: boolean;
             /** @description S3 credentials for the node's volume mount driver. */
             IAM: components["schemas"]["S3VolumeAuth"];
         };
@@ -500,8 +498,6 @@ export interface components {
             type: "s3";
             /** @description `s3://bucket[/prefix]` URI for AWS S3. */
             url: components["schemas"]["S3Uri"];
-            /** @description Set `true` when multiple nodes share this remote concurrently (shorter dir-cache TTL). */
-            shared?: boolean;
             /** @description S3 credentials for the node's volume mount driver. */
             IAM: components["schemas"]["S3VolumeAuth"];
         };
@@ -522,16 +518,16 @@ export interface components {
             cmd?: string | components["schemas"]["CMDArray"];
             /** @description Named volumes mounted into the container, shared across operations referencing the same name. */
             volumes?: components["schemas"]["Volume"][];
-            expose?: number | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["LiteralString"] | {
+            expose?: number | components["schemas"]["LiteralString"] | {
                 __spread__: components["schemas"]["LiteralString"];
                 chunked?: boolean;
-            } | components["schemas"]["UniqueExposedPorts"];
+            } | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["UniqueExposedPorts"];
             gpu?: boolean;
             work_dir?: string;
             output?: string;
             entrypoint?: string | components["schemas"]["CMDArray"];
             env?: components["schemas"]["Env"];
-            restart_policy?: "no" | "always" | "unless-stopped" | "on-failure" | {
+            restart_policy?: "on-failure" | "no" | "always" | "unless-stopped" | {
                 /** @constant */
                 policy: "on-failure";
                 restart_tries?: number;
@@ -564,6 +560,7 @@ export interface components {
         VolumeName: string;
         /** @description Absolute destination path inside the container (`"/cache"`, `"/data/models"`). */
         VolumeDest: string;
+        LiteralString: string;
         PortRangeString: string;
         ExposedPort: {
             port: number | components["schemas"]["PortRangeString"];
@@ -638,12 +635,11 @@ export interface components {
             /** @description Most health-triggered restarts of the container; no limit when left out. */
             max_restarts?: number;
         };
-        LiteralString: string;
         UniqueExposedPorts: components["schemas"]["ExposeBase"][];
-        ExposeBase: number | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["LiteralString"] | {
+        ExposeBase: number | components["schemas"]["LiteralString"] | {
             __spread__: components["schemas"]["LiteralString"];
             chunked?: boolean;
-        };
+        } | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"];
         /**
          * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
          *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
@@ -735,14 +731,14 @@ export interface components {
             /** @description Environment variables injected into the guest. */
             env?: components["schemas"]["Env"];
             /** @description Ports to expose — same grammar as `container/run`. */
-            expose?: number | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["LiteralString"] | {
+            expose?: number | components["schemas"]["LiteralString"] | {
                 __spread__: components["schemas"]["LiteralString"];
                 chunked?: boolean;
-            } | components["schemas"]["UniqueExposedPorts"];
+            } | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["UniqueExposedPorts"];
             /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
             private?: boolean;
             /** @description Restart policy — same grammar as `container/run`. */
-            restart_policy?: "no" | "always" | "unless-stopped" | "on-failure" | {
+            restart_policy?: "on-failure" | "no" | "always" | "unless-stopped" | {
                 /** @constant */
                 policy: "on-failure";
                 restart_tries?: number;
@@ -835,9 +831,9 @@ export interface components {
             RestartCount: number;
         };
         FlowSecrets: {
-            urlmode?: "public" | "private";
+            urlmode?: "private" | "public";
         } & {
-            [key: string]: "public" | "private" | components["schemas"]["JobExposeSecrets"];
+            [key: string]: "private" | "public" | components["schemas"]["JobExposeSecrets"];
         };
         JobExposeSecrets: {
             [key: string]: components["schemas"]["EndpointSecret"];

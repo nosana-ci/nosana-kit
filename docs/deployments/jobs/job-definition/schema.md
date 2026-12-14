@@ -138,7 +138,6 @@ Top-level S3 volume fields (`type: "s3"`):
 | `type`   | `"s3"`         | ✅        | Mounts a live S3-compatible bucket via the node's rclone FUSE sidecar                            |
 | `bucket` | `string`       | ❌*       | Bucket name with optional prefix (`"my-bucket/checkpoints"`). Required unless `url` is `s3://…`  |
 | `url`    | `string`       | ❌*       | Custom `http(s)://` endpoint (R2, MinIO, Storj) with `bucket`, or `s3://bucket[/prefix]` for AWS |
-| `shared` | `boolean`      | ❌        | Set `true` when multiple nodes share the bucket concurrently (shorter directory cache TTL)       |
 | `IAM`    | `S3VolumeAuth` | ✅        | `{ REGION, ACCESS_KEY_ID, SECRET_ACCESS_KEY }` for the mount sidecar (use private `logistics.send` delivery so credentials are not pinned publicly on IPFS) |
 
 > `container/create-volume` cannot reference a volume declared as `type: "s3"` under top-level `volumes`.

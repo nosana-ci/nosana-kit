@@ -204,8 +204,6 @@ export type S3VolumeWithBucket = {
   bucket: S3VolumeBucket;
   /** Optional custom S3-compatible endpoint URL. Omit for AWS S3. */
   url?: S3EndpointUrl;
-  /** Set `true` when multiple nodes share this remote concurrently (shorter dir-cache TTL). */
-  shared?: boolean;
   /** S3 credentials for the node's volume mount driver. */
   IAM: S3VolumeAuth;
 };
@@ -217,8 +215,6 @@ export type S3VolumeWithUri = {
   type: "s3";
   /** `s3://bucket[/prefix]` URI for AWS S3. */
   url: S3Uri;
-  /** Set `true` when multiple nodes share this remote concurrently (shorter dir-cache TTL). */
-  shared?: boolean;
   /** S3 credentials for the node's volume mount driver. */
   IAM: S3VolumeAuth;
 };

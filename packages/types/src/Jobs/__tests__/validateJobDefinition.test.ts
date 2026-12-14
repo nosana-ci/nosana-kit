@@ -335,7 +335,6 @@ describe("validateJobDefinition", () => {
         {
           type: "s3",
           bucket: "my-aws-bucket",
-          shared: true,
           IAM: { ...validIam, REGION: "us-east-1" },
         },
       ],
@@ -344,7 +343,6 @@ describe("validateJobDefinition", () => {
         {
           type: "s3",
           url: "s3://my-aws-bucket/prefix",
-          shared: false,
           IAM: { ...validIam, REGION: "us-east-1" },
         },
       ],
@@ -401,10 +399,6 @@ describe("validateJobDefinition", () => {
       [
         "empty SECRET_ACCESS_KEY",
         { type: "s3", bucket: "my-bucket", IAM: { ...validIam, SECRET_ACCESS_KEY: "" } },
-      ],
-      [
-        "non-boolean shared flag",
-        { type: "s3", bucket: "my-bucket", shared: "yes", IAM: validIam },
       ],
       [
         "unknown extra property",

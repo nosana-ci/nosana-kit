@@ -1756,10 +1756,6 @@
             "$ref": "#/components/schemas/S3EndpointUrl",
             "description": "Optional custom S3-compatible endpoint URL. Omit for AWS S3."
           },
-          "shared": {
-            "type": "boolean",
-            "description": "Set `true` when multiple nodes share this remote concurrently (shorter dir-cache TTL)."
-          },
           "IAM": {
             "$ref": "#/components/schemas/S3VolumeAuth",
             "description": "S3 credentials for the node's volume mount driver."
@@ -1823,10 +1819,6 @@
           "url": {
             "$ref": "#/components/schemas/S3Uri",
             "description": "`s3://bucket[/prefix]` URI for AWS S3."
-          },
-          "shared": {
-            "type": "boolean",
-            "description": "Set `true` when multiple nodes share this remote concurrently (shorter dir-cache TTL)."
           },
           "IAM": {
             "$ref": "#/components/schemas/S3VolumeAuth",
@@ -1942,12 +1934,6 @@
                 "type": "number"
               },
               {
-                "$ref": "#/components/schemas/PortRangeString"
-              },
-              {
-                "$ref": "#/components/schemas/ExposedPort"
-              },
-              {
                 "$ref": "#/components/schemas/LiteralString"
               },
               {
@@ -1963,6 +1949,12 @@
                 "required": [
                   "__spread__"
                 ]
+              },
+              {
+                "$ref": "#/components/schemas/PortRangeString"
+              },
+              {
+                "$ref": "#/components/schemas/ExposedPort"
               },
               {
                 "$ref": "#/components/schemas/UniqueExposedPorts"
@@ -1994,6 +1986,9 @@
           "restart_policy": {
             "oneOf": [
               {
+                "const": "on-failure"
+              },
+              {
                 "const": "no"
               },
               {
@@ -2001,9 +1996,6 @@
               },
               {
                 "const": "unless-stopped"
-              },
-              {
-                "const": "on-failure"
               },
               {
                 "type": "object",
@@ -2090,6 +2082,9 @@
         "type": "string",
         "pattern": "^/.+",
         "description": "Absolute destination path inside the container (`\"/cache\"`, `\"/data/models\"`)."
+      },
+      "LiteralString": {
+        "type": "string"
       },
       "PortRangeString": {
         "type": "string"
@@ -2337,9 +2332,6 @@
           "continuous"
         ]
       },
-      "LiteralString": {
-        "type": "string"
-      },
       "UniqueExposedPorts": {
         "type": "array",
         "items": {
@@ -2350,12 +2342,6 @@
         "oneOf": [
           {
             "type": "number"
-          },
-          {
-            "$ref": "#/components/schemas/PortRangeString"
-          },
-          {
-            "$ref": "#/components/schemas/ExposedPort"
           },
           {
             "$ref": "#/components/schemas/LiteralString"
@@ -2373,6 +2359,12 @@
             "required": [
               "__spread__"
             ]
+          },
+          {
+            "$ref": "#/components/schemas/PortRangeString"
+          },
+          {
+            "$ref": "#/components/schemas/ExposedPort"
           }
         ]
       },
@@ -2679,12 +2671,6 @@
                 "type": "number"
               },
               {
-                "$ref": "#/components/schemas/PortRangeString"
-              },
-              {
-                "$ref": "#/components/schemas/ExposedPort"
-              },
-              {
                 "$ref": "#/components/schemas/LiteralString"
               },
               {
@@ -2702,6 +2688,12 @@
                 ]
               },
               {
+                "$ref": "#/components/schemas/PortRangeString"
+              },
+              {
+                "$ref": "#/components/schemas/ExposedPort"
+              },
+              {
                 "$ref": "#/components/schemas/UniqueExposedPorts"
               }
             ],
@@ -2714,6 +2706,9 @@
           "restart_policy": {
             "oneOf": [
               {
+                "const": "on-failure"
+              },
+              {
                 "const": "no"
               },
               {
@@ -2721,9 +2716,6 @@
               },
               {
                 "const": "unless-stopped"
-              },
-              {
-                "const": "on-failure"
               },
               {
                 "type": "object",
@@ -3183,10 +3175,10 @@
           "urlmode": {
             "oneOf": [
               {
-                "const": "public"
+                "const": "private"
               },
               {
-                "const": "private"
+                "const": "public"
               }
             ]
           }
@@ -3195,10 +3187,10 @@
         "additionalProperties": {
           "oneOf": [
             {
-              "const": "public"
+              "const": "private"
             },
             {
-              "const": "private"
+              "const": "public"
             },
             {
               "$ref": "#/components/schemas/JobExposeSecrets"
