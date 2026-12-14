@@ -37,14 +37,13 @@ function findS3CreateVolumeConflict(
   const volumes = definition.volumes;
   if (!volumes) return undefined;
 
-  for (let i = 0; i < definition.ops.length; i++) {
-    const op = definition.ops[i];
+  for (const [index, op] of definition.ops.entries()) {
     if (op?.type !== "container/create-volume" || !("name" in op.args)) continue;
     const name = op.args.name;
     const volumeDef = (volumes as Record<string, { type?: string } | undefined>)[name];
     if (volumeDef?.type === "s3") {
       return {
-        path: `$input.ops[${i}].args.name`,
+        path: `$input.ops[${index}].args.name`,
         expected: `local volume name (cannot target S3 volume "${name}")`,
         value: name,
       };
