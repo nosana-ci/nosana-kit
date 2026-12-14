@@ -1708,8 +1708,26 @@
         "required": [],
         "description": "Optional top-level map of named volume definitions (`volumes.<name>`),\nreferenced by `name` from `container/run` `args.volumes`. Volume names not\nlisted here default to local job-scoped volumes.",
         "additionalProperties": {
-          "$ref": "#/components/schemas/LocalVolumeDefinition"
+          "$ref": "#/components/schemas/VolumeDefinition"
+        },
+        "propertyNames": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$",
+          "maxLength": 64
         }
+      },
+      "VolumeDefinition": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LocalVolumeDefinition"
+          },
+          {
+            "$ref": "#/components/schemas/S3VolumeWithBucket"
+          },
+          {
+            "$ref": "#/components/schemas/S3VolumeWithUri"
+          }
+        ],
+        "description": "Backing definition for a named volume declared under top-level `volumes`.\nDiscriminated on `type` so additional volume backends can extend this union."
       },
       "LocalVolumeDefinition": {
         "type": "object",
@@ -1721,7 +1739,112 @@
         "required": [
           "type"
         ],
-        "description": "Local job-scoped volume declared under top-level `volumes`. Persists across\noperations and mid-job definition updates and is removed when the job ends."
+        "description": "Local job-scoped volume declared under top-level `volumes`. Persists across\noperations and mid-job definition updates and is removed when the job ends.",
+        "additionalProperties": false
+      },
+      "S3VolumeWithBucket": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "s3"
+          },
+          "bucket": {
+            "$ref": "#/components/schemas/S3VolumeBucket",
+            "description": "Bucket name with optional key prefix (e.g. `\"my-bucket\"` or `\"my-bucket/checkpoints\"`)."
+          },
+          "url": {
+            "$ref": "#/components/schemas/S3EndpointUrl",
+            "description": "Optional custom S3-compatible endpoint URL. Omit for AWS S3."
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "Set `true` when multiple nodes share this remote concurrently (shorter dir-cache TTL)."
+          },
+          "IAM": {
+            "$ref": "#/components/schemas/S3VolumeAuth",
+            "description": "S3 credentials for the node's volume mount driver."
+          }
+        },
+        "required": [
+          "type",
+          "bucket",
+          "IAM"
+        ],
+        "description": "S3-backed volume declared by bucket name (and optional prefix) with an\noptional custom S3-compatible endpoint URL (e.g. Cloudflare R2, MinIO).",
+        "additionalProperties": false
+      },
+      "S3VolumeBucket": {
+        "type": "string",
+        "pattern": "^/*[^/\\s\\x00-\\x1f](?:[^\\r\\n\\x00]*[^\\s\\x00-\\x1f])?$",
+        "description": "Bucket name (and optional key prefix) for an S3-backed volume."
+      },
+      "S3EndpointUrl": {
+        "type": "string",
+        "pattern": "^https?://[^\\s/@?#]+(?:/[^\\s?#]*)?$",
+        "description": "Custom S3-compatible HTTP(S) endpoint URL."
+      },
+      "S3VolumeAuth": {
+        "type": "object",
+        "properties": {
+          "REGION": {
+            "$ref": "#/components/schemas/S3Region"
+          },
+          "ACCESS_KEY_ID": {
+            "$ref": "#/components/schemas/NonEmptyS3Credential"
+          },
+          "SECRET_ACCESS_KEY": {
+            "$ref": "#/components/schemas/NonEmptyS3Credential"
+          }
+        },
+        "required": [
+          "REGION",
+          "ACCESS_KEY_ID",
+          "SECRET_ACCESS_KEY"
+        ],
+        "description": "S3 credentials for an S3-backed volume definition.",
+        "additionalProperties": false
+      },
+      "S3Region": {
+        "type": "string",
+        "pattern": "^[^\\s\\x00-\\x1f]+$",
+        "description": "Non-empty S3 region identifier (e.g. `\"us-east-1\"`, `\"auto\"`)."
+      },
+      "NonEmptyS3Credential": {
+        "type": "string",
+        "pattern": "^[^\\s\\x00-\\x1f](?:[^\\r\\n\\x00]*[^\\s\\x00-\\x1f])?$",
+        "description": "Non-empty credential string for S3 volume authentication."
+      },
+      "S3VolumeWithUri": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "s3"
+          },
+          "url": {
+            "$ref": "#/components/schemas/S3Uri",
+            "description": "`s3://bucket[/prefix]` URI for AWS S3."
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "Set `true` when multiple nodes share this remote concurrently (shorter dir-cache TTL)."
+          },
+          "IAM": {
+            "$ref": "#/components/schemas/S3VolumeAuth",
+            "description": "S3 credentials for the node's volume mount driver."
+          }
+        },
+        "required": [
+          "type",
+          "url",
+          "IAM"
+        ],
+        "description": "S3-backed volume declared by an `s3://bucket[/prefix]` URI for AWS S3.",
+        "additionalProperties": false
+      },
+      "S3Uri": {
+        "type": "string",
+        "pattern": "^s3://[^/\\s\\x00-\\x1f]+(?:/[^\\r\\n\\x00]*[^\\s\\x00-\\x1f])?$",
+        "description": "`s3://bucket[/prefix]` URI for an AWS S3-backed volume."
       },
       "Ops": {
         "type": "array",
@@ -1819,6 +1942,12 @@
                 "type": "number"
               },
               {
+                "$ref": "#/components/schemas/PortRangeString"
+              },
+              {
+                "$ref": "#/components/schemas/ExposedPort"
+              },
+              {
                 "$ref": "#/components/schemas/LiteralString"
               },
               {
@@ -1834,12 +1963,6 @@
                 "required": [
                   "__spread__"
                 ]
-              },
-              {
-                "$ref": "#/components/schemas/PortRangeString"
-              },
-              {
-                "$ref": "#/components/schemas/ExposedPort"
               },
               {
                 "$ref": "#/components/schemas/UniqueExposedPorts"
@@ -1871,9 +1994,6 @@
           "restart_policy": {
             "oneOf": [
               {
-                "const": "on-failure"
-              },
-              {
                 "const": "no"
               },
               {
@@ -1881,6 +2001,9 @@
               },
               {
                 "const": "unless-stopped"
+              },
+              {
+                "const": "on-failure"
               },
               {
                 "type": "object",
@@ -1959,16 +2082,14 @@
       },
       "VolumeName": {
         "type": "string",
-        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$",
+        "maxLength": 64,
         "description": "Safe volume identifier (`\"model-cache\"`, `\"shared_data\"`, `\"v1.0\"`)."
       },
       "VolumeDest": {
         "type": "string",
         "pattern": "^/.+",
         "description": "Absolute destination path inside the container (`\"/cache\"`, `\"/data/models\"`)."
-      },
-      "LiteralString": {
-        "type": "string"
       },
       "PortRangeString": {
         "type": "string"
@@ -2216,6 +2337,9 @@
           "continuous"
         ]
       },
+      "LiteralString": {
+        "type": "string"
+      },
       "UniqueExposedPorts": {
         "type": "array",
         "items": {
@@ -2226,6 +2350,12 @@
         "oneOf": [
           {
             "type": "number"
+          },
+          {
+            "$ref": "#/components/schemas/PortRangeString"
+          },
+          {
+            "$ref": "#/components/schemas/ExposedPort"
           },
           {
             "$ref": "#/components/schemas/LiteralString"
@@ -2243,12 +2373,6 @@
             "required": [
               "__spread__"
             ]
-          },
-          {
-            "$ref": "#/components/schemas/PortRangeString"
-          },
-          {
-            "$ref": "#/components/schemas/ExposedPort"
           }
         ]
       },
@@ -2555,6 +2679,12 @@
                 "type": "number"
               },
               {
+                "$ref": "#/components/schemas/PortRangeString"
+              },
+              {
+                "$ref": "#/components/schemas/ExposedPort"
+              },
+              {
                 "$ref": "#/components/schemas/LiteralString"
               },
               {
@@ -2572,12 +2702,6 @@
                 ]
               },
               {
-                "$ref": "#/components/schemas/PortRangeString"
-              },
-              {
-                "$ref": "#/components/schemas/ExposedPort"
-              },
-              {
                 "$ref": "#/components/schemas/UniqueExposedPorts"
               }
             ],
@@ -2590,9 +2714,6 @@
           "restart_policy": {
             "oneOf": [
               {
-                "const": "on-failure"
-              },
-              {
                 "const": "no"
               },
               {
@@ -2600,6 +2721,9 @@
               },
               {
                 "const": "unless-stopped"
+              },
+              {
+                "const": "on-failure"
               },
               {
                 "type": "object",
@@ -3059,10 +3183,10 @@
           "urlmode": {
             "oneOf": [
               {
-                "const": "private"
+                "const": "public"
               },
               {
-                "const": "public"
+                "const": "private"
               }
             ]
           }
@@ -3071,10 +3195,10 @@
         "additionalProperties": {
           "oneOf": [
             {
-              "const": "private"
+              "const": "public"
             },
             {
-              "const": "public"
+              "const": "private"
             },
             {
               "$ref": "#/components/schemas/JobExposeSecrets"
