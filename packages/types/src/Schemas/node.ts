@@ -443,6 +443,22 @@ export interface components {
         Variables: {
             [key: string]: string;
         };
+        /**
+         * @description Optional top-level map of named volume definitions (`volumes.<name>`),
+         *     referenced by `name` from `container/run` `args.volumes`. Volume names not
+         *     listed here default to local job-scoped volumes.
+         */
+        VolumeDefinitions: {
+            [key: string]: components["schemas"]["LocalVolumeDefinition"];
+        };
+        /**
+         * @description Local job-scoped volume declared under top-level `volumes`. Persists across
+         *     operations and mid-job definition updates and is removed when the job ends.
+         */
+        LocalVolumeDefinition: {
+            /** @constant */
+            type: "local";
+        };
         Ops: components["schemas"]["OperationkeyofOperationArgsMap"][];
         OperationkeyofOperationArgsMap: {
             type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
@@ -456,6 +472,7 @@ export interface components {
             image: string;
             aliases?: string | components["schemas"]["Aliases"];
             cmd?: string | components["schemas"]["CMDArray"];
+            /** @description Named volumes mounted into the container, shared across operations referencing the same name. */
             volumes?: components["schemas"]["Volume"][];
             expose?: number | components["schemas"]["LiteralString"] | {
                 __spread__: components["schemas"]["LiteralString"];
@@ -480,10 +497,25 @@ export interface components {
             trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
         };
         Aliases: string[];
+        /**
+         * @description A named volume mounted into a `container/run` operation. Operations
+         *     referencing the same `name` share the same underlying job-scoped volume
+         *     without needing a separate `container/create-volume` operation; the volume
+         *     persists across operations and mid-job definition updates and is removed
+         *     when the job ends.
+         */
         Volume: {
-            name: string;
-            dest: string;
+            /** @description Volume name shared across operations. */
+            name: components["schemas"]["VolumeName"];
+            /** @description Absolute mount path inside the container. */
+            dest: components["schemas"]["VolumeDest"];
+            /** @description Mount read-only when `true`. Defaults to `false` (read-write). */
+            readonly?: boolean;
         };
+        /** @description Safe volume identifier (`"model-cache"`, `"shared_data"`, `"v1.0"`). */
+        VolumeName: string;
+        /** @description Absolute destination path inside the container (`"/cache"`, `"/data/models"`). */
+        VolumeDest: string;
         LiteralString: string;
         PortRangeString: string;
         ExposedPort: {
@@ -491,8 +523,8 @@ export interface components {
             type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
             health_checks?: components["schemas"]["HealthCheck"][];
         };
-        HealthCheck: components["schemas"]["HttpHealthCheck"] | components["schemas"]["WebSocketHealthCheck"];
-        HttpHealthCheck: {
+        HealthCheck: components["schemas"]["typehttppathstringmethodGETPOSTPUTDELETEexpected_statusnumberheadersRecordstringstringundefinedbodyunknownStartupProbe"] | components["schemas"]["typehttppathstringmethodGETPOSTPUTDELETEexpected_statusnumberheadersRecordstringstringundefinedbodyunknownContinuousProbe"] | components["schemas"]["typewebsocketexpected_responsestringStartupProbe"] | components["schemas"]["typewebsocketexpected_responsestringContinuousProbe"];
+        typehttppathstringmethodGETPOSTPUTDELETEexpected_statusnumberheadersRecordstringstringundefinedbodyunknownStartupProbe: {
             /** @constant */
             type: "http";
             path: string;
@@ -500,17 +532,64 @@ export interface components {
             expected_status: number;
             headers?: components["schemas"]["Recordstringstring"];
             body?: unknown;
-            continuous: boolean;
+            /** @constant */
+            continuous: false;
         };
         /** @description Construct a type with a set of properties K of type T */
         Recordstringstring: {
             [key: string]: string;
         };
-        WebSocketHealthCheck: {
+        typehttppathstringmethodGETPOSTPUTDELETEexpected_statusnumberheadersRecordstringstringundefinedbodyunknownContinuousProbe: {
+            /** @constant */
+            type: "http";
+            path: string;
+            method: "GET" | "POST" | "PUT" | "DELETE";
+            expected_status: number;
+            headers?: components["schemas"]["Recordstringstring"];
+            body?: unknown;
+            /** @constant */
+            continuous: true;
+            /** @description Seconds between probes. */
+            interval_seconds?: components["schemas"]["PositiveInteger"];
+            /** @description Seconds one probe may take before it counts as failed. */
+            timeout_seconds?: components["schemas"]["PositiveInteger"];
+            /**
+             * @description Probes in a row that must fail before the service counts as down, so a
+             *     single slow answer or network blip does not take it offline.
+             */
+            failure_threshold?: components["schemas"]["PositiveInteger"];
+            /** @description Restart the container once the service counts as down. */
+            restart_on_failure?: boolean;
+            /** @description Most health-triggered restarts of the container; no limit when left out. */
+            max_restarts?: number;
+        };
+        PositiveInteger: number;
+        typewebsocketexpected_responsestringStartupProbe: {
             /** @constant */
             type: "websocket";
             expected_response: string;
-            continuous: boolean;
+            /** @constant */
+            continuous: false;
+        };
+        typewebsocketexpected_responsestringContinuousProbe: {
+            /** @constant */
+            type: "websocket";
+            expected_response: string;
+            /** @constant */
+            continuous: true;
+            /** @description Seconds between probes. */
+            interval_seconds?: components["schemas"]["PositiveInteger"];
+            /** @description Seconds one probe may take before it counts as failed. */
+            timeout_seconds?: components["schemas"]["PositiveInteger"];
+            /**
+             * @description Probes in a row that must fail before the service counts as down, so a
+             *     single slow answer or network blip does not take it offline.
+             */
+            failure_threshold?: components["schemas"]["PositiveInteger"];
+            /** @description Restart the container once the service counts as down. */
+            restart_on_failure?: boolean;
+            /** @description Most health-triggered restarts of the container; no limit when left out. */
+            max_restarts?: number;
         };
         UniqueExposedPorts: components["schemas"]["ExposeBase"][];
         ExposeBase: number | components["schemas"]["LiteralString"] | {
@@ -621,8 +700,14 @@ export interface components {
                 restart_tries?: number;
             };
         };
+        /**
+         * @description Legacy syntax for pre-creating a named shared volume. Resolves to the same
+         *     job-scoped volume as `container/run` `args.volumes` — new job definitions
+         *     can omit this op and list volumes directly on the `container/run` operations
+         *     that mount them.
+         */
         ContainerCreateVolume: {
-            name: string;
+            name: components["schemas"]["VolumeName"];
         };
         OperationResults: {
             [key: string]: string | components["schemas"]["OperationResult"];

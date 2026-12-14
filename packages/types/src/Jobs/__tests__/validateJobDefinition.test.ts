@@ -180,6 +180,141 @@ describe("validateJobDefinition", () => {
     expect(validateJobDefinition(runWith({ shm_size })).success).toBe(false);
   });
 
+  describe("volumes", () => {
+    it("accepts shared volumes across multiple ops without container/create-volume", () => {
+      const result = validateJobDefinition(
+        definition([
+          {
+            type: "container/run",
+            id: "writer",
+            args: {
+              image: "ubuntu",
+              volumes: [{ name: "model-cache", dest: "/cache", readonly: false }],
+            },
+          },
+          {
+            type: "container/run",
+            id: "reader",
+            args: {
+              image: "ubuntu",
+              volumes: [{ name: "model-cache", dest: "/models", readonly: true }],
+            },
+          },
+          {
+            type: "container/run",
+            id: "default-rw",
+            args: {
+              image: "ubuntu",
+              volumes: [{ name: "model-cache", dest: "/workspace/cache" }],
+            },
+          },
+        ]),
+      );
+      expect(result.success).toBe(true);
+    });
+
+    it.each(["", "has space", "a/b", "a:b", "a::b", "-bad", ".bad", "_bad"])(
+      "rejects volume with invalid name %s",
+      (name) => {
+        expect(
+          validateJobDefinition(runWith({ volumes: [{ name, dest: "/cache" }] })).success,
+        ).toBe(false);
+      },
+    );
+
+    it.each(["", "/", "relative/path", "./cache"])(
+      "rejects volume with invalid dest %s",
+      (dest) => {
+        expect(
+          validateJobDefinition(runWith({ volumes: [{ name: "cache", dest }] })).success,
+        ).toBe(false);
+      },
+    );
+
+    it.each(["true", 1, null])("rejects volume with non-boolean readonly %s", (readonly) => {
+      expect(
+        validateJobDefinition(runWith({ volumes: [{ name: "cache", dest: "/cache", readonly }] }))
+          .success,
+      ).toBe(false);
+    });
+
+    it("rejects volume with unknown extra properties", () => {
+      expect(
+        validateJobDefinition(
+          runWith({ volumes: [{ name: "cache", dest: "/cache", mode: "ro" }] }),
+        ).success,
+      ).toBe(false);
+    });
+
+    it("validates container/create-volume name", () => {
+      expect(
+        validateJobDefinition(
+          definition([{ type: "container/create-volume", id: "vol", args: { name: "my-vol_1.0" } }]),
+        ).success,
+      ).toBe(true);
+      expect(
+        validateJobDefinition(
+          definition([{ type: "container/create-volume", id: "vol", args: { name: "bad:name" } }]),
+        ).success,
+      ).toBe(false);
+    });
+
+    it("accepts optional top-level local volume definitions", () => {
+      expect(
+        validateJobDefinition({
+          ...definition([
+            {
+              type: "container/run",
+              id: "writer",
+              args: {
+                image: "ubuntu",
+                volumes: [{ name: "model-cache", dest: "/cache" }],
+              },
+            },
+          ]),
+          volumes: {
+            "model-cache": { type: "local" },
+          },
+        }).success,
+      ).toBe(true);
+
+      expect(
+        validateJobDefinition({
+          ...definition([run]),
+          volumes: {},
+        }).success,
+      ).toBe(true);
+    });
+
+    it.each(["", "has space", "a/b", "a:b", "-bad", ".bad", "_bad"])(
+      "rejects top-level volume with invalid name %s",
+      (name) => {
+        expect(
+          validateJobDefinition({
+            ...definition([run]),
+            volumes: { [name]: { type: "local" } },
+          }).success,
+        ).toBe(false);
+      },
+    );
+
+    it("rejects top-level volume with unknown type or extra properties", () => {
+      expect(
+        validateJobDefinition({
+          ...definition([run]),
+          volumes: { cache: { type: "unknown" } },
+        }).success,
+      ).toBe(false);
+
+      expect(
+        validateJobDefinition({
+          ...definition([run]),
+          volumes: { cache: { type: "local", extra: true } },
+        }).success,
+      ).toBe(false);
+    });
+  });
+
   it.each(["vm/run", "cvm/run"])("accepts a %s op", (type) => {
     const result = validateJobDefinition(
       definition([

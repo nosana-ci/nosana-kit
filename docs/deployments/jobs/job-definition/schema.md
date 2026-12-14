@@ -10,14 +10,15 @@ Nosana job definitions outline how tasks execute on Nosana's decentralized GPU n
 
 ### 🔹 **Top-Level Fields**
 
-| Field        | Type            | Required? | Description                                                                                      |
-| ------------ | --------------- | --------- | ------------------------------------------------------------------------------------------------ |
-| `version`    | `string`        | ✅        | Job definition schema version (currently `"0.1"`)                                                |
-| `type`       | `"container"`   | ✅        | Specifies the execution type                                                                     |
-| `meta`       | `object`        | ❌        | Job metadata like trigger type and resources                                                     |
-| `global`     | `object`        | ❌        | Defaults applied globally across all operations                                                  |
-| `stay_alive` | `boolean`       | ❌        | Keep the job alive after all operations finish instead of finalizing and releasing the node      |
-| `ops`        | `Ops` (`Array`) | ✅        | Ordered operations/tasks for execution                                                           |
+| Field        | Type                | Required? | Description                                                                                 |
+| ------------ | ------------------- | --------- | ------------------------------------------------------------------------------------------- |
+| `version`    | `string`            | ✅        | Job definition schema version (currently `"0.1"`)                                           |
+| `type`       | `"container"`       | ✅        | Specifies the execution type                                                                |
+| `meta`       | `object`            | ❌        | Job metadata like trigger type and resources                                                |
+| `global`     | `object`            | ❌        | Defaults applied globally across all operations                                             |
+| `stay_alive` | `boolean`           | ❌        | Keep the job alive after all operations finish instead of finalizing and releasing the node |
+| `volumes`    | `VolumeDefinitions` | ❌        | Optional named volume declarations (e.g. `{ "cache": { "type": "local" } }`)                |
+| `ops`        | `Ops` (`Array`)     | ✅        | Ordered operations/tasks for execution                                                      |
 
 #### stay_alive
 
@@ -102,6 +103,7 @@ Defines tasks within the job:
 | `gpu`            | `boolean`                 | ❌        | GPU requirement                                                     |
 | `expose`         | `number \| ExposedPort[]` | ❌        | Ports exposed                                                       |
 | `resources`      | `Resource[]`              | ❌        | External data sources                                               |
+| `volumes`        | `Volume[]`                | ❌        | Shared named volumes mounted into the container                     |
 | `authentication` | `{docker: DockerAuth}`    | ❌        | Docker registry authentication                                      |
 | `shm_size`       | `string`                  | ❌        | Size of `/dev/shm` in Docker format, e.g. `"512m"` or `"8g"` (default 64 MiB) |
 
@@ -114,6 +116,48 @@ The value is a string: a number followed by an optional unit `k`, `m`, `g`, `t` 
 ```json
 { "image": "pytorch/pytorch:latest", "gpu": true, "shm_size": "8g" }
 ```
+
+#### volumes
+
+Mounts named volumes into a `container/run` operation. Operations that reference the same `name` automatically mount the same underlying volume — no separate `container/create-volume` operation is required.
+
+| Field      | Type      | Required? | Description                                                                                 |
+| ---------- | --------- | --------- | ------------------------------------------------------------------------------------------- |
+| `name`     | `string`  | ✅        | Volume identifier (`^[a-zA-Z0-9][a-zA-Z0-9_.-]*$`) shared across operations                 |
+| `dest`     | `string`  | ✅        | Absolute mount path inside the container (must start with `/`, e.g. `"/cache"`)             |
+| `readonly` | `boolean` | ❌        | Mount read-only when `true`. Defaults to `false` (read-write)                               |
+
+Shared volumes work for both concurrent operations in the same execution group and sequential operations across stages or mid-job definition updates. They are scoped to the job and automatically removed when the job ends.
+
+You may optionally declare volumes explicitly under the top-level `volumes` map (currently `{ "type": "local" }`); any volume name referenced in `op.args.volumes` that is not listed under top-level `volumes` defaults to a local job-scoped volume.
+
+```json
+{
+  "volumes": {
+    "model-cache": { "type": "local" }
+  },
+  "ops": [
+    {
+      "id": "writer",
+      "type": "container/run",
+      "args": {
+        "image": "ubuntu",
+        "volumes": [{ "name": "model-cache", "dest": "/cache" }]
+      }
+    },
+    {
+      "id": "reader",
+      "type": "container/run",
+      "args": {
+        "image": "ubuntu",
+        "volumes": [{ "name": "model-cache", "dest": "/models", "readonly": true }]
+      }
+    }
+  ]
+}
+```
+
+> `volumes` at the top level is optional for local shared volumes — omitting it and referencing `name` directly in `container/run` `args.volumes` works identically. `container/create-volume` is legacy syntax backed by the same job-scoped shared volume.
 
 #### cmd
 
