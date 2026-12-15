@@ -540,7 +540,6 @@ export type {
   Variables,
   Image,
   DockerAuth,
-  Volume,
   WorkDir,
   Private,
   Meta,
@@ -765,3 +764,4 @@ export type {
   AuthorizationRequest,
   TokenResponse as ConnectTokenResponse,
 } from '@nosana/connect';
+export type * from './volumeTypes.js';

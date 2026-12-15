@@ -17,7 +17,7 @@ Nosana job definitions outline how tasks execute on Nosana's decentralized GPU n
 | `meta`       | `object`            | ❌        | Job metadata like trigger type and resources                                                |
 | `global`     | `object`            | ❌        | Defaults applied globally across all operations                                             |
 | `stay_alive` | `boolean`           | ❌        | Keep the job alive after all operations finish instead of finalizing and releasing the node |
-| `volumes`    | `VolumeDefinitions` | ❌        | Optional named volume declarations (e.g. `{ "cache": { "type": "local" } }`)                |
+| `volumes`    | `VolumeDefinitions` | ❌        | Optional named volume declarations (local or S3-backed, e.g. `{ "cache": { "type": "local" } }`) |
 | `ops`        | `Ops` (`Array`)     | ✅        | Ordered operations/tasks for execution                                                      |
 
 #### stay_alive
@@ -129,12 +129,33 @@ Mounts named volumes into a `container/run` operation. Operations that reference
 
 Shared volumes work for both concurrent operations in the same execution group and sequential operations across stages or mid-job definition updates. They are scoped to the job and automatically removed when the job ends.
 
-You may optionally declare volumes explicitly under the top-level `volumes` map (currently `{ "type": "local" }`); any volume name referenced in `op.args.volumes` that is not listed under top-level `volumes` defaults to a local job-scoped volume.
+You may declare volumes explicitly under the top-level `volumes` map as either local (`{ "type": "local" }`) or cloud-backed S3 (`{ "type": "s3", ... }`). Any volume name referenced in `op.args.volumes` that is not listed under top-level `volumes` defaults to a local job-scoped volume.
+
+Top-level S3 volume fields (`type: "s3"`):
+
+| Field    | Type           | Required? | Description                                                                                      |
+| -------- | -------------- | --------- | ------------------------------------------------------------------------------------------------ |
+| `type`   | `"s3"`         | ✅        | Mounts a live S3-compatible bucket via the node's rclone FUSE sidecar                            |
+| `bucket` | `string`       | ❌*       | Bucket name with optional prefix (`"my-bucket/checkpoints"`). Required unless `url` is `s3://…`  |
+| `url`    | `string`       | ❌*       | Custom `http(s)://` endpoint (R2, MinIO, Storj) with `bucket`, or `s3://bucket[/prefix]` for AWS |
+| `IAM`    | `S3VolumeAuth` | ✅        | `{ REGION, ACCESS_KEY_ID, SECRET_ACCESS_KEY }` for the mount sidecar (use private `logistics.send` delivery so credentials are not pinned publicly on IPFS) |
+
+> `container/create-volume` cannot reference a volume declared as `type: "s3"` under top-level `volumes`.
 
 ```json
 {
   "volumes": {
-    "model-cache": { "type": "local" }
+    "model-cache": { "type": "local" },
+    "checkpoints": {
+      "type": "s3",
+      "bucket": "my-bucket/checkpoints",
+      "url": "https://acct.r2.cloudflarestorage.com",
+      "IAM": {
+        "REGION": "auto",
+        "ACCESS_KEY_ID": "your-access-key",
+        "SECRET_ACCESS_KEY": "your-secret-key"
+      }
+    }
   },
   "ops": [
     {
@@ -142,7 +163,10 @@ You may optionally declare volumes explicitly under the top-level `volumes` map 
       "type": "container/run",
       "args": {
         "image": "ubuntu",
-        "volumes": [{ "name": "model-cache", "dest": "/cache" }]
+        "volumes": [
+          { "name": "model-cache", "dest": "/cache" },
+          { "name": "checkpoints", "dest": "/checkpoints" }
+        ]
       }
     },
     {
@@ -150,7 +174,10 @@ You may optionally declare volumes explicitly under the top-level `volumes` map 
       "type": "container/run",
       "args": {
         "image": "ubuntu",
-        "volumes": [{ "name": "model-cache", "dest": "/models", "readonly": true }]
+        "volumes": [
+          { "name": "model-cache", "dest": "/models", "readonly": true },
+          { "name": "checkpoints", "dest": "/checkpoints", "readonly": true }
+        ]
       }
     }
   ]

@@ -449,8 +449,13 @@ export interface components {
          *     listed here default to local job-scoped volumes.
          */
         VolumeDefinitions: {
-            [key: string]: components["schemas"]["LocalVolumeDefinition"];
+            [key: string]: components["schemas"]["VolumeDefinition"];
         };
+        /**
+         * @description Backing definition for a named volume declared under top-level `volumes`.
+         *     Discriminated on `type` so additional volume backends can extend this union.
+         */
+        VolumeDefinition: components["schemas"]["LocalVolumeDefinition"] | components["schemas"]["S3VolumeWithBucket"] | components["schemas"]["S3VolumeWithUri"];
         /**
          * @description Local job-scoped volume declared under top-level `volumes`. Persists across
          *     operations and mid-job definition updates and is removed when the job ends.
@@ -459,6 +464,45 @@ export interface components {
             /** @constant */
             type: "local";
         };
+        /**
+         * @description S3-backed volume declared by bucket name (and optional prefix) with an
+         *     optional custom S3-compatible endpoint URL (e.g. Cloudflare R2, MinIO).
+         */
+        S3VolumeWithBucket: {
+            /** @constant */
+            type: "s3";
+            /** @description Bucket name with optional key prefix (e.g. `"my-bucket"` or `"my-bucket/checkpoints"`). */
+            bucket: components["schemas"]["S3VolumeBucket"];
+            /** @description Optional custom S3-compatible endpoint URL. Omit for AWS S3. */
+            url?: components["schemas"]["S3EndpointUrl"];
+            /** @description S3 credentials for the node's volume mount driver. */
+            IAM: components["schemas"]["S3VolumeAuth"];
+        };
+        /** @description Bucket name (and optional key prefix) for an S3-backed volume. */
+        S3VolumeBucket: string;
+        /** @description Custom S3-compatible HTTP(S) endpoint URL. */
+        S3EndpointUrl: string;
+        /** @description S3 credentials for an S3-backed volume definition. */
+        S3VolumeAuth: {
+            REGION: components["schemas"]["S3Region"];
+            ACCESS_KEY_ID: components["schemas"]["NonEmptyS3Credential"];
+            SECRET_ACCESS_KEY: components["schemas"]["NonEmptyS3Credential"];
+        };
+        /** @description Non-empty S3 region identifier (e.g. `"us-east-1"`, `"auto"`). */
+        S3Region: string;
+        /** @description Non-empty credential string for S3 volume authentication. */
+        NonEmptyS3Credential: string;
+        /** @description S3-backed volume declared by an `s3://bucket[/prefix]` URI for AWS S3. */
+        S3VolumeWithUri: {
+            /** @constant */
+            type: "s3";
+            /** @description `s3://bucket[/prefix]` URI for AWS S3. */
+            url: components["schemas"]["S3Uri"];
+            /** @description S3 credentials for the node's volume mount driver. */
+            IAM: components["schemas"]["S3VolumeAuth"];
+        };
+        /** @description `s3://bucket[/prefix]` URI for an AWS S3-backed volume. */
+        S3Uri: string;
         Ops: components["schemas"]["OperationkeyofOperationArgsMap"][];
         OperationkeyofOperationArgsMap: {
             type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";

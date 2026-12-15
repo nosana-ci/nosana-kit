@@ -313,6 +313,162 @@ describe("validateJobDefinition", () => {
         }).success,
       ).toBe(false);
     });
+
+    const validIam = {
+      REGION: "auto",
+      ACCESS_KEY_ID: "key-id",
+      SECRET_ACCESS_KEY: "secret-key",
+    };
+
+    it.each([
+      [
+        "custom endpoint + bucket",
+        {
+          type: "s3",
+          bucket: "my-bucket/checkpoints",
+          url: "https://acct.r2.cloudflarestorage.com",
+          IAM: validIam,
+        },
+      ],
+      [
+        "AWS bucket without custom url",
+        {
+          type: "s3",
+          bucket: "my-aws-bucket",
+          IAM: { ...validIam, REGION: "us-east-1" },
+        },
+      ],
+      [
+        "s3:// URI without bucket",
+        {
+          type: "s3",
+          url: "s3://my-aws-bucket/prefix",
+          IAM: { ...validIam, REGION: "us-east-1" },
+        },
+      ],
+    ])("accepts top-level S3 volume definition (%s)", (_, s3Def) => {
+      expect(
+        validateJobDefinition({
+          ...definition([
+            {
+              type: "container/run",
+              id: "worker",
+              args: {
+                image: "ubuntu",
+                volumes: [
+                  { name: "workspace", dest: "/workspace" },
+                  { name: "scratch", dest: "/scratch" },
+                ],
+              },
+            },
+          ]),
+          volumes: {
+            workspace: s3Def,
+            scratch: { type: "local" },
+          },
+        }).success,
+      ).toBe(true);
+    });
+
+    it.each([
+      ["missing bucket and url", { type: "s3", IAM: validIam }],
+      [
+        "custom endpoint without bucket",
+        { type: "s3", url: "https://acct.r2.cloudflarestorage.com", IAM: validIam },
+      ],
+      [
+        "ambiguous bucket with s3:// url",
+        { type: "s3", bucket: "my-bucket", url: "s3://other", IAM: validIam },
+      ],
+      [
+        "slash-only bucket",
+        { type: "s3", bucket: "///", IAM: validIam },
+      ],
+      [
+        "empty s3:// uri",
+        { type: "s3", url: "s3://", IAM: validIam },
+      ],
+      [
+        "missing IAM",
+        { type: "s3", bucket: "my-bucket" },
+      ],
+      [
+        "whitespace-only ACCESS_KEY_ID",
+        { type: "s3", bucket: "my-bucket", IAM: { ...validIam, ACCESS_KEY_ID: "   " } },
+      ],
+      [
+        "empty SECRET_ACCESS_KEY",
+        { type: "s3", bucket: "my-bucket", IAM: { ...validIam, SECRET_ACCESS_KEY: "" } },
+      ],
+      [
+        "unknown extra property",
+        { type: "s3", bucket: "my-bucket", extra: 1, IAM: validIam },
+      ],
+      [
+        "empty REGION",
+        { type: "s3", bucket: "my-bucket", IAM: { ...validIam, REGION: "" } },
+      ],
+      [
+        "url with userinfo credentials",
+        { type: "s3", bucket: "my-bucket", url: "https://user:pass@r2.example.com", IAM: validIam },
+      ],
+      [
+        "url with query string",
+        { type: "s3", bucket: "my-bucket", url: "https://r2.example.com?foo=bar", IAM: validIam },
+      ],
+      [
+        "bucket with path traversal",
+        { type: "s3", bucket: "my-bucket/../other", IAM: validIam },
+      ],
+      [
+        "s3 uri with path traversal",
+        { type: "s3", url: "s3://my-bucket/../other", IAM: validIam },
+      ],
+      [
+        "literal placeholder in bucket",
+        { type: "s3", bucket: "%%global.variables.BUCKET%%", IAM: validIam },
+      ],
+      [
+        "uppercase S3:// scheme",
+        { type: "s3", url: "S3://my-bucket", IAM: validIam },
+      ],
+      [
+        "trailing space in ACCESS_KEY_ID",
+        { type: "s3", bucket: "my-bucket", IAM: { ...validIam, ACCESS_KEY_ID: "key " } },
+      ],
+    ])("rejects invalid top-level S3 volume definition (%s)", (_, s3Def) => {
+      expect(
+        validateJobDefinition({
+          ...definition([run]),
+          volumes: { workspace: s3Def },
+        }).success,
+      ).toBe(false);
+    });
+
+    it("rejects container/create-volume targeting a top-level S3 volume", () => {
+      expect(
+        validateJobDefinition({
+          ...definition([
+            { type: "container/create-volume", id: "cv", args: { name: "workspace" } },
+          ]),
+          volumes: {
+            workspace: { type: "s3", bucket: "my-bucket", IAM: validIam },
+          },
+        }).success,
+      ).toBe(false);
+
+      // Local top-level volume with legacy container/create-volume remains valid.
+      expect(
+        validateJobDefinition({
+          ...definition([
+            { type: "container/create-volume", id: "cv", args: { name: "scratch" } },
+          ]),
+          volumes: {
+            scratch: { type: "local" },
+          },
+        }).success,
+      ).toBe(true);
+    });
   });
 
   it.each(["vm/run", "cvm/run"])("accepts a %s op", (type) => {

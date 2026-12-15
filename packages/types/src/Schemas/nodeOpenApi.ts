@@ -1,6 +1,7 @@
 import typia from "typia";
 
 import { nodeOwnSchemas, ref, type OpenApiSchema as Schema } from "./nodeOpenApiSchemas.js";
+import { VOLUME_NAME_JSON_PATTERN, VOLUME_NAME_MAX_LENGTH } from "../Jobs/JobDefinition/args/volumes.js";
 
 import type { FlowState, JobDefinition } from "../Jobs/index.js";
 
@@ -110,10 +111,37 @@ const jobDefinitionPath: Partial<Record<"get" | "post", Operation>> = {
 /** OpenAPI component names may only use letters, digits, `.`, `-` and `_`; typia names generic records with more. */
 const componentName = (name: string): string => name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
+const STRICT_VOLUME_SCHEMAS = new Set([
+  "LocalVolumeDefinition",
+  "S3VolumeWithBucket",
+  "S3VolumeWithUri",
+  "S3VolumeAuth",
+]);
+
 /** Renames the components in place; the collection is freshly built by typia, so nothing else holds it. */
 function withSafeNames(schemas: Record<string, Schema>): Record<string, Schema> {
   rewriteRefs(schemas);
-  return Object.fromEntries(Object.entries(schemas).map(([name, schema]) => [componentName(name), schema]));
+  const renamed = Object.fromEntries(
+    Object.entries(schemas).map(([name, schema]) => [componentName(name), schema]),
+  );
+  tightenVolumeSchemas(renamed);
+  return renamed;
+}
+
+function tightenVolumeSchemas(schemas: Record<string, Schema>): void {
+  for (const name of STRICT_VOLUME_SCHEMAS) {
+    const schema = schemas[name];
+    if (schema && schema.type === "object") {
+      schema.additionalProperties = false;
+    }
+  }
+  const volumeMap = schemas.VolumeDefinitions;
+  if (volumeMap && volumeMap.type === "object") {
+    volumeMap.propertyNames = {
+      pattern: VOLUME_NAME_JSON_PATTERN,
+      maxLength: VOLUME_NAME_MAX_LENGTH,
+    };
+  }
 }
 
 function rewriteRefs(value: unknown): void {
