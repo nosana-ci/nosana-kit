@@ -56,7 +56,7 @@ To participate as a GPU Host, ensure your setup meets the following criteria:
 
 Follow these guides to become a GPU Host or list your hardware on the Nosana Network:
 
-[Host service](/hosts/host-service): one command installs the node as a system service you control from [host-beta.nosana.com](https://host-beta.nosana.com). It needs only the NVIDIA driver: it brings its own container runtime and sets up the NVIDIA Container Toolkit. Already running a node with `start.sh`? The same page shows how to move it.
+[Host service](/hosts/host-service): one command installs the node as a system service you control from [host.nosana.com](https://host.nosana.com). It needs only the NVIDIA driver: it brings its own container runtime and sets up the NVIDIA Container Toolkit. Already running a node with `start.sh`? The same page shows how to move it.
 
 [Ubuntu with start.sh](/hosts/grid-run): the previous setup, with Docker.
 
@@ -64,5 +64,5 @@ Follow these guides to become a GPU Host or list your hardware on the Nosana Net
 
 After listing your hardware on the Nosana Network, you’re ready to start hosting! Launch your GPU Host to begin contributing compute power and earning rewards.
 - **Run your host**: [Install the host service](/hosts/host-service) to get started
-- **Monitor your host & earnings**: Once your host is running, its page at [host-beta.nosana.com](https://host-beta.nosana.com) shows its status, health checks, jobs, uptime and earnings.
+- **Monitor your host & earnings**: Once your host is running, its page at [host.nosana.com](https://host.nosana.com) shows its status, health checks, jobs, uptime and earnings.
 - **Check markets & queues**: Use [explore.nosana.com](https://explore.nosana.com) to see the current market queue and activity.

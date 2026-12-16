@@ -2,7 +2,7 @@
 
 The host service runs your Nosana node as a system service. It keeps the node running across reboots,
 updates itself and the node, and lets you watch and control the machine from
-[host-beta.nosana.com](https://host-beta.nosana.com).
+[host.nosana.com](https://host.nosana.com).
 
 ## Requirements
 
@@ -16,12 +16,12 @@ GPUs when they are missing.
 
 ## Fresh install
 
-1. Open [host-beta.nosana.com](https://host-beta.nosana.com), add a host and copy its install command. The
+1. Open [host.nosana.com](https://host.nosana.com), add a host and copy its install command. The
    token in it links the machine to your account and is valid for one hour.
 2. Run it on the machine, as yourself:
 
 ```sh:no-line-numbers
-curl -fsSL https://host-beta.nosana.com/install.sh | sh -s -- --token <token>
+curl -fsSL https://host.nosana.com/install.sh | sh -s -- --token <token>
 ```
 
 The script asks for your password and runs `sudo` itself. Do not put `sudo` in front of `sh`: on
@@ -55,7 +55,7 @@ runs `start.sh`.
 Without a terminal, or to choose the key yourself, add it to the install command:
 
 ```sh:no-line-numbers
-curl -fsSL https://host-beta.nosana.com/install.sh | sh -s -- --token <token> --import-key ~/.nosana/nosana_key.json
+curl -fsSL https://host.nosana.com/install.sh | sh -s -- --token <token> --import-key ~/.nosana/nosana_key.json
 ```
 
 On a machine that already runs the host service, `sudo nosana-host node import <key file>` does the same,
@@ -94,7 +94,7 @@ sudo nosana-host node attach             # the node's own terminal; Ctrl+C leave
 sudo nosana-host uninstall
 ```
 
-The same controls are on your host's page at [host-beta.nosana.com](https://host-beta.nosana.com), with
+The same controls are on your host's page at [host.nosana.com](https://host.nosana.com), with
 the health checks and their fixes, benchmarks, jobs, uptime and earnings.
 
 ## Updates
