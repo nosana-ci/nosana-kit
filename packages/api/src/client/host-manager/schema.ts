@@ -1521,6 +1521,97 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/network/hosts-online": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hosts online now and an hour ago, in total and per market, and per hour over a day. */
+        get: operations["getNetworkHosts-online"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/network/hosts-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hosts seen per day over the last 3, 7, 30, 90 or 365 days or all, and who joined and left. */
+        get: operations["getNetworkHosts-history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/network/operators": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who runs two or more nodes, in the network or one market, most online first.
+         * @description Read at most once a minute per market; answers may be up to a minute old. 400 for `all` with `market`.
+         */
+        get: operations["getNetworkOperators"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/network/node-uptime": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** First day seen, days online and average uptime over 7 days of a market's nodes. */
+        get: operations["getNetworkNode-uptime"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/network/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The network alerts firing in Grafana now, newest first.
+         * @description 503 when Grafana is not configured, 502 when it cannot be read, so an empty list always means nothing is firing.
+         */
+        get: operations["getNetworkAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/hosts/claim-tokens": {
         parameters: {
             query?: never;
@@ -1530,7 +1621,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a one-hour, one-time token for the install command */
+        /**
+         * Create a one-hour, one-time token for the install command
+         * @description Takes the owner's session, or a Nosana API key with the hosts:write scope. One token links one machine.
+         */
         post: operations["postHostsClaim-tokens"];
         delete?: never;
         options?: never;
@@ -1572,6 +1666,23 @@ export interface paths {
         head?: never;
         /** Rename a host */
         patch: operations["patchHostsById"];
+        trace?: never;
+    };
+    "/hosts/{id}/benchmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The host's benchmarks of the last 24 hours and its node's feedback report */
+        get: operations["getHostsByIdBenchmarks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/hosts/{id}/registration": {
@@ -2069,6 +2180,48 @@ export interface components {
             events: components["schemas"]["HostEvent"][];
             registration: (components["schemas"]["Registration"] | null) | null;
         };
+        HostBenchmarks: {
+            feedbackReport: ({
+                marketAddress: string;
+                marketName?: string;
+                passed: boolean;
+                metrics: {
+                    metricKey: string;
+                    measuredValue?: number | string | boolean | null | (number | string | boolean | null)[];
+                    ruleDescription: string;
+                    passed: boolean;
+                    failureMessage?: string;
+                    isOptional: boolean;
+                }[];
+            } | null) | null;
+            benchmarks: {
+                id: string;
+                status: string;
+                /** Format: date-time */
+                createdAt: string;
+                submittedAt: (string | null) | null;
+                rawResults: (unknown | null) | null;
+                operations: {
+                    operationId: number;
+                }[];
+                metrics: {
+                    metricKey: string;
+                    instance: string;
+                    value: unknown;
+                    isValid: boolean;
+                    /** Format: date-time */
+                    createdAt: string;
+                }[];
+                deviceChecks: {
+                    gpuType: string;
+                    gpuUUID: string;
+                    verified: boolean;
+                    /** Format: date-time */
+                    issuedAt: string;
+                    answeredAt: (string | null) | null;
+                }[];
+            }[];
+        };
         Registration: {
             /** Format: email */
             email: string;
@@ -2272,7 +2425,23 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        address: string;
+                        name: string;
+                        usd_reward_per_hour: number;
+                    }[];
+                    "multipart/form-data": {
+                        address: string;
+                        name: string;
+                        usd_reward_per_hour: number;
+                    }[];
+                    "text/plain": {
+                        address: string;
+                        name: string;
+                        usd_reward_per_hour: number;
+                    }[];
+                };
             };
         };
     };
@@ -2613,7 +2782,116 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        address: string;
+                        slug: string;
+                        name: string;
+                        sft: (string | null) | null;
+                        type: "PREMIUM" | "COMMUNITY" | "OTHER";
+                        usd_reward_per_hour: (number | null) | null;
+                        nos_reward_per_second: number;
+                        nos_job_price_per_second: number;
+                        network_fee_percentage: number;
+                        max_usd_uptime_reward_per_day: number;
+                        utilization_target: (number | null) | null;
+                        spare_utilization_percent: (number | null) | null;
+                        spare_max_timeout_seconds: (number | null) | null;
+                        min_disk_space_gb: (number | null) | null;
+                        premium_community_relation: (string | null) | null;
+                        required_images: string[];
+                        required_remote_resources: ({
+                            /** @constant */
+                            type: "Ollama";
+                            model: string;
+                        } | {
+                            type: "S3" | "HF";
+                            url: string;
+                            IAM?: {
+                                access_key_id: string;
+                                secret_access_key: string;
+                            };
+                        })[];
+                        client: boolean;
+                        metadata: {
+                            key: string;
+                            value: string;
+                        }[];
+                        nodes: unknown[];
+                    }[];
+                    "multipart/form-data": {
+                        address: string;
+                        slug: string;
+                        name: string;
+                        sft: (string | null) | null;
+                        type: "PREMIUM" | "COMMUNITY" | "OTHER";
+                        usd_reward_per_hour: (number | null) | null;
+                        nos_reward_per_second: number;
+                        nos_job_price_per_second: number;
+                        network_fee_percentage: number;
+                        max_usd_uptime_reward_per_day: number;
+                        utilization_target: (number | null) | null;
+                        spare_utilization_percent: (number | null) | null;
+                        spare_max_timeout_seconds: (number | null) | null;
+                        min_disk_space_gb: (number | null) | null;
+                        premium_community_relation: (string | null) | null;
+                        required_images: string[];
+                        required_remote_resources: ({
+                            /** @constant */
+                            type: "Ollama";
+                            model: string;
+                        } | {
+                            type: "S3" | "HF";
+                            url: string;
+                            IAM?: {
+                                access_key_id: string;
+                                secret_access_key: string;
+                            };
+                        })[];
+                        client: boolean;
+                        metadata: {
+                            key: string;
+                            value: string;
+                        }[];
+                        nodes: unknown[];
+                    }[];
+                    "text/plain": {
+                        address: string;
+                        slug: string;
+                        name: string;
+                        sft: (string | null) | null;
+                        type: "PREMIUM" | "COMMUNITY" | "OTHER";
+                        usd_reward_per_hour: (number | null) | null;
+                        nos_reward_per_second: number;
+                        nos_job_price_per_second: number;
+                        network_fee_percentage: number;
+                        max_usd_uptime_reward_per_day: number;
+                        utilization_target: (number | null) | null;
+                        spare_utilization_percent: (number | null) | null;
+                        spare_max_timeout_seconds: (number | null) | null;
+                        min_disk_space_gb: (number | null) | null;
+                        premium_community_relation: (string | null) | null;
+                        required_images: string[];
+                        required_remote_resources: ({
+                            /** @constant */
+                            type: "Ollama";
+                            model: string;
+                        } | {
+                            type: "S3" | "HF";
+                            url: string;
+                            IAM?: {
+                                access_key_id: string;
+                                secret_access_key: string;
+                            };
+                        })[];
+                        client: boolean;
+                        metadata: {
+                            key: string;
+                            value: string;
+                        }[];
+                        nodes: unknown[];
+                    }[];
+                };
             };
         };
     };
@@ -2634,7 +2912,116 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        address: string;
+                        slug: string;
+                        name: string;
+                        sft: (string | null) | null;
+                        type: "PREMIUM" | "COMMUNITY" | "OTHER";
+                        usd_reward_per_hour: (number | null) | null;
+                        nos_reward_per_second: number;
+                        nos_job_price_per_second: number;
+                        network_fee_percentage: number;
+                        max_usd_uptime_reward_per_day: number;
+                        utilization_target: (number | null) | null;
+                        spare_utilization_percent: (number | null) | null;
+                        spare_max_timeout_seconds: (number | null) | null;
+                        min_disk_space_gb: (number | null) | null;
+                        premium_community_relation: (string | null) | null;
+                        required_images: string[];
+                        required_remote_resources: ({
+                            /** @constant */
+                            type: "Ollama";
+                            model: string;
+                        } | {
+                            type: "S3" | "HF";
+                            url: string;
+                            IAM?: {
+                                access_key_id: string;
+                                secret_access_key: string;
+                            };
+                        })[];
+                        client: boolean;
+                        metadata: {
+                            key: string;
+                            value: string;
+                        }[];
+                        nodes: unknown[];
+                    };
+                    "multipart/form-data": {
+                        address: string;
+                        slug: string;
+                        name: string;
+                        sft: (string | null) | null;
+                        type: "PREMIUM" | "COMMUNITY" | "OTHER";
+                        usd_reward_per_hour: (number | null) | null;
+                        nos_reward_per_second: number;
+                        nos_job_price_per_second: number;
+                        network_fee_percentage: number;
+                        max_usd_uptime_reward_per_day: number;
+                        utilization_target: (number | null) | null;
+                        spare_utilization_percent: (number | null) | null;
+                        spare_max_timeout_seconds: (number | null) | null;
+                        min_disk_space_gb: (number | null) | null;
+                        premium_community_relation: (string | null) | null;
+                        required_images: string[];
+                        required_remote_resources: ({
+                            /** @constant */
+                            type: "Ollama";
+                            model: string;
+                        } | {
+                            type: "S3" | "HF";
+                            url: string;
+                            IAM?: {
+                                access_key_id: string;
+                                secret_access_key: string;
+                            };
+                        })[];
+                        client: boolean;
+                        metadata: {
+                            key: string;
+                            value: string;
+                        }[];
+                        nodes: unknown[];
+                    };
+                    "text/plain": {
+                        address: string;
+                        slug: string;
+                        name: string;
+                        sft: (string | null) | null;
+                        type: "PREMIUM" | "COMMUNITY" | "OTHER";
+                        usd_reward_per_hour: (number | null) | null;
+                        nos_reward_per_second: number;
+                        nos_job_price_per_second: number;
+                        network_fee_percentage: number;
+                        max_usd_uptime_reward_per_day: number;
+                        utilization_target: (number | null) | null;
+                        spare_utilization_percent: (number | null) | null;
+                        spare_max_timeout_seconds: (number | null) | null;
+                        min_disk_space_gb: (number | null) | null;
+                        premium_community_relation: (string | null) | null;
+                        required_images: string[];
+                        required_remote_resources: ({
+                            /** @constant */
+                            type: "Ollama";
+                            model: string;
+                        } | {
+                            type: "S3" | "HF";
+                            url: string;
+                            IAM?: {
+                                access_key_id: string;
+                                secret_access_key: string;
+                            };
+                        })[];
+                        client: boolean;
+                        metadata: {
+                            key: string;
+                            value: string;
+                        }[];
+                        nodes: unknown[];
+                    };
+                };
             };
         };
     };
@@ -2662,6 +3049,7 @@ export interface operations {
                     utilization_target?: (number | null) | null;
                     spare_utilization_percent?: ((string | number) | null) | null;
                     spare_max_timeout_seconds?: ((string | number) | null) | null;
+                    min_disk_space_gb?: ((string | number) | null) | null;
                     job_price?: number;
                     job_timeout?: string | number;
                     job_expiration?: number;
@@ -2690,6 +3078,7 @@ export interface operations {
                     utilization_target?: (number | null) | null;
                     spare_utilization_percent?: ((string | number) | null) | null;
                     spare_max_timeout_seconds?: ((string | number) | null) | null;
+                    min_disk_space_gb?: ((string | number) | null) | null;
                     job_price?: number;
                     job_timeout?: string | number;
                     job_expiration?: number;
@@ -2718,6 +3107,7 @@ export interface operations {
                     utilization_target?: (number | null) | null;
                     spare_utilization_percent?: ((string | number) | null) | null;
                     spare_max_timeout_seconds?: ((string | number) | null) | null;
+                    min_disk_space_gb?: ((string | number) | null) | null;
                     job_price?: number;
                     job_timeout?: string | number;
                     job_expiration?: number;
@@ -2836,6 +3226,7 @@ export interface operations {
                                 secret_access_key: string;
                             };
                         })[];
+                        min_disk_space_gb: ((string | number) | null) | null;
                     };
                     "multipart/form-data": {
                         required_images: {
@@ -2856,6 +3247,7 @@ export interface operations {
                                 secret_access_key: string;
                             };
                         })[];
+                        min_disk_space_gb: ((string | number) | null) | null;
                     };
                     "text/plain": {
                         required_images: {
@@ -2876,6 +3268,7 @@ export interface operations {
                                 secret_access_key: string;
                             };
                         })[];
+                        min_disk_space_gb: ((string | number) | null) | null;
                     };
                 };
             };
@@ -3411,7 +3804,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": (string | null) | null;
+                    "multipart/form-data": (string | null) | null;
+                    "text/plain": (string | null) | null;
+                };
             };
         };
     };
@@ -3459,7 +3856,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": ("results_selector" | "regex_parser" | "gpu_device_parser")[];
+                    "multipart/form-data": ("results_selector" | "regex_parser" | "gpu_device_parser")[];
+                    "text/plain": ("results_selector" | "regex_parser" | "gpu_device_parser")[];
+                };
             };
         };
     };
@@ -6177,8 +6578,9 @@ export interface operations {
                         benchmarks: {
                             id: string;
                             status: string;
-                            createdAt: Record<string, never> | string | number;
-                            submittedAt: ((Record<string, never> | string | number) | null) | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            submittedAt: (string | null) | null;
                             rawResults: (unknown | null) | null;
                             operations: {
                                 operationId: number;
@@ -6188,21 +6590,16 @@ export interface operations {
                                 instance: string;
                                 value: unknown;
                                 isValid: boolean;
-                                createdAt: Record<string, never> | string | number;
-                            }[];
-                            antiSpoofs: {
-                                gpuType: string;
-                                gpuUUID: string;
-                                verified: boolean;
-                                seedAt: Record<string, never> | string | number;
-                                predictedAt: ((Record<string, never> | string | number) | null) | null;
+                                /** Format: date-time */
+                                createdAt: string;
                             }[];
                             deviceChecks: {
                                 gpuType: string;
                                 gpuUUID: string;
                                 verified: boolean;
-                                issuedAt: Record<string, never> | string | number;
-                                answeredAt: ((Record<string, never> | string | number) | null) | null;
+                                /** Format: date-time */
+                                issuedAt: string;
+                                answeredAt: (string | null) | null;
                             }[];
                         }[];
                     };
@@ -6223,8 +6620,9 @@ export interface operations {
                         benchmarks: {
                             id: string;
                             status: string;
-                            createdAt: Record<string, never> | string | number;
-                            submittedAt: ((Record<string, never> | string | number) | null) | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            submittedAt: (string | null) | null;
                             rawResults: (unknown | null) | null;
                             operations: {
                                 operationId: number;
@@ -6234,21 +6632,16 @@ export interface operations {
                                 instance: string;
                                 value: unknown;
                                 isValid: boolean;
-                                createdAt: Record<string, never> | string | number;
-                            }[];
-                            antiSpoofs: {
-                                gpuType: string;
-                                gpuUUID: string;
-                                verified: boolean;
-                                seedAt: Record<string, never> | string | number;
-                                predictedAt: ((Record<string, never> | string | number) | null) | null;
+                                /** Format: date-time */
+                                createdAt: string;
                             }[];
                             deviceChecks: {
                                 gpuType: string;
                                 gpuUUID: string;
                                 verified: boolean;
-                                issuedAt: Record<string, never> | string | number;
-                                answeredAt: ((Record<string, never> | string | number) | null) | null;
+                                /** Format: date-time */
+                                issuedAt: string;
+                                answeredAt: (string | null) | null;
                             }[];
                         }[];
                     };
@@ -6269,8 +6662,9 @@ export interface operations {
                         benchmarks: {
                             id: string;
                             status: string;
-                            createdAt: Record<string, never> | string | number;
-                            submittedAt: ((Record<string, never> | string | number) | null) | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            submittedAt: (string | null) | null;
                             rawResults: (unknown | null) | null;
                             operations: {
                                 operationId: number;
@@ -6280,21 +6674,16 @@ export interface operations {
                                 instance: string;
                                 value: unknown;
                                 isValid: boolean;
-                                createdAt: Record<string, never> | string | number;
-                            }[];
-                            antiSpoofs: {
-                                gpuType: string;
-                                gpuUUID: string;
-                                verified: boolean;
-                                seedAt: Record<string, never> | string | number;
-                                predictedAt: ((Record<string, never> | string | number) | null) | null;
+                                /** Format: date-time */
+                                createdAt: string;
                             }[];
                             deviceChecks: {
                                 gpuType: string;
                                 gpuUUID: string;
                                 verified: boolean;
-                                issuedAt: Record<string, never> | string | number;
-                                answeredAt: ((Record<string, never> | string | number) | null) | null;
+                                /** Format: date-time */
+                                issuedAt: string;
+                                answeredAt: (string | null) | null;
                             }[];
                         }[];
                     };
@@ -6327,11 +6716,12 @@ export interface operations {
                          * @enum {string}
                          */
                         status: "waiting" | "running" | "finished" | "closed";
-                        dispatchedAt: Record<string, never> | string | number;
-                        claimedAt: ((Record<string, never> | string | number) | null) | null;
+                        /** Format: date-time */
+                        dispatchedAt: string;
+                        claimedAt: (string | null) | null;
                         holder: (string | null) | null;
-                        leaseExpiresAt: ((Record<string, never> | string | number) | null) | null;
-                        connectedAt: ((Record<string, never> | string | number) | null) | null;
+                        leaseExpiresAt: (string | null) | null;
+                        connectedAt: (string | null) | null;
                         tamperReason: (string | null) | null;
                         operations: {
                             id: string | number;
@@ -6342,7 +6732,7 @@ export interface operations {
                                 script: (string | null) | null;
                                 timeoutSeconds: ((string | number) | null) | null;
                                 runId: (string | null) | null;
-                                deadline: ((Record<string, never> | string | number) | null) | null;
+                                deadline: (string | null) | null;
                                 stdout: {
                                     text: string;
                                     bytes: string | number;
@@ -6376,11 +6766,12 @@ export interface operations {
                          * @enum {string}
                          */
                         status: "waiting" | "running" | "finished" | "closed";
-                        dispatchedAt: Record<string, never> | string | number;
-                        claimedAt: ((Record<string, never> | string | number) | null) | null;
+                        /** Format: date-time */
+                        dispatchedAt: string;
+                        claimedAt: (string | null) | null;
                         holder: (string | null) | null;
-                        leaseExpiresAt: ((Record<string, never> | string | number) | null) | null;
-                        connectedAt: ((Record<string, never> | string | number) | null) | null;
+                        leaseExpiresAt: (string | null) | null;
+                        connectedAt: (string | null) | null;
                         tamperReason: (string | null) | null;
                         operations: {
                             id: string | number;
@@ -6391,7 +6782,7 @@ export interface operations {
                                 script: (string | null) | null;
                                 timeoutSeconds: ((string | number) | null) | null;
                                 runId: (string | null) | null;
-                                deadline: ((Record<string, never> | string | number) | null) | null;
+                                deadline: (string | null) | null;
                                 stdout: {
                                     text: string;
                                     bytes: string | number;
@@ -6425,11 +6816,12 @@ export interface operations {
                          * @enum {string}
                          */
                         status: "waiting" | "running" | "finished" | "closed";
-                        dispatchedAt: Record<string, never> | string | number;
-                        claimedAt: ((Record<string, never> | string | number) | null) | null;
+                        /** Format: date-time */
+                        dispatchedAt: string;
+                        claimedAt: (string | null) | null;
                         holder: (string | null) | null;
-                        leaseExpiresAt: ((Record<string, never> | string | number) | null) | null;
-                        connectedAt: ((Record<string, never> | string | number) | null) | null;
+                        leaseExpiresAt: (string | null) | null;
+                        connectedAt: (string | null) | null;
                         tamperReason: (string | null) | null;
                         operations: {
                             id: string | number;
@@ -6440,7 +6832,7 @@ export interface operations {
                                 script: (string | null) | null;
                                 timeoutSeconds: ((string | number) | null) | null;
                                 runId: (string | null) | null;
-                                deadline: ((Record<string, never> | string | number) | null) | null;
+                                deadline: (string | null) | null;
                                 stdout: {
                                     text: string;
                                     bytes: string | number;
@@ -6513,7 +6905,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string[];
+                    "multipart/form-data": string[];
+                    "text/plain": string[];
+                };
             };
         };
     };
@@ -6532,7 +6928,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string;
+                    "multipart/form-data": string;
+                    "text/plain": string;
+                };
             };
         };
     };
@@ -6585,7 +6985,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string[];
+                    "multipart/form-data": string[];
+                    "text/plain": string[];
+                };
             };
         };
     };
@@ -6604,7 +7008,23 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        nodeAddress: string;
+                        marketAddress: string;
+                        state: "QUEUED" | "RUNNING";
+                    }[];
+                    "multipart/form-data": {
+                        nodeAddress: string;
+                        marketAddress: string;
+                        state: "QUEUED" | "RUNNING";
+                    }[];
+                    "text/plain": {
+                        nodeAddress: string;
+                        marketAddress: string;
+                        state: "QUEUED" | "RUNNING";
+                    }[];
+                };
             };
         };
     };
@@ -6623,7 +7043,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": (string | null) | null;
+                    "multipart/form-data": (string | null) | null;
+                    "text/plain": (string | null) | null;
+                };
             };
         };
     };
@@ -6694,18 +7118,20 @@ export interface operations {
                         metrics: {
                             [key: string]: unknown;
                         };
-                        lastUpdatedAt: ((Record<string, never> | string | number) | null) | null;
+                        lastUpdatedAt: (string | null) | null;
                         email?: string;
                         discord?: (string | null) | null;
                         twitter?: (string | null) | null;
-                        createdAt?: ((Record<string, never> | string | number) | null) | null;
+                        createdAt?: (string | null) | null;
                         notes?: {
                             id: number;
                             nodeAddress: string;
                             content: string;
                             source: "ADMIN" | "SYSTEM";
-                            createdAt: Record<string, never> | string | number;
-                            updatedAt: Record<string, never> | string | number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
                         }[];
                     };
                     "multipart/form-data": {
@@ -6724,18 +7150,20 @@ export interface operations {
                         metrics: {
                             [key: string]: unknown;
                         };
-                        lastUpdatedAt: ((Record<string, never> | string | number) | null) | null;
+                        lastUpdatedAt: (string | null) | null;
                         email?: string;
                         discord?: (string | null) | null;
                         twitter?: (string | null) | null;
-                        createdAt?: ((Record<string, never> | string | number) | null) | null;
+                        createdAt?: (string | null) | null;
                         notes?: {
                             id: number;
                             nodeAddress: string;
                             content: string;
                             source: "ADMIN" | "SYSTEM";
-                            createdAt: Record<string, never> | string | number;
-                            updatedAt: Record<string, never> | string | number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
                         }[];
                     };
                     "text/plain": {
@@ -6754,18 +7182,20 @@ export interface operations {
                         metrics: {
                             [key: string]: unknown;
                         };
-                        lastUpdatedAt: ((Record<string, never> | string | number) | null) | null;
+                        lastUpdatedAt: (string | null) | null;
                         email?: string;
                         discord?: (string | null) | null;
                         twitter?: (string | null) | null;
-                        createdAt?: ((Record<string, never> | string | number) | null) | null;
+                        createdAt?: (string | null) | null;
                         notes?: {
                             id: number;
                             nodeAddress: string;
                             content: string;
                             source: "ADMIN" | "SYSTEM";
-                            createdAt: Record<string, never> | string | number;
-                            updatedAt: Record<string, never> | string | number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
                         }[];
                     };
                 };
@@ -8073,8 +8503,8 @@ export interface operations {
                             recommendedMarket: (string | null) | null;
                             discord: (string | null) | null;
                             twitter: (string | null) | null;
-                            createdAt: ((Record<string, never> | string | number) | null) | null;
-                            updatedAt: ((Record<string, never> | string | number) | null) | null;
+                            createdAt: (string | null) | null;
+                            updatedAt: (string | null) | null;
                             metrics: {
                                 [key: string]: unknown;
                             };
@@ -8097,8 +8527,8 @@ export interface operations {
                             recommendedMarket: (string | null) | null;
                             discord: (string | null) | null;
                             twitter: (string | null) | null;
-                            createdAt: ((Record<string, never> | string | number) | null) | null;
-                            updatedAt: ((Record<string, never> | string | number) | null) | null;
+                            createdAt: (string | null) | null;
+                            updatedAt: (string | null) | null;
                             metrics: {
                                 [key: string]: unknown;
                             };
@@ -8121,8 +8551,8 @@ export interface operations {
                             recommendedMarket: (string | null) | null;
                             discord: (string | null) | null;
                             twitter: (string | null) | null;
-                            createdAt: ((Record<string, never> | string | number) | null) | null;
-                            updatedAt: ((Record<string, never> | string | number) | null) | null;
+                            createdAt: (string | null) | null;
+                            updatedAt: (string | null) | null;
                             metrics: {
                                 [key: string]: unknown;
                             };
@@ -9232,19 +9662,22 @@ export interface operations {
                         success: boolean;
                         message: string;
                         hasMore: boolean;
-                        nextStartTime?: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        nextStartTime?: string;
                     };
                     "multipart/form-data": {
                         success: boolean;
                         message: string;
                         hasMore: boolean;
-                        nextStartTime?: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        nextStartTime?: string;
                     };
                     "text/plain": {
                         success: boolean;
                         message: string;
                         hasMore: boolean;
-                        nextStartTime?: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        nextStartTime?: string;
                     };
                 };
             };
@@ -12566,7 +12999,8 @@ export interface operations {
                                 stop_if_dependent_stops?: boolean;
                             };
                         };
-                        updatedAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        updatedAt: string;
                     };
                     "multipart/form-data": {
                         op: {
@@ -12814,7 +13248,8 @@ export interface operations {
                                 stop_if_dependent_stops?: boolean;
                             };
                         };
-                        updatedAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        updatedAt: string;
                     };
                     "text/plain": {
                         op: {
@@ -13062,7 +13497,8 @@ export interface operations {
                                 stop_if_dependent_stops?: boolean;
                             };
                         };
-                        updatedAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        updatedAt: string;
                     };
                 };
             };
@@ -14074,7 +14510,8 @@ export interface operations {
                                 stop_if_dependent_stops?: boolean;
                             };
                         };
-                        updatedAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        updatedAt: string;
                     };
                     "multipart/form-data": {
                         op: {
@@ -14322,7 +14759,8 @@ export interface operations {
                                 stop_if_dependent_stops?: boolean;
                             };
                         };
-                        updatedAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        updatedAt: string;
                     };
                     "text/plain": {
                         op: {
@@ -14570,7 +15008,8 @@ export interface operations {
                                 stop_if_dependent_stops?: boolean;
                             };
                         };
-                        updatedAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        updatedAt: string;
                     };
                 };
             };
@@ -14640,8 +15079,9 @@ export interface operations {
                             nodeAddress: string;
                             market: string;
                         }[];
-                        holdExpiresAt: ((Record<string, never> | string | number) | null) | null;
-                        expiresAt: Record<string, never> | string | number;
+                        holdExpiresAt: (string | null) | null;
+                        /** Format: date-time */
+                        expiresAt: string;
                     };
                     "multipart/form-data": {
                         key: string;
@@ -14655,8 +15095,9 @@ export interface operations {
                             nodeAddress: string;
                             market: string;
                         }[];
-                        holdExpiresAt: ((Record<string, never> | string | number) | null) | null;
-                        expiresAt: Record<string, never> | string | number;
+                        holdExpiresAt: (string | null) | null;
+                        /** Format: date-time */
+                        expiresAt: string;
                     };
                     "text/plain": {
                         key: string;
@@ -14670,8 +15111,9 @@ export interface operations {
                             nodeAddress: string;
                             market: string;
                         }[];
-                        holdExpiresAt: ((Record<string, never> | string | number) | null) | null;
-                        expiresAt: Record<string, never> | string | number;
+                        holdExpiresAt: (string | null) | null;
+                        /** Format: date-time */
+                        expiresAt: string;
                     };
                 };
             };
@@ -15250,6 +15692,428 @@ export interface operations {
             };
         };
     };
+    "getNetworkHosts-online": {
+        parameters: {
+            query?: {
+                /** @description A market's address: only that market counts. */
+                market?: string;
+            };
+            header: {
+                authorization: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        total: {
+                            online: number;
+                            /** @description Nodes seen in the previous full hour; null from 00:45 to 01:00 UTC, when the daily rollup has deleted that hour. */
+                            hourAgo: (number | null) | null;
+                            /** @description Nodes online now that wait in the market's queue for a job; null when the indexer cannot be read. */
+                            inQueue: (number | null) | null;
+                        };
+                        markets: {
+                            address: string;
+                            name: string;
+                            slug: string;
+                            online: number;
+                            /** @description Nodes seen in the previous full hour; null from 00:45 to 01:00 UTC, when the daily rollup has deleted that hour. */
+                            hourAgo: (number | null) | null;
+                            /** @description Nodes online now that wait in the market's queue for a job; null when the indexer cannot be read. */
+                            inQueue: (number | null) | null;
+                        }[];
+                        /** @description Distinct nodes seen per hour, oldest first: the last 24 full hours and the current one. `hour` is the hour's start in epoch seconds. `online` is null for hours before 00:00 UTC once the daily rollup at 00:45 has deleted them. */
+                        hourly: {
+                            hour: number;
+                            online: (number | null) | null;
+                        }[];
+                        onlineNodes: string[];
+                    };
+                    "multipart/form-data": {
+                        total: {
+                            online: number;
+                            /** @description Nodes seen in the previous full hour; null from 00:45 to 01:00 UTC, when the daily rollup has deleted that hour. */
+                            hourAgo: (number | null) | null;
+                            /** @description Nodes online now that wait in the market's queue for a job; null when the indexer cannot be read. */
+                            inQueue: (number | null) | null;
+                        };
+                        markets: {
+                            address: string;
+                            name: string;
+                            slug: string;
+                            online: number;
+                            /** @description Nodes seen in the previous full hour; null from 00:45 to 01:00 UTC, when the daily rollup has deleted that hour. */
+                            hourAgo: (number | null) | null;
+                            /** @description Nodes online now that wait in the market's queue for a job; null when the indexer cannot be read. */
+                            inQueue: (number | null) | null;
+                        }[];
+                        /** @description Distinct nodes seen per hour, oldest first: the last 24 full hours and the current one. `hour` is the hour's start in epoch seconds. `online` is null for hours before 00:00 UTC once the daily rollup at 00:45 has deleted them. */
+                        hourly: {
+                            hour: number;
+                            online: (number | null) | null;
+                        }[];
+                        onlineNodes: string[];
+                    };
+                    "text/plain": {
+                        total: {
+                            online: number;
+                            /** @description Nodes seen in the previous full hour; null from 00:45 to 01:00 UTC, when the daily rollup has deleted that hour. */
+                            hourAgo: (number | null) | null;
+                            /** @description Nodes online now that wait in the market's queue for a job; null when the indexer cannot be read. */
+                            inQueue: (number | null) | null;
+                        };
+                        markets: {
+                            address: string;
+                            name: string;
+                            slug: string;
+                            online: number;
+                            /** @description Nodes seen in the previous full hour; null from 00:45 to 01:00 UTC, when the daily rollup has deleted that hour. */
+                            hourAgo: (number | null) | null;
+                            /** @description Nodes online now that wait in the market's queue for a job; null when the indexer cannot be read. */
+                            inQueue: (number | null) | null;
+                        }[];
+                        /** @description Distinct nodes seen per hour, oldest first: the last 24 full hours and the current one. `hour` is the hour's start in epoch seconds. `online` is null for hours before 00:00 UTC once the daily rollup at 00:45 has deleted them. */
+                        hourly: {
+                            hour: number;
+                            online: (number | null) | null;
+                        }[];
+                        onlineNodes: string[];
+                    };
+                };
+            };
+        };
+    };
+    "getNetworkHosts-history": {
+        parameters: {
+            query?: {
+                /** @description A market's address: only that market counts. */
+                market?: string;
+                /** @description Days to cover, or all from the first day the daily rollup has; 30 when omitted. */
+                days?: "3" | "7" | "30" | "90" | "365" | "all";
+            };
+            header: {
+                authorization: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Oldest first, every day present, ending yesterday once the daily rollup at 00:45 UTC has run and the day before until then. Answers may be up to five minutes old, or an hour for 365 days and all. */
+                        days: {
+                            day: string;
+                            hosts: number;
+                            /** @description Nodes seen that day but not the day before: moved from another market (or none), restarted when last seen at most 7 days before, rejoined when longer ago, new when never seen before. */
+                            joined: {
+                                moved: number;
+                                restarted: number;
+                                rejoined: number;
+                                new: number;
+                            };
+                            /** @description Nodes seen the day before but not that day: moved to another market that day, restarted when seen again within 7 days, gone when 7 rolled-up days passed without, offline while fewer have. */
+                            left: {
+                                moved: number;
+                                restarted: number;
+                                gone: number;
+                                offline: number;
+                            };
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        /** @description Oldest first, every day present, ending yesterday once the daily rollup at 00:45 UTC has run and the day before until then. Answers may be up to five minutes old, or an hour for 365 days and all. */
+                        days: {
+                            day: string;
+                            hosts: number;
+                            /** @description Nodes seen that day but not the day before: moved from another market (or none), restarted when last seen at most 7 days before, rejoined when longer ago, new when never seen before. */
+                            joined: {
+                                moved: number;
+                                restarted: number;
+                                rejoined: number;
+                                new: number;
+                            };
+                            /** @description Nodes seen the day before but not that day: moved to another market that day, restarted when seen again within 7 days, gone when 7 rolled-up days passed without, offline while fewer have. */
+                            left: {
+                                moved: number;
+                                restarted: number;
+                                gone: number;
+                                offline: number;
+                            };
+                        }[];
+                    };
+                    "text/plain": {
+                        /** @description Oldest first, every day present, ending yesterday once the daily rollup at 00:45 UTC has run and the day before until then. Answers may be up to five minutes old, or an hour for 365 days and all. */
+                        days: {
+                            day: string;
+                            hosts: number;
+                            /** @description Nodes seen that day but not the day before: moved from another market (or none), restarted when last seen at most 7 days before, rejoined when longer ago, new when never seen before. */
+                            joined: {
+                                moved: number;
+                                restarted: number;
+                                rejoined: number;
+                                new: number;
+                            };
+                            /** @description Nodes seen the day before but not that day: moved to another market that day, restarted when seen again within 7 days, gone when 7 rolled-up days passed without, offline while fewer have. */
+                            left: {
+                                moved: number;
+                                restarted: number;
+                                gone: number;
+                                offline: number;
+                            };
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getNetworkOperators: {
+        parameters: {
+            query?: {
+                /** @description A market's address: only that market counts. */
+                market?: string;
+                /** @description Every operator of two or more nodes in the network, with its markets; not with `market`. */
+                all?: "true";
+            };
+            header: {
+                authorization: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Every operator of two or more nodes, most online first. */
+                        operators: {
+                            key: string;
+                            /** @description account: claimed by one host console account; contact: sharing an email, IP or Discord, directly or through other nodes. */
+                            linkedBy: "account" | "contact";
+                            ownerAccountId: (string | null) | null;
+                            label: string;
+                            nodes: string[];
+                            online: number;
+                            share: number;
+                            markets: {
+                                market: string;
+                                nodes: number;
+                                online: number;
+                            }[];
+                        }[];
+                    } | {
+                        /** @description Operators of two or more nodes, most online first, at most 20. */
+                        operators: {
+                            key: string;
+                            /** @description account: claimed by one host console account; contact: sharing an email, IP or Discord, directly or through other nodes. */
+                            linkedBy: "account" | "contact";
+                            ownerAccountId: (string | null) | null;
+                            label: string;
+                            nodes: string[];
+                            online: number;
+                            share: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        /** @description Every operator of two or more nodes, most online first. */
+                        operators: {
+                            key: string;
+                            /** @description account: claimed by one host console account; contact: sharing an email, IP or Discord, directly or through other nodes. */
+                            linkedBy: "account" | "contact";
+                            ownerAccountId: (string | null) | null;
+                            label: string;
+                            nodes: string[];
+                            online: number;
+                            share: number;
+                            markets: {
+                                market: string;
+                                nodes: number;
+                                online: number;
+                            }[];
+                        }[];
+                    } | {
+                        /** @description Operators of two or more nodes, most online first, at most 20. */
+                        operators: {
+                            key: string;
+                            /** @description account: claimed by one host console account; contact: sharing an email, IP or Discord, directly or through other nodes. */
+                            linkedBy: "account" | "contact";
+                            ownerAccountId: (string | null) | null;
+                            label: string;
+                            nodes: string[];
+                            online: number;
+                            share: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        /** @description Every operator of two or more nodes, most online first. */
+                        operators: {
+                            key: string;
+                            /** @description account: claimed by one host console account; contact: sharing an email, IP or Discord, directly or through other nodes. */
+                            linkedBy: "account" | "contact";
+                            ownerAccountId: (string | null) | null;
+                            label: string;
+                            nodes: string[];
+                            online: number;
+                            share: number;
+                            markets: {
+                                market: string;
+                                nodes: number;
+                                online: number;
+                            }[];
+                        }[];
+                    } | {
+                        /** @description Operators of two or more nodes, most online first, at most 20. */
+                        operators: {
+                            key: string;
+                            /** @description account: claimed by one host console account; contact: sharing an email, IP or Discord, directly or through other nodes. */
+                            linkedBy: "account" | "contact";
+                            ownerAccountId: (string | null) | null;
+                            label: string;
+                            nodes: string[];
+                            online: number;
+                            share: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "getNetworkNode-uptime": {
+        parameters: {
+            query: {
+                /** @description A market's address: the nodes assigned to it are read. */
+                market: string;
+            };
+            header: {
+                authorization: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        days: number;
+                        /** @description Nodes the daily rollup never saw are absent. */
+                        nodes: {
+                            node: string;
+                            firstSeen: string;
+                            daysOnline: number;
+                            /** @description Average over the days it was seen; a day adds up its markets, capped at 100. */
+                            uptimePercent: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        days: number;
+                        /** @description Nodes the daily rollup never saw are absent. */
+                        nodes: {
+                            node: string;
+                            firstSeen: string;
+                            daysOnline: number;
+                            /** @description Average over the days it was seen; a day adds up its markets, capped at 100. */
+                            uptimePercent: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        days: number;
+                        /** @description Nodes the daily rollup never saw are absent. */
+                        nodes: {
+                            node: string;
+                            firstSeen: string;
+                            daysOnline: number;
+                            /** @description Average over the days it was seen; a day adds up its markets, capped at 100. */
+                            uptimePercent: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    getNetworkAlerts: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        name: string;
+                        since: string;
+                        summary: string;
+                        node: (string | null) | null;
+                        market: ({
+                            address: string;
+                            name: string;
+                            slug: string;
+                        } | null) | null;
+                        client: ({
+                            project: string;
+                            accountId: string;
+                        } | null) | null;
+                    }[];
+                    "multipart/form-data": {
+                        name: string;
+                        since: string;
+                        summary: string;
+                        node: (string | null) | null;
+                        market: ({
+                            address: string;
+                            name: string;
+                            slug: string;
+                        } | null) | null;
+                        client: ({
+                            project: string;
+                            accountId: string;
+                        } | null) | null;
+                    }[];
+                    "text/plain": {
+                        name: string;
+                        since: string;
+                        summary: string;
+                        node: (string | null) | null;
+                        market: ({
+                            address: string;
+                            name: string;
+                            slug: string;
+                        } | null) | null;
+                        client: ({
+                            project: string;
+                            accountId: string;
+                        } | null) | null;
+                    }[];
+                };
+            };
+        };
+    };
     "postHostsClaim-tokens": {
         parameters: {
             query?: never;
@@ -15445,6 +16309,52 @@ export interface operations {
                     "application/json": components["schemas"]["Host"];
                     "multipart/form-data": components["schemas"]["Host"];
                     "text/plain": components["schemas"]["Host"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "multipart/form-data": components["schemas"]["Error"];
+                    "text/plain": components["schemas"]["Error"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "multipart/form-data": components["schemas"]["Error"];
+                    "text/plain": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getHostsByIdBenchmarks: {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                /** @description The node address */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostBenchmarks"];
+                    "multipart/form-data": components["schemas"]["HostBenchmarks"];
+                    "text/plain": components["schemas"]["HostBenchmarks"];
                 };
             };
             401: {
@@ -16044,21 +16954,24 @@ export interface operations {
                         name: string;
                         leftMetric: string;
                         rightMetric: string;
-                        createdAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        createdAt: string;
                     }[];
                     "multipart/form-data": {
                         id: number;
                         name: string;
                         leftMetric: string;
                         rightMetric: string;
-                        createdAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        createdAt: string;
                     }[];
                     "text/plain": {
                         id: number;
                         name: string;
                         leftMetric: string;
                         rightMetric: string;
-                        createdAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        createdAt: string;
                     }[];
                 };
             };
@@ -16103,21 +17016,24 @@ export interface operations {
                         name: string;
                         leftMetric: string;
                         rightMetric: string;
-                        createdAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        createdAt: string;
                     };
                     "multipart/form-data": {
                         id: number;
                         name: string;
                         leftMetric: string;
                         rightMetric: string;
-                        createdAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        createdAt: string;
                     };
                     "text/plain": {
                         id: number;
                         name: string;
                         leftMetric: string;
                         rightMetric: string;
-                        createdAt: Record<string, never> | string | number;
+                        /** Format: date-time */
+                        createdAt: string;
                     };
                 };
             };

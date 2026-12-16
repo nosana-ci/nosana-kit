@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Returns the job definition for a job. */
+        /** @description Returns the definition a confidential job runs: its deployment's active revision, with the deployment's SSH keys. */
         get: {
             parameters: {
                 query?: never;
@@ -372,7 +372,7 @@ export interface paths {
                     /** @description Sort order: 'asc' (oldest first) or 'desc' (newest first) */
                     sort_order?: "asc" | "desc";
                     /** @description Filter by task type. Can be single value or comma-separated list */
-                    task?: ("LIST" | "EXTEND" | "STOP") | string;
+                    task?: ("LIST" | "EXTEND" | "STOP" | "UPDATE") | string;
                     /** @description Filter tasks due after this date (ISO 8601 format) */
                     due_after?: string;
                     /** @description Filter tasks due before this date (ISO 8601 format) */
@@ -2298,7 +2298,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** @description Update deployment timeout */
+        /** @description Update deployment timeout. Pass null to unset timeout on INFINITE or SIMPLE-EXTEND deployments so jobs extend indefinitely. */
         patch: {
             parameters: {
                 query?: never;
@@ -2317,7 +2317,8 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        timeout: number;
+                        /** @description Timeout in minutes, at least 1. Required for SIMPLE and SCHEDULED, and at least 60 for INFINITE. Null (or omitted on create) leaves SIMPLE-EXTEND and INFINITE without one: jobs extend indefinitely using the market's max timeout until they end or, for INFINITE, an extension is rejected. */
+                        timeout: number | null;
                     };
                 };
             };
@@ -2329,9 +2330,18 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            timeout: number;
+                            timeout: number | null;
                             updated_at: string;
                         };
+                    };
+                };
+                /** @description Invalid timeout for the deployment's strategy. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
                     };
                 };
                 /** @description Unauthorized. Invalid or missing authentication. */
@@ -2699,7 +2709,6 @@ export interface components {
             owner: string;
             status: "DRAFT" | "ERROR" | "STARTING" | "RUNNING" | "STOPPING" | "STOPPED" | "INSUFFICIENT_FUNDS" | "ARCHIVED";
             replicas: number;
-            timeout: number;
             endpoints: {
                 opId: string;
                 port: number | string;
@@ -2715,14 +2724,21 @@ export interface components {
             /** Format: date-time */
             updated_at: string;
         } & ({
-            strategy: "SIMPLE" | "SIMPLE-EXTEND";
+            /** @enum {string} */
+            strategy: "SIMPLE";
+            timeout: number;
+        } | {
+            /** @enum {string} */
+            strategy: "SIMPLE-EXTEND";
+            timeout?: number;
         } | {
             /** @enum {string} */
             strategy: "SCHEDULED";
+            timeout: number;
             /** @description Cron expression for scheduled deployments */
             schedule: string;
         } | {
-            timeout: number;
+            timeout?: number;
             /** @enum {string} */
             strategy: "INFINITE";
             rotation_time: number;
@@ -2767,7 +2783,7 @@ export interface components {
             /** @enum {string} */
             type: "task";
             id: string;
-            task: "LIST" | "EXTEND" | "STOP";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
             status: "PENDING" | "PROCESSING";
             attempts: number;
             /** Format: date-time */
@@ -2785,7 +2801,7 @@ export interface components {
             /** @enum {string} */
             type: "task";
             id: string;
-            task: "LIST" | "EXTEND" | "STOP";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
             /** @enum {string} */
             status: "DONE";
         };
@@ -2803,8 +2819,8 @@ export interface components {
                 [key: string]: (number | string | boolean) | (number | string | boolean)[];
             };
             replicas: number;
-            /** @description Timeout in minutes, must be at least 1 minute. */
-            timeout: number;
+            /** @description Timeout in minutes, at least 1. Required for SIMPLE and SCHEDULED, and at least 60 for INFINITE. Null (or omitted on create) leaves SIMPLE-EXTEND and INFINITE without one: jobs extend indefinitely using the market's max timeout until they end or, for INFINITE, an extension is rejected. */
+            timeout?: number | null;
             confidential?: boolean;
             /** @description If true, the deployment is started immediately after creation instead of being left as a DRAFT. */
             autostart?: boolean;
@@ -2819,18 +2835,20 @@ export interface components {
             new_vault?: boolean;
             vault?: unknown;
         }) & ({
-            strategy: "SIMPLE" | "SIMPLE-EXTEND";
+            /** @enum {string} */
+            strategy: "SIMPLE";
+        } | {
+            /** @enum {string} */
+            strategy: "SIMPLE-EXTEND";
         } | {
             /** @enum {string} */
             strategy: "SCHEDULED";
             /** @description Cron expression for scheduled deployments */
             schedule: string;
         } | {
-            /** @description Timeout in minutes, must be at least 60 minute. */
-            timeout: number;
             /** @enum {string} */
             strategy: "INFINITE";
-            /** @description Rotation time in seconds. Must be at least 10 minutes less than timeout to allow for proper rotation. */
+            /** @description Rotation time in minutes, at least 5. When timeout is set, must be at least 10 minutes less than timeout to allow for proper rotation. */
             rotation_time?: number;
             /** @description Minutes a job has, from the moment a node starts running it, to open its network tunnel. A job that does not come online in time is stopped and replaced on another node. Must cover the image pull and any operations that run before the exposed one. Requires the job definition to expose at least one port. */
             startup_timeout?: number;
@@ -2876,7 +2894,7 @@ export interface components {
         PublicKey: string;
         /** Task */
         Task: {
-            task: "LIST" | "EXTEND" | "STOP";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
             deploymentId: string;
             tx?: string;
             job?: string;
@@ -2912,12 +2930,11 @@ export interface components {
         };
         /** JobDefinition */
         JobDefinition: {
-            /** @enum {string} */
-            version: "0.1";
-            /** @enum {string} */
-            type: "container";
+            version: string;
+            /** @deprecated */
+            type?: string;
             logistics?: {
-                send: {
+                send?: {
                     /**
                      * @description api        - we receive and send via an endpoint endpoint
                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -2929,7 +2946,7 @@ export interface components {
                         endpoint?: string;
                     };
                 };
-                receive: {
+                receive?: {
                     /**
                      * @description api        - we receive and send via an endpoint endpoint
                      *     api-listen - we create an endpoint to listen for incoming requests
@@ -2953,9 +2970,7 @@ export interface components {
                     [key: string]: string | number;
                 };
             } & {
-                [key: string]: string | number | (string | number)[] | {
-                    [key: string]: string | number | (string | number)[];
-                };
+                [key: string]: unknown;
             };
             global?: {
                 image?: string;
@@ -2971,7 +2986,7 @@ export interface components {
             };
             ops: {
                 /** @enum {string} */
-                type: "container/run" | "container/create-volume";
+                type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
                 id: string;
                 args: {
                     image: string;
@@ -2985,9 +3000,9 @@ export interface components {
                         __spread__: string;
                         chunked?: boolean;
                     } | {
-                        port: number;
+                        port: number | string;
                         /** @enum {string} */
-                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                         health_checks?: ({
                             /** @enum {string} */
                             type: "http";
@@ -3000,20 +3015,56 @@ export interface components {
                                 [key: string]: string;
                             };
                             body?: unknown;
-                            continuous: boolean;
+                            /** @enum {boolean} */
+                            continuous: false;
+                        } | {
+                            /** @enum {string} */
+                            type: "http";
+                            path: string;
+                            /** @enum {string} */
+                            method: "GET" | "POST" | "PUT" | "DELETE";
+                            expected_status: number;
+                            /** @description Construct a type with a set of properties K of type T */
+                            headers?: {
+                                [key: string]: string;
+                            };
+                            body?: unknown;
+                            /** @enum {boolean} */
+                            continuous: true;
+                            interval_seconds?: number;
+                            timeout_seconds?: number;
+                            failure_threshold?: number;
+                            /** @description Restart the container once the service counts as down. */
+                            restart_on_failure?: boolean;
+                            /** @description Most health-triggered restarts of the container; no limit when left out. */
+                            max_restarts?: number;
                         } | {
                             /** @enum {string} */
                             type: "websocket";
                             expected_response: string;
-                            continuous: boolean;
+                            /** @enum {boolean} */
+                            continuous: false;
+                        } | {
+                            /** @enum {string} */
+                            type: "websocket";
+                            expected_response: string;
+                            /** @enum {boolean} */
+                            continuous: true;
+                            interval_seconds?: number;
+                            timeout_seconds?: number;
+                            failure_threshold?: number;
+                            /** @description Restart the container once the service counts as down. */
+                            restart_on_failure?: boolean;
+                            /** @description Most health-triggered restarts of the container; no limit when left out. */
+                            max_restarts?: number;
                         })[];
                     } | (number | string | {
                         __spread__: string;
                         chunked?: boolean;
                     } | {
-                        port: number;
+                        port: number | string;
                         /** @enum {string} */
-                        type?: "api" | "web" | "websocket" | "webapi" | "none";
+                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
                         health_checks?: ({
                             /** @enum {string} */
                             type: "http";
@@ -3026,16 +3077,53 @@ export interface components {
                                 [key: string]: string;
                             };
                             body?: unknown;
-                            continuous: boolean;
+                            /** @enum {boolean} */
+                            continuous: false;
+                        } | {
+                            /** @enum {string} */
+                            type: "http";
+                            path: string;
+                            /** @enum {string} */
+                            method: "GET" | "POST" | "PUT" | "DELETE";
+                            expected_status: number;
+                            /** @description Construct a type with a set of properties K of type T */
+                            headers?: {
+                                [key: string]: string;
+                            };
+                            body?: unknown;
+                            /** @enum {boolean} */
+                            continuous: true;
+                            interval_seconds?: number;
+                            timeout_seconds?: number;
+                            failure_threshold?: number;
+                            /** @description Restart the container once the service counts as down. */
+                            restart_on_failure?: boolean;
+                            /** @description Most health-triggered restarts of the container; no limit when left out. */
+                            max_restarts?: number;
                         } | {
                             /** @enum {string} */
                             type: "websocket";
                             expected_response: string;
-                            continuous: boolean;
+                            /** @enum {boolean} */
+                            continuous: false;
+                        } | {
+                            /** @enum {string} */
+                            type: "websocket";
+                            expected_response: string;
+                            /** @enum {boolean} */
+                            continuous: true;
+                            interval_seconds?: number;
+                            timeout_seconds?: number;
+                            failure_threshold?: number;
+                            /** @description Restart the container once the service counts as down. */
+                            restart_on_failure?: boolean;
+                            /** @description Most health-triggered restarts of the container; no limit when left out. */
+                            max_restarts?: number;
                         })[];
                     })[];
                     gpu?: boolean;
                     work_dir?: string;
+                    output?: string;
                     entrypoint?: string | string[];
                     env?: {
                         [key: string]: string;
@@ -3045,6 +3133,13 @@ export interface components {
                         policy: "on-failure";
                         restart_tries?: number;
                     } | ("on-failure" | "no" | "always" | "unless-stopped");
+                    /**
+                     * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
+                     *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
+                     *     `"67108864"`. Leave it out for the runtime's default (64 MiB).
+                     */
+                    shm_size?: string;
+                    required_vram?: number;
                     private?: boolean;
                     resources?: ({
                         __spread__: string;
@@ -3110,6 +3205,158 @@ export interface components {
                             server?: string;
                         };
                     };
+                    /** @enum {string} */
+                    trusted_execution_env?: "SEV-SNP" | "SEV-GUEST";
+                } | {
+                    /** @description Disk image to fetch and boot (OCI artifact, URL, or IPFS CID). Required. */
+                    image: string;
+                    /** @description vCPU count. */
+                    cpu?: number;
+                    /** @description Memory — MiB as a number, or a human string like "4G". */
+                    memory?: string | number;
+                    /** @description Root disk size — MiB as a number, or a human string like "20G". */
+                    disk?: string | number;
+                    /** @description Pass a GPU through to the guest (VFIO). */
+                    gpu?: boolean;
+                    /** @description Command to run on boot (delivered via cloud-init / the guest agent). */
+                    cmd?: string | string[];
+                    env?: {
+                        [key: string]: string;
+                    };
+                    /** @description Ports to expose — same grammar as `container/run`. */
+                    expose?: number | string | {
+                        __spread__: string;
+                        chunked?: boolean;
+                    } | {
+                        port: number | string;
+                        /** @enum {string} */
+                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                        health_checks?: ({
+                            /** @enum {string} */
+                            type: "http";
+                            path: string;
+                            /** @enum {string} */
+                            method: "GET" | "POST" | "PUT" | "DELETE";
+                            expected_status: number;
+                            /** @description Construct a type with a set of properties K of type T */
+                            headers?: {
+                                [key: string]: string;
+                            };
+                            body?: unknown;
+                            /** @enum {boolean} */
+                            continuous: false;
+                        } | {
+                            /** @enum {string} */
+                            type: "http";
+                            path: string;
+                            /** @enum {string} */
+                            method: "GET" | "POST" | "PUT" | "DELETE";
+                            expected_status: number;
+                            /** @description Construct a type with a set of properties K of type T */
+                            headers?: {
+                                [key: string]: string;
+                            };
+                            body?: unknown;
+                            /** @enum {boolean} */
+                            continuous: true;
+                            interval_seconds?: number;
+                            timeout_seconds?: number;
+                            failure_threshold?: number;
+                            /** @description Restart the container once the service counts as down. */
+                            restart_on_failure?: boolean;
+                            /** @description Most health-triggered restarts of the container; no limit when left out. */
+                            max_restarts?: number;
+                        } | {
+                            /** @enum {string} */
+                            type: "websocket";
+                            expected_response: string;
+                            /** @enum {boolean} */
+                            continuous: false;
+                        } | {
+                            /** @enum {string} */
+                            type: "websocket";
+                            expected_response: string;
+                            /** @enum {boolean} */
+                            continuous: true;
+                            interval_seconds?: number;
+                            timeout_seconds?: number;
+                            failure_threshold?: number;
+                            /** @description Restart the container once the service counts as down. */
+                            restart_on_failure?: boolean;
+                            /** @description Most health-triggered restarts of the container; no limit when left out. */
+                            max_restarts?: number;
+                        })[];
+                    } | (number | string | {
+                        __spread__: string;
+                        chunked?: boolean;
+                    } | {
+                        port: number | string;
+                        /** @enum {string} */
+                        type?: "api" | "web" | "websocket" | "webapi" | "none" | "tcp";
+                        health_checks?: ({
+                            /** @enum {string} */
+                            type: "http";
+                            path: string;
+                            /** @enum {string} */
+                            method: "GET" | "POST" | "PUT" | "DELETE";
+                            expected_status: number;
+                            /** @description Construct a type with a set of properties K of type T */
+                            headers?: {
+                                [key: string]: string;
+                            };
+                            body?: unknown;
+                            /** @enum {boolean} */
+                            continuous: false;
+                        } | {
+                            /** @enum {string} */
+                            type: "http";
+                            path: string;
+                            /** @enum {string} */
+                            method: "GET" | "POST" | "PUT" | "DELETE";
+                            expected_status: number;
+                            /** @description Construct a type with a set of properties K of type T */
+                            headers?: {
+                                [key: string]: string;
+                            };
+                            body?: unknown;
+                            /** @enum {boolean} */
+                            continuous: true;
+                            interval_seconds?: number;
+                            timeout_seconds?: number;
+                            failure_threshold?: number;
+                            /** @description Restart the container once the service counts as down. */
+                            restart_on_failure?: boolean;
+                            /** @description Most health-triggered restarts of the container; no limit when left out. */
+                            max_restarts?: number;
+                        } | {
+                            /** @enum {string} */
+                            type: "websocket";
+                            expected_response: string;
+                            /** @enum {boolean} */
+                            continuous: false;
+                        } | {
+                            /** @enum {string} */
+                            type: "websocket";
+                            expected_response: string;
+                            /** @enum {boolean} */
+                            continuous: true;
+                            interval_seconds?: number;
+                            timeout_seconds?: number;
+                            failure_threshold?: number;
+                            /** @description Restart the container once the service counts as down. */
+                            restart_on_failure?: boolean;
+                            /** @description Most health-triggered restarts of the container; no limit when left out. */
+                            max_restarts?: number;
+                        })[];
+                    })[];
+                    /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
+                    private?: boolean;
+                    /** @description Restart policy — same grammar as `container/run`. */
+                    restart_policy?: {
+                        /** @enum {string} */
+                        policy: "on-failure";
+                        restart_tries?: number;
+                    } | ("on-failure" | "no" | "always" | "unless-stopped");
                 } | {
                     name: string;
                 };
@@ -3150,6 +3397,12 @@ export interface components {
                 results?: {
                     [key: string]: string | string[];
                 };
+                /** @description Every error the operation hit, in order. */
+                errors: {
+                    event: string;
+                    message: string;
+                    code?: number;
+                }[];
                 error?: {
                     event: string;
                     message: string;
@@ -3202,6 +3455,69 @@ export interface components {
                     };
                 } | ("private" | "public");
             };
+            revisions?: {
+                opStates: {
+                    providerId: string | null;
+                    operationId: string | null;
+                    group: string | null;
+                    status: string | null;
+                    startTime: number | null;
+                    endTime: number | null;
+                    exitCode: number | null;
+                    logs: {
+                        /** @enum {string} */
+                        type: "stdin" | "stdout" | "stderr" | "nodeerr";
+                        log?: string;
+                        timestamp: string;
+                    }[];
+                    results?: {
+                        [key: string]: string | string[];
+                    };
+                    /** @description Every error the operation hit, in order. */
+                    errors: {
+                        event: string;
+                        message: string;
+                        code?: number;
+                    }[];
+                    error?: {
+                        event: string;
+                        message: string;
+                        code?: number;
+                    };
+                    diagnostics: {
+                        reason: {
+                            hostShutDown: boolean;
+                            jobStopped: boolean;
+                            jobExpired: boolean;
+                            reason?: string;
+                        };
+                        state?: {
+                            Status: string;
+                            Running: boolean;
+                            Paused: boolean;
+                            Restarting: boolean;
+                            OOMKilled: boolean;
+                            Dead: boolean;
+                            Pid: number;
+                            ExitCode: number;
+                            Error: string;
+                            StartedAt: string;
+                            FinishedAt: string;
+                            Health?: {
+                                Status: string;
+                                FailingStreak: number;
+                                Log: {
+                                    Start: string;
+                                    End: string;
+                                    ExitCode: number;
+                                    Output: string;
+                                }[] | null;
+                            };
+                            RestartCount: number;
+                        };
+                    };
+                }[];
+            }[];
         };
     };
     responses: never;

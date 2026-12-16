@@ -236,3 +236,4 @@ export type * from './routes/reservations/types.js';
 export type * from './routes/deployments/types.js';
 export type * from './routes/node/types.js';
 export type * from './routes/campaigns/types.js';
+export type { HostManagerSchemas } from './routes/hosts/types.js';

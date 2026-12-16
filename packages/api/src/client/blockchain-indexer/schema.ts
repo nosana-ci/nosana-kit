@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * List jobs
-         * @description List jobs with optional filtering by state, market, node, poster, and payer
+         * @description List jobs with optional filtering by state, market, node, poster, and payer. Pass `nextCursor` back as `cursor` to get the next page. `offset` is limited to 10,000; use `cursor` to page further.
          */
         get: operations["getJobs"];
         put?: never;
@@ -155,6 +155,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/outcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Job outcomes over recent hours
+         * @description Jobs that finished in the last `hours` (default 24) with a result status, and how many of them failed, with optional filtering by market, node and poster.
+         */
+        get: operations["getJobsOutcomes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/network": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Network activity now
+         * @description Over the `range` (default 24h), per market and in total: jobs finished and failed and GPU hours in use, with jobs running and waiting now; the nodes running a job; the top posters by GPU hours and the whole network with a series per bucket; the same totals and series over the comparison window; the top failure causes. Counted the same way as the network alerts; cached 30 seconds for 24h, 5 minutes for 3d and 7d, an hour for 30d and longer. With `market`, `poster` or `node` (at most one; 400 otherwise) every figure counts only that market's, poster's or node's jobs. Admin only: send `Authorization: Bearer <admin session token>` with the admin:host-manager:read scope; 401 without a valid token, 403 without the scope.
+         */
+        get: operations["getJobsNetwork"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jobs/network/nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Job outcomes per node
+         * @description For every node with a job finished over the `range` (default 24h): jobs finished and failed, counted as in /jobs/network, and failures of kind "node". Cached and admin only, as /jobs/network.
+         */
+        get: operations["getJobsNetworkNodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/batch": {
         parameters: {
             query?: never;
@@ -175,6 +235,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jobs/{address}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a job's on-chain transaction events
+         * @description Returns the decoded Nosana Jobs instructions recorded for a job (list, delist, work/pickup, extend, end/stop, finish, complete), oldest first, with typed event data in `data` (e.g. Extend → { timeout } where timeout is the job's new absolute timeout after extending). Events are indexed going forward only, so an older job may return an empty list.
+         *
+         *     A `Work` event isn't always a real on-chain instruction: a job matched instantly against an already-queued node has no separate Work instruction (the program matches it inside List itself), so one is synthesized so `type === "Work"` still marks when the job started running. Synthesized events are flagged with `data.synthetic: true`.
+         */
+        get: operations["getJobsByAddressEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jobs/{address}": {
         parameters: {
             query?: never;
@@ -187,6 +269,83 @@ export interface paths {
          * @description Retrieve a job account by its address
          */
         get: operations["getJobsByAddress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/markets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List markets with live queue and running counts
+         * @description Current on-chain state of every market: nodes in queue, jobs in queue, nodes running a job, the queued addresses, job pricing/timeout, and the settings account and project access key of a restricted market (both null for a market open to all projects).
+         */
+        get: operations["getMarkets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/markets/queued-nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List nodes waiting in every node-queue market
+         * @description One entry per queued node across all markets whose queue type is NODE_QUEUE (1), with `position` as the node's 0-based index in that market's queue. Ordered by market, then position.
+         */
+        get: operations["getMarketsQueued-nodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/markets/running-nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List nodes running a job in any market
+         * @description Distinct addresses of nodes with a RUNNING job, across all markets.
+         */
+        get: operations["getMarketsRunning-nodes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/markets/{address}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a market by address */
+        get: operations["getMarketsByAddress"];
         put?: never;
         post?: never;
         delete?: never;
@@ -266,6 +425,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stats/daily-earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List daily node earnings
+         * @description USD earned from completed jobs per UTC day, node and market, for up to 100 nodes and at most 366 days (both dates inclusive), optionally filtered by `markets` (up to 100). Only days with earnings are returned, ordered by date, node, then market.
+         */
+        get: operations["getStatsDaily-earnings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stats/earnings-totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Total earnings per node
+         * @description USD earned from completed jobs over all time, for up to 100 nodes. Every distinct node asked for is in the results, in the order asked, with 0 for a node that has not earned.
+         */
+        get: operations["getStatsEarnings-totals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metrics": {
         parameters: {
             query?: never;
@@ -315,6 +514,8 @@ export interface operations {
             query?: {
                 limit?: string | number;
                 offset?: string | number;
+                cursor?: string;
+                order?: "desc" | "asc";
                 state?: "QUEUED" | "RUNNING" | "COMPLETED" | "STOPPED";
                 market?: string;
                 node?: string;
@@ -337,7 +538,86 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        jobs: ({
+                            id: number;
+                            address: string;
+                            ipfsJob: (string | null) | null;
+                            ipfsResult: (string | null) | null;
+                            market: string;
+                            node: string;
+                            payer: string;
+                            price: number;
+                            project: string;
+                            state: number;
+                            type: (string | null) | null;
+                            jobStatus: (string | null) | null;
+                            timeEnd: number;
+                            timeStart: number;
+                            timeout: number;
+                            usdRewardPerHour: (number | null) | null;
+                            listedAt: (number | null) | null;
+                        } & {
+                            jobDefinition: (unknown | null) | null;
+                            jobResult: (unknown | null) | null;
+                        })[];
+                        totalJobs: number;
+                        nextCursor: (string | null) | null;
+                    };
+                    "multipart/form-data": {
+                        jobs: ({
+                            id: number;
+                            address: string;
+                            ipfsJob: (string | null) | null;
+                            ipfsResult: (string | null) | null;
+                            market: string;
+                            node: string;
+                            payer: string;
+                            price: number;
+                            project: string;
+                            state: number;
+                            type: (string | null) | null;
+                            jobStatus: (string | null) | null;
+                            timeEnd: number;
+                            timeStart: number;
+                            timeout: number;
+                            usdRewardPerHour: (number | null) | null;
+                            listedAt: (number | null) | null;
+                        } & {
+                            jobDefinition: (unknown | null) | null;
+                            jobResult: (unknown | null) | null;
+                        })[];
+                        totalJobs: number;
+                        nextCursor: (string | null) | null;
+                    };
+                    "text/plain": {
+                        jobs: ({
+                            id: number;
+                            address: string;
+                            ipfsJob: (string | null) | null;
+                            ipfsResult: (string | null) | null;
+                            market: string;
+                            node: string;
+                            payer: string;
+                            price: number;
+                            project: string;
+                            state: number;
+                            type: (string | null) | null;
+                            jobStatus: (string | null) | null;
+                            timeEnd: number;
+                            timeStart: number;
+                            timeout: number;
+                            usdRewardPerHour: (number | null) | null;
+                            listedAt: (number | null) | null;
+                        } & {
+                            jobDefinition: (unknown | null) | null;
+                            jobResult: (unknown | null) | null;
+                        })[];
+                        totalJobs: number;
+                        nextCursor: (string | null) | null;
+                    };
+                };
             };
         };
     };
@@ -354,7 +634,23 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        [key: string]: {
+                            running: number;
+                        };
+                    };
+                    "multipart/form-data": {
+                        [key: string]: {
+                            running: number;
+                        };
+                    };
+                    "text/plain": {
+                        [key: string]: {
+                            running: number;
+                        };
+                    };
+                };
             };
         };
     };
@@ -373,7 +669,11 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": string[];
+                    "multipart/form-data": string[];
+                    "text/plain": string[];
+                };
             };
         };
     };
@@ -393,7 +693,50 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        market: string;
+                        jobs: {
+                            address: string;
+                            timeStart: number;
+                            timeout: number;
+                        }[];
+                    } | {
+                        [key: string]: {
+                            address: string;
+                            timeStart: number;
+                            timeout: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        market: string;
+                        jobs: {
+                            address: string;
+                            timeStart: number;
+                            timeout: number;
+                        }[];
+                    } | {
+                        [key: string]: {
+                            address: string;
+                            timeStart: number;
+                            timeout: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        market: string;
+                        jobs: {
+                            address: string;
+                            timeStart: number;
+                            timeout: number;
+                        }[];
+                    } | {
+                        [key: string]: {
+                            address: string;
+                            timeStart: number;
+                            timeout: number;
+                        }[];
+                    };
+                };
             };
         };
     };
@@ -402,6 +745,8 @@ export interface operations {
             query?: {
                 limit?: string | number;
                 offset?: string | number;
+                cursor?: string;
+                order?: "desc" | "asc";
                 state?: "QUEUED" | "RUNNING" | "COMPLETED" | "STOPPED";
                 market?: string;
                 node?: string;
@@ -424,7 +769,182 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        completed: number;
+                        duration: string;
+                        price: string;
+                        usdReward: string;
+                        retrieved: number;
+                    } | {
+                        retrieved: number;
+                        completed: number;
+                        duration: number;
+                        price: number;
+                        usdReward: number;
+                        markets: {
+                            market: string;
+                            name: (string | null) | null;
+                            completed: number;
+                            duration: number;
+                            price: number;
+                            usdReward: number;
+                        }[];
+                    } | {
+                        retrieved: number;
+                        completed: number;
+                        duration: number;
+                        price: number;
+                        usdReward: number;
+                        projects: {
+                            project: string;
+                            completed: number;
+                            duration: number;
+                            price: number;
+                            usdReward: number;
+                        }[];
+                    } | {
+                        retrieved: number;
+                        series: {
+                            time: string;
+                            completed: number;
+                            duration: number;
+                            price: number;
+                            usdReward: number;
+                            projects?: {
+                                project: string;
+                                completed: number;
+                                duration: number;
+                                price: number;
+                                usdReward: number;
+                            }[];
+                            markets?: {
+                                market: string;
+                                name: (string | null) | null;
+                                completed: number;
+                                duration: string;
+                                price: string;
+                                usdReward: (string | null) | null;
+                            }[];
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        completed: number;
+                        duration: string;
+                        price: string;
+                        usdReward: string;
+                        retrieved: number;
+                    } | {
+                        retrieved: number;
+                        completed: number;
+                        duration: number;
+                        price: number;
+                        usdReward: number;
+                        markets: {
+                            market: string;
+                            name: (string | null) | null;
+                            completed: number;
+                            duration: number;
+                            price: number;
+                            usdReward: number;
+                        }[];
+                    } | {
+                        retrieved: number;
+                        completed: number;
+                        duration: number;
+                        price: number;
+                        usdReward: number;
+                        projects: {
+                            project: string;
+                            completed: number;
+                            duration: number;
+                            price: number;
+                            usdReward: number;
+                        }[];
+                    } | {
+                        retrieved: number;
+                        series: {
+                            time: string;
+                            completed: number;
+                            duration: number;
+                            price: number;
+                            usdReward: number;
+                            projects?: {
+                                project: string;
+                                completed: number;
+                                duration: number;
+                                price: number;
+                                usdReward: number;
+                            }[];
+                            markets?: {
+                                market: string;
+                                name: (string | null) | null;
+                                completed: number;
+                                duration: string;
+                                price: string;
+                                usdReward: (string | null) | null;
+                            }[];
+                        }[];
+                    };
+                    "text/plain": {
+                        completed: number;
+                        duration: string;
+                        price: string;
+                        usdReward: string;
+                        retrieved: number;
+                    } | {
+                        retrieved: number;
+                        completed: number;
+                        duration: number;
+                        price: number;
+                        usdReward: number;
+                        markets: {
+                            market: string;
+                            name: (string | null) | null;
+                            completed: number;
+                            duration: number;
+                            price: number;
+                            usdReward: number;
+                        }[];
+                    } | {
+                        retrieved: number;
+                        completed: number;
+                        duration: number;
+                        price: number;
+                        usdReward: number;
+                        projects: {
+                            project: string;
+                            completed: number;
+                            duration: number;
+                            price: number;
+                            usdReward: number;
+                        }[];
+                    } | {
+                        retrieved: number;
+                        series: {
+                            time: string;
+                            completed: number;
+                            duration: number;
+                            price: number;
+                            usdReward: number;
+                            projects?: {
+                                project: string;
+                                completed: number;
+                                duration: number;
+                                price: number;
+                                usdReward: number;
+                            }[];
+                            markets?: {
+                                market: string;
+                                name: (string | null) | null;
+                                completed: number;
+                                duration: string;
+                                price: string;
+                                usdReward: (string | null) | null;
+                            }[];
+                        }[];
+                    };
+                };
             };
         };
     };
@@ -443,7 +963,29 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        total: number;
+                        data: {
+                            x: number;
+                            y: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        total: number;
+                        data: {
+                            x: number;
+                            y: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        total: number;
+                        data: {
+                            x: number;
+                            y: number;
+                        }[];
+                    };
+                };
             };
         };
     };
@@ -462,7 +1004,29 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        total: number;
+                        data: {
+                            x: number;
+                            y: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        total: number;
+                        data: {
+                            x: number;
+                            y: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        total: number;
+                        data: {
+                            x: number;
+                            y: number;
+                        }[];
+                    };
+                };
             };
         };
     };
@@ -511,6 +1075,599 @@ export interface operations {
                             COMPLETED: number;
                             STOPPED: number;
                         };
+                    };
+                };
+            };
+        };
+    };
+    getJobsOutcomes: {
+        parameters: {
+            query?: {
+                market?: string;
+                node?: string;
+                poster?: string;
+                hours?: string | number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Start of the window, unix seconds. */
+                        since: number;
+                        /** @description Jobs that finished in the window with a result status. */
+                        finished: number;
+                        /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                        failed: number;
+                    };
+                    "multipart/form-data": {
+                        /** @description Start of the window, unix seconds. */
+                        since: number;
+                        /** @description Jobs that finished in the window with a result status. */
+                        finished: number;
+                        /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                        failed: number;
+                    };
+                    "text/plain": {
+                        /** @description Start of the window, unix seconds. */
+                        since: number;
+                        /** @description Jobs that finished in the window with a result status. */
+                        finished: number;
+                        /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                        failed: number;
+                    };
+                };
+            };
+        };
+    };
+    getJobsNetwork: {
+        parameters: {
+            query?: {
+                /** @description How far back range-dependent figures look: 24h (hourly buckets), 3d (3 hours), 7d (6 hours), 30d or 90d (daily), 1y or all (weeks from Monday 00:00 UTC; all starts at the first job's week). */
+                range?: "24h" | "3d" | "7d" | "30d" | "90d" | "1y" | "all";
+                /** @description Only this market's jobs. */
+                market?: string;
+                /** @description Only jobs posted by this project. */
+                poster?: string;
+                /** @description Only jobs run by this node. */
+                node?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description When the numbers were taken, unix seconds. */
+                        asOf: number;
+                        /** @description Where the range starts, unix seconds: `totals`, `markets` and `posters` count from here; `series` starts at the bucket holding it. */
+                        since: number;
+                        /**
+                         * @default 24h
+                         * @enum {string}
+                         */
+                        range: "24h" | "3d" | "7d" | "30d" | "90d" | "1y" | "all";
+                        /** @description Length of one series bucket. */
+                        bucketSeconds: number;
+                        totals: {
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                        };
+                        /** @description `totals` over the comparison window: the same window 7 days earlier for 24h, 3d and 7d, the stretch just before for 30d and 90d; null for 1y and all. `running` and `waiting` are 0, since past queue and running states are not kept. */
+                        totalsPrevious: ({
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                        } | null) | null;
+                        markets: {
+                            market: string;
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                            /** @description How long the oldest waiting job has waited; null when none waits. */
+                            waitingLongestSeconds: (number | null) | null;
+                        }[];
+                        /** @description Distinct nodes with a running job, as counted in `running`. */
+                        runningNodes: string[];
+                        /** @description The 10 posters with the most GPU hours over the range, then one entry for the rest. */
+                        posters: {
+                            /** @description The jobs' project; null sums every poster outside the top list. */
+                            poster: (string | null) | null;
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                            /** @description Every bucket of the range, oldest first, every bucket present. */
+                            series: {
+                                /** @description Start of the UTC-aligned bucket, unix seconds. */
+                                start: number;
+                                finished: number;
+                                failed: number;
+                                gpuHours: number;
+                            }[];
+                        }[];
+                        /** @description Every poster summed, per bucket from the one holding the range's start to the one holding `asOf` (which is partial), oldest first. */
+                        series: {
+                            /** @description Start of the UTC-aligned bucket, unix seconds. */
+                            start: number;
+                            finished: number;
+                            failed: number;
+                            gpuHours: number;
+                        }[];
+                        /** @description `series` over the comparison window, bucket by bucket, each by its own (earlier) start; the last one ends as far into its bucket as `asOf` does. Null for 1y and all. */
+                        seriesPrevious: ({
+                            /** @description Start of the UTC-aligned bucket, unix seconds. */
+                            start: number;
+                            finished: number;
+                            failed: number;
+                            gpuHours: number;
+                        }[] | null) | null;
+                        /** @description The 5 causes with the most failed jobs over the range. */
+                        failureCauses: {
+                            /** @description The result's first error message, or "exit <code> in <operation id>", or the failed operation's error message (first line), or "no reason recorded". */
+                            cause: string;
+                            /** @description node: the result carries error text; program: an operation exited with a code; unknown: anything else, including an operation that failed with only a message. */
+                            kind: "node" | "program" | "unknown";
+                            jobs: number;
+                            /** @description Distinct nodes that ran these jobs. */
+                            nodes: number;
+                            /** @description Who posted the failed jobs, most first. */
+                            posters: {
+                                poster: string;
+                                jobs: number;
+                            }[];
+                            /** @description Up to 10 nodes that ran these jobs, most failures first. */
+                            nodeAddresses: string[];
+                            /** @description The markets of the failed jobs, most first. */
+                            markets: {
+                                market: string;
+                                jobs: number;
+                            }[];
+                            /** @description Up to 3 of the failed jobs' addresses, newest first. */
+                            exampleJobs: string[];
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        /** @description When the numbers were taken, unix seconds. */
+                        asOf: number;
+                        /** @description Where the range starts, unix seconds: `totals`, `markets` and `posters` count from here; `series` starts at the bucket holding it. */
+                        since: number;
+                        /**
+                         * @default 24h
+                         * @enum {string}
+                         */
+                        range: "24h" | "3d" | "7d" | "30d" | "90d" | "1y" | "all";
+                        /** @description Length of one series bucket. */
+                        bucketSeconds: number;
+                        totals: {
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                        };
+                        /** @description `totals` over the comparison window: the same window 7 days earlier for 24h, 3d and 7d, the stretch just before for 30d and 90d; null for 1y and all. `running` and `waiting` are 0, since past queue and running states are not kept. */
+                        totalsPrevious: ({
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                        } | null) | null;
+                        markets: {
+                            market: string;
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                            /** @description How long the oldest waiting job has waited; null when none waits. */
+                            waitingLongestSeconds: (number | null) | null;
+                        }[];
+                        /** @description Distinct nodes with a running job, as counted in `running`. */
+                        runningNodes: string[];
+                        /** @description The 10 posters with the most GPU hours over the range, then one entry for the rest. */
+                        posters: {
+                            /** @description The jobs' project; null sums every poster outside the top list. */
+                            poster: (string | null) | null;
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                            /** @description Every bucket of the range, oldest first, every bucket present. */
+                            series: {
+                                /** @description Start of the UTC-aligned bucket, unix seconds. */
+                                start: number;
+                                finished: number;
+                                failed: number;
+                                gpuHours: number;
+                            }[];
+                        }[];
+                        /** @description Every poster summed, per bucket from the one holding the range's start to the one holding `asOf` (which is partial), oldest first. */
+                        series: {
+                            /** @description Start of the UTC-aligned bucket, unix seconds. */
+                            start: number;
+                            finished: number;
+                            failed: number;
+                            gpuHours: number;
+                        }[];
+                        /** @description `series` over the comparison window, bucket by bucket, each by its own (earlier) start; the last one ends as far into its bucket as `asOf` does. Null for 1y and all. */
+                        seriesPrevious: ({
+                            /** @description Start of the UTC-aligned bucket, unix seconds. */
+                            start: number;
+                            finished: number;
+                            failed: number;
+                            gpuHours: number;
+                        }[] | null) | null;
+                        /** @description The 5 causes with the most failed jobs over the range. */
+                        failureCauses: {
+                            /** @description The result's first error message, or "exit <code> in <operation id>", or the failed operation's error message (first line), or "no reason recorded". */
+                            cause: string;
+                            /** @description node: the result carries error text; program: an operation exited with a code; unknown: anything else, including an operation that failed with only a message. */
+                            kind: "node" | "program" | "unknown";
+                            jobs: number;
+                            /** @description Distinct nodes that ran these jobs. */
+                            nodes: number;
+                            /** @description Who posted the failed jobs, most first. */
+                            posters: {
+                                poster: string;
+                                jobs: number;
+                            }[];
+                            /** @description Up to 10 nodes that ran these jobs, most failures first. */
+                            nodeAddresses: string[];
+                            /** @description The markets of the failed jobs, most first. */
+                            markets: {
+                                market: string;
+                                jobs: number;
+                            }[];
+                            /** @description Up to 3 of the failed jobs' addresses, newest first. */
+                            exampleJobs: string[];
+                        }[];
+                    };
+                    "text/plain": {
+                        /** @description When the numbers were taken, unix seconds. */
+                        asOf: number;
+                        /** @description Where the range starts, unix seconds: `totals`, `markets` and `posters` count from here; `series` starts at the bucket holding it. */
+                        since: number;
+                        /**
+                         * @default 24h
+                         * @enum {string}
+                         */
+                        range: "24h" | "3d" | "7d" | "30d" | "90d" | "1y" | "all";
+                        /** @description Length of one series bucket. */
+                        bucketSeconds: number;
+                        totals: {
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                        };
+                        /** @description `totals` over the comparison window: the same window 7 days earlier for 24h, 3d and 7d, the stretch just before for 30d and 90d; null for 1y and all. `running` and `waiting` are 0, since past queue and running states are not kept. */
+                        totalsPrevious: ({
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                        } | null) | null;
+                        markets: {
+                            market: string;
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                            /** @description How long the oldest waiting job has waited; null when none waits. */
+                            waitingLongestSeconds: (number | null) | null;
+                        }[];
+                        /** @description Distinct nodes with a running job, as counted in `running`. */
+                        runningNodes: string[];
+                        /** @description The 10 posters with the most GPU hours over the range, then one entry for the rest. */
+                        posters: {
+                            /** @description The jobs' project; null sums every poster outside the top list. */
+                            poster: (string | null) | null;
+                            /** @description Jobs finished over the range with a result status. */
+                            finished: number;
+                            /** @description Of those, jobs whose status is failed, init error, logistics-error or validation-error. */
+                            failed: number;
+                            /** @description Jobs in state 1 that are still within their timeout. Unlike /jobs/running, a job past its timeout is left out: it never reported its end. */
+                            running: number;
+                            /** @description Jobs queued for a node now, listed within the last 24 hours. */
+                            waiting: number;
+                            /** @description GPU hours in use over the range; a job is one GPU, and never counts past its timeout. */
+                            gpuHours: number;
+                            /** @description Every bucket of the range, oldest first, every bucket present. */
+                            series: {
+                                /** @description Start of the UTC-aligned bucket, unix seconds. */
+                                start: number;
+                                finished: number;
+                                failed: number;
+                                gpuHours: number;
+                            }[];
+                        }[];
+                        /** @description Every poster summed, per bucket from the one holding the range's start to the one holding `asOf` (which is partial), oldest first. */
+                        series: {
+                            /** @description Start of the UTC-aligned bucket, unix seconds. */
+                            start: number;
+                            finished: number;
+                            failed: number;
+                            gpuHours: number;
+                        }[];
+                        /** @description `series` over the comparison window, bucket by bucket, each by its own (earlier) start; the last one ends as far into its bucket as `asOf` does. Null for 1y and all. */
+                        seriesPrevious: ({
+                            /** @description Start of the UTC-aligned bucket, unix seconds. */
+                            start: number;
+                            finished: number;
+                            failed: number;
+                            gpuHours: number;
+                        }[] | null) | null;
+                        /** @description The 5 causes with the most failed jobs over the range. */
+                        failureCauses: {
+                            /** @description The result's first error message, or "exit <code> in <operation id>", or the failed operation's error message (first line), or "no reason recorded". */
+                            cause: string;
+                            /** @description node: the result carries error text; program: an operation exited with a code; unknown: anything else, including an operation that failed with only a message. */
+                            kind: "node" | "program" | "unknown";
+                            jobs: number;
+                            /** @description Distinct nodes that ran these jobs. */
+                            nodes: number;
+                            /** @description Who posted the failed jobs, most first. */
+                            posters: {
+                                poster: string;
+                                jobs: number;
+                            }[];
+                            /** @description Up to 10 nodes that ran these jobs, most failures first. */
+                            nodeAddresses: string[];
+                            /** @description The markets of the failed jobs, most first. */
+                            markets: {
+                                market: string;
+                                jobs: number;
+                            }[];
+                            /** @description Up to 3 of the failed jobs' addresses, newest first. */
+                            exampleJobs: string[];
+                        }[];
+                    };
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Which filters were given; at most one is allowed. */
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        /** @description Which filters were given; at most one is allowed. */
+                        message: string;
+                    };
+                    "text/plain": {
+                        /** @description Which filters were given; at most one is allowed. */
+                        message: string;
+                    };
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                    "text/plain": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                    "text/plain": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    getJobsNetworkNodes: {
+        parameters: {
+            query?: {
+                /** @description How far back range-dependent figures look: 24h (hourly buckets), 3d (3 hours), 7d (6 hours), 30d or 90d (daily), 1y or all (weeks from Monday 00:00 UTC; all starts at the first job's week). */
+                range?: "24h" | "3d" | "7d" | "30d" | "90d" | "1y" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every node with a job finished over the range, in address order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        node: string;
+                        /** @description Jobs the node finished over the range with a result status. */
+                        finished: number;
+                        /** @description Of those, failed jobs as in /jobs/network `totals`. */
+                        failed: number;
+                        /** @description Of those, failures whose cause is of kind "node" (see `failureCauses`). */
+                        nodeFailed: number;
+                        /** @description The failed jobs per poster and market, most first, with their "node"-kind part. For a poster whose jobs are known to work, every failure points at the node. */
+                        failures: {
+                            poster: string;
+                            market: string;
+                            failed: number;
+                            nodeFailed: number;
+                        }[];
+                    }[];
+                    "multipart/form-data": {
+                        node: string;
+                        /** @description Jobs the node finished over the range with a result status. */
+                        finished: number;
+                        /** @description Of those, failed jobs as in /jobs/network `totals`. */
+                        failed: number;
+                        /** @description Of those, failures whose cause is of kind "node" (see `failureCauses`). */
+                        nodeFailed: number;
+                        /** @description The failed jobs per poster and market, most first, with their "node"-kind part. For a poster whose jobs are known to work, every failure points at the node. */
+                        failures: {
+                            poster: string;
+                            market: string;
+                            failed: number;
+                            nodeFailed: number;
+                        }[];
+                    }[];
+                    "text/plain": {
+                        node: string;
+                        /** @description Jobs the node finished over the range with a result status. */
+                        finished: number;
+                        /** @description Of those, failed jobs as in /jobs/network `totals`. */
+                        failed: number;
+                        /** @description Of those, failures whose cause is of kind "node" (see `failureCauses`). */
+                        nodeFailed: number;
+                        /** @description The failed jobs per poster and market, most first, with their "node"-kind part. For a poster whose jobs are known to work, every failure points at the node. */
+                        failures: {
+                            poster: string;
+                            market: string;
+                            failed: number;
+                            nodeFailed: number;
+                        }[];
+                    }[];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                    "text/plain": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
+                    };
+                    "text/plain": {
+                        /** @description Unauthorized (no valid admin token) or Forbidden (no scope). */
+                        message: string;
                     };
                 };
             };
@@ -606,6 +1763,68 @@ export interface operations {
             };
         };
     };
+    getJobsByAddressEvents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        jobAddress: (string | null) | null;
+                        nodeAddress: (string | null) | null;
+                        marketAddress: (string | null) | null;
+                        runAddress: (string | null) | null;
+                        /** @description Instruction type (List, Delist, Work, Extend, End, Finish, Complete, ...). "Work" isn't always a real on-chain instruction: a job matched instantly against an already-queued node has none, so one is synthesized — see `data.synthetic`. */
+                        type: string;
+                        signature: string;
+                        instructionIndex: number;
+                        slot: (number | null) | null;
+                        blockTime: (number | null) | null;
+                        /** @description Typed per-event fields (e.g. Extend -> { timeout }). A synthesized Work event (see `type`) carries { synthetic: true } here instead of real instruction data. */
+                        data: (unknown | null) | null;
+                    }[];
+                    "multipart/form-data": {
+                        jobAddress: (string | null) | null;
+                        nodeAddress: (string | null) | null;
+                        marketAddress: (string | null) | null;
+                        runAddress: (string | null) | null;
+                        /** @description Instruction type (List, Delist, Work, Extend, End, Finish, Complete, ...). "Work" isn't always a real on-chain instruction: a job matched instantly against an already-queued node has none, so one is synthesized — see `data.synthetic`. */
+                        type: string;
+                        signature: string;
+                        instructionIndex: number;
+                        slot: (number | null) | null;
+                        blockTime: (number | null) | null;
+                        /** @description Typed per-event fields (e.g. Extend -> { timeout }). A synthesized Work event (see `type`) carries { synthetic: true } here instead of real instruction data. */
+                        data: (unknown | null) | null;
+                    }[];
+                    "text/plain": {
+                        jobAddress: (string | null) | null;
+                        nodeAddress: (string | null) | null;
+                        marketAddress: (string | null) | null;
+                        runAddress: (string | null) | null;
+                        /** @description Instruction type (List, Delist, Work, Extend, End, Finish, Complete, ...). "Work" isn't always a real on-chain instruction: a job matched instantly against an already-queued node has none, so one is synthesized — see `data.synthetic`. */
+                        type: string;
+                        signature: string;
+                        instructionIndex: number;
+                        slot: (number | null) | null;
+                        blockTime: (number | null) | null;
+                        /** @description Typed per-event fields (e.g. Extend -> { timeout }). A synthesized Work event (see `type`) carries { synthetic: true } here instead of real instruction data. */
+                        data: (unknown | null) | null;
+                    }[];
+                };
+            };
+        };
+    };
     getJobsByAddress: {
         parameters: {
             query?: never;
@@ -625,6 +1844,204 @@ export interface operations {
                     "application/json": Record<string, never>;
                     "multipart/form-data": Record<string, never>;
                     "text/plain": Record<string, never>;
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        message: string;
+                    };
+                    "multipart/form-data": {
+                        message: string;
+                    };
+                    "text/plain": {
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    getMarkets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        queueType: number;
+                        nodesInQueue: number;
+                        jobsInQueue: number;
+                        running: number;
+                        queue: string[];
+                        jobPrice: (number | null) | null;
+                        jobTimeout: (number | null) | null;
+                        jobExpiration: (number | null) | null;
+                        jobType: (number | null) | null;
+                        settingsAddress: (string | null) | null;
+                        projectAccessKey: (string | null) | null;
+                        updatedAt: number;
+                    }[];
+                    "multipart/form-data": {
+                        address: string;
+                        queueType: number;
+                        nodesInQueue: number;
+                        jobsInQueue: number;
+                        running: number;
+                        queue: string[];
+                        jobPrice: (number | null) | null;
+                        jobTimeout: (number | null) | null;
+                        jobExpiration: (number | null) | null;
+                        jobType: (number | null) | null;
+                        settingsAddress: (string | null) | null;
+                        projectAccessKey: (string | null) | null;
+                        updatedAt: number;
+                    }[];
+                    "text/plain": {
+                        address: string;
+                        queueType: number;
+                        nodesInQueue: number;
+                        jobsInQueue: number;
+                        running: number;
+                        queue: string[];
+                        jobPrice: (number | null) | null;
+                        jobTimeout: (number | null) | null;
+                        jobExpiration: (number | null) | null;
+                        jobType: (number | null) | null;
+                        settingsAddress: (string | null) | null;
+                        projectAccessKey: (string | null) | null;
+                        updatedAt: number;
+                    }[];
+                };
+            };
+        };
+    };
+    "getMarketsQueued-nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        marketAddress: string;
+                        nodeAddress: string;
+                        position: number;
+                    }[];
+                    "multipart/form-data": {
+                        marketAddress: string;
+                        nodeAddress: string;
+                        position: number;
+                    }[];
+                    "text/plain": {
+                        marketAddress: string;
+                        nodeAddress: string;
+                        position: number;
+                    }[];
+                };
+            };
+        };
+    };
+    "getMarketsRunning-nodes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                    "multipart/form-data": string[];
+                    "text/plain": string[];
+                };
+            };
+        };
+    };
+    getMarketsByAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        address: string;
+                        queueType: number;
+                        nodesInQueue: number;
+                        jobsInQueue: number;
+                        running: number;
+                        queue: string[];
+                        jobPrice: (number | null) | null;
+                        jobTimeout: (number | null) | null;
+                        jobExpiration: (number | null) | null;
+                        jobType: (number | null) | null;
+                        settingsAddress: (string | null) | null;
+                        projectAccessKey: (string | null) | null;
+                        updatedAt: number;
+                    };
+                    "multipart/form-data": {
+                        address: string;
+                        queueType: number;
+                        nodesInQueue: number;
+                        jobsInQueue: number;
+                        running: number;
+                        queue: string[];
+                        jobPrice: (number | null) | null;
+                        jobTimeout: (number | null) | null;
+                        jobExpiration: (number | null) | null;
+                        jobType: (number | null) | null;
+                        settingsAddress: (string | null) | null;
+                        projectAccessKey: (string | null) | null;
+                        updatedAt: number;
+                    };
+                    "text/plain": {
+                        address: string;
+                        queueType: number;
+                        nodesInQueue: number;
+                        jobsInQueue: number;
+                        running: number;
+                        queue: string[];
+                        jobPrice: (number | null) | null;
+                        jobTimeout: (number | null) | null;
+                        jobExpiration: (number | null) | null;
+                        jobType: (number | null) | null;
+                        settingsAddress: (string | null) | null;
+                        projectAccessKey: (string | null) | null;
+                        updatedAt: number;
+                    };
                 };
             };
             404: {
@@ -689,7 +2106,50 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": ({
+                        date: string;
+                        usdValueStaked: string | null;
+                        nosStaked: string | null;
+                        totalXNosStaked: string | null;
+                        stakers: number | null;
+                        price: number | null;
+                        marketCap: number | null;
+                        dailyVolume: number | null;
+                        totalSupply: number | null;
+                        fullyDilutedMarketCap: number | null;
+                        circulatingSupply: number | null;
+                        dailyPriceChange: number | null;
+                    } | null) | null;
+                    "multipart/form-data": ({
+                        date: string;
+                        usdValueStaked: string | null;
+                        nosStaked: string | null;
+                        totalXNosStaked: string | null;
+                        stakers: number | null;
+                        price: number | null;
+                        marketCap: number | null;
+                        dailyVolume: number | null;
+                        totalSupply: number | null;
+                        fullyDilutedMarketCap: number | null;
+                        circulatingSupply: number | null;
+                        dailyPriceChange: number | null;
+                    } | null) | null;
+                    "text/plain": ({
+                        date: string;
+                        usdValueStaked: string | null;
+                        nosStaked: string | null;
+                        totalXNosStaked: string | null;
+                        stakers: number | null;
+                        price: number | null;
+                        marketCap: number | null;
+                        dailyVolume: number | null;
+                        totalSupply: number | null;
+                        fullyDilutedMarketCap: number | null;
+                        circulatingSupply: number | null;
+                        dailyPriceChange: number | null;
+                    } | null) | null;
+                };
             };
         };
     };
@@ -711,7 +2171,104 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        userAddress: string;
+                        startDate: string;
+                        endDate: string;
+                        groupBy: "day" | "month";
+                        results: {
+                            period: string;
+                            total_usd: number;
+                            breakdown: {
+                                market: string;
+                                totalSpent: number;
+                            }[];
+                            daily_breakdown?: {
+                                [key: string]: {
+                                    [key: string]: number;
+                                };
+                            };
+                        }[];
+                        forecast: number | null;
+                        comparison: {
+                            prevMonthTotal: number;
+                            pctChange: number | null;
+                        } | null;
+                        sameDayComparison: {
+                            sameDayLastMonthSpent: number;
+                            currentMonthSpent: number;
+                            pctChangeSoFar?: number;
+                        } | null;
+                        currentMonth: {
+                            currentMonthSpent: number;
+                        } | null;
+                    };
+                    "multipart/form-data": {
+                        userAddress: string;
+                        startDate: string;
+                        endDate: string;
+                        groupBy: "day" | "month";
+                        results: {
+                            period: string;
+                            total_usd: number;
+                            breakdown: {
+                                market: string;
+                                totalSpent: number;
+                            }[];
+                            daily_breakdown?: {
+                                [key: string]: {
+                                    [key: string]: number;
+                                };
+                            };
+                        }[];
+                        forecast: number | null;
+                        comparison: {
+                            prevMonthTotal: number;
+                            pctChange: number | null;
+                        } | null;
+                        sameDayComparison: {
+                            sameDayLastMonthSpent: number;
+                            currentMonthSpent: number;
+                            pctChangeSoFar?: number;
+                        } | null;
+                        currentMonth: {
+                            currentMonthSpent: number;
+                        } | null;
+                    };
+                    "text/plain": {
+                        userAddress: string;
+                        startDate: string;
+                        endDate: string;
+                        groupBy: "day" | "month";
+                        results: {
+                            period: string;
+                            total_usd: number;
+                            breakdown: {
+                                market: string;
+                                totalSpent: number;
+                            }[];
+                            daily_breakdown?: {
+                                [key: string]: {
+                                    [key: string]: number;
+                                };
+                            };
+                        }[];
+                        forecast: number | null;
+                        comparison: {
+                            prevMonthTotal: number;
+                            pctChange: number | null;
+                        } | null;
+                        sameDayComparison: {
+                            sameDayLastMonthSpent: number;
+                            currentMonthSpent: number;
+                            pctChangeSoFar?: number;
+                        } | null;
+                        currentMonth: {
+                            currentMonthSpent: number;
+                        } | null;
+                    };
+                };
             };
         };
     };
@@ -733,7 +2290,197 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": {
+                        nodeAddress: string;
+                        startDate: string;
+                        endDate: string;
+                        groupBy: "day" | "month";
+                        results: {
+                            period: string;
+                            total_usd: number;
+                            breakdown: {
+                                market: string;
+                                totalEarnedUsd: number;
+                            }[];
+                            daily_breakdown?: {
+                                [key: string]: {
+                                    [key: string]: number;
+                                };
+                            };
+                        }[];
+                        forecast: number | null;
+                        comparison: {
+                            prevMonthTotal: number;
+                            pctChange: number | null;
+                        } | null;
+                        sameDayComparison: {
+                            sameDayLastMonthEarned: number;
+                            currentMonthEarned: number;
+                            pctChangeSoFar?: number;
+                        } | null;
+                        totalEarnedAllTime: number;
+                        currentMonth: {
+                            currentMonthEarned: number;
+                        } | null;
+                    };
+                    "multipart/form-data": {
+                        nodeAddress: string;
+                        startDate: string;
+                        endDate: string;
+                        groupBy: "day" | "month";
+                        results: {
+                            period: string;
+                            total_usd: number;
+                            breakdown: {
+                                market: string;
+                                totalEarnedUsd: number;
+                            }[];
+                            daily_breakdown?: {
+                                [key: string]: {
+                                    [key: string]: number;
+                                };
+                            };
+                        }[];
+                        forecast: number | null;
+                        comparison: {
+                            prevMonthTotal: number;
+                            pctChange: number | null;
+                        } | null;
+                        sameDayComparison: {
+                            sameDayLastMonthEarned: number;
+                            currentMonthEarned: number;
+                            pctChangeSoFar?: number;
+                        } | null;
+                        totalEarnedAllTime: number;
+                        currentMonth: {
+                            currentMonthEarned: number;
+                        } | null;
+                    };
+                    "text/plain": {
+                        nodeAddress: string;
+                        startDate: string;
+                        endDate: string;
+                        groupBy: "day" | "month";
+                        results: {
+                            period: string;
+                            total_usd: number;
+                            breakdown: {
+                                market: string;
+                                totalEarnedUsd: number;
+                            }[];
+                            daily_breakdown?: {
+                                [key: string]: {
+                                    [key: string]: number;
+                                };
+                            };
+                        }[];
+                        forecast: number | null;
+                        comparison: {
+                            prevMonthTotal: number;
+                            pctChange: number | null;
+                        } | null;
+                        sameDayComparison: {
+                            sameDayLastMonthEarned: number;
+                            currentMonthEarned: number;
+                            pctChangeSoFar?: number;
+                        } | null;
+                        totalEarnedAllTime: number;
+                        currentMonth: {
+                            currentMonthEarned: number;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    "getStatsDaily-earnings": {
+        parameters: {
+            query: {
+                /** @description Comma-separated node addresses */
+                nodes: string;
+                /** @description Comma-separated market addresses */
+                markets?: string;
+                /** @description First UTC day, YYYY-MM-DD, inclusive */
+                start_date: string;
+                /** @description Last UTC day, YYYY-MM-DD, inclusive */
+                end_date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        results: {
+                            date: string;
+                            node: string;
+                            market: string;
+                            totalEarnedUsd: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        results: {
+                            date: string;
+                            node: string;
+                            market: string;
+                            totalEarnedUsd: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        results: {
+                            date: string;
+                            node: string;
+                            market: string;
+                            totalEarnedUsd: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    "getStatsEarnings-totals": {
+        parameters: {
+            query: {
+                /** @description Comma-separated node addresses */
+                nodes: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        results: {
+                            node: string;
+                            totalEarnedUsd: number;
+                        }[];
+                    };
+                    "multipart/form-data": {
+                        results: {
+                            node: string;
+                            totalEarnedUsd: number;
+                        }[];
+                    };
+                    "text/plain": {
+                        results: {
+                            node: string;
+                            totalEarnedUsd: number;
+                        }[];
+                    };
+                };
             };
         };
     };
