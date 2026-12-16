@@ -76,23 +76,41 @@ export function createNosanaJobsApi(
     return data as unknown as NosanaApiGetJobByAddressResponse;
   };
 
+  // The indexer only returns a next cursor, so each page remembers the cursors
+  // that led to it to offer previousPage.
+  const getJobsPage = async (
+    request: NonNullable<NosanaApiGetAllJobsRequest>,
+    previousCursors: Array<string | undefined>,
+  ): Promise<NosanaApiGetAllJobsResponse> => {
+    const { data, error, response } = await blockchainIndexer.GET('/jobs/', {
+      params: { query: request },
+    });
+
+    if (error || !data) {
+      throw errorFormatter('Failed to get all jobs', error, response);
+    }
+
+    const { jobs, totalJobs, nextCursor } = data as unknown as {
+      jobs: Job[];
+      totalJobs: number;
+      nextCursor: string | null;
+    };
+    const page = (cursor: string | undefined, history: Array<string | undefined>) =>
+      getJobsPage({ ...request, offset: undefined, cursor }, history);
+
+    return {
+      jobs,
+      total_items: totalJobs,
+      nextPage: nextCursor ? () => page(nextCursor, [...previousCursors, request.cursor]) : null,
+      previousPage: previousCursors.length
+        ? () => page(previousCursors[previousCursors.length - 1], previousCursors.slice(0, -1))
+        : null,
+    };
+  };
+
   const api: NosanaApiKeyJobsApi = {
     get,
-    async getAll(
-      request?: NosanaApiGetAllJobsRequest,
-    ): Promise<NosanaApiGetAllJobsResponse> {
-      const { data, error, response } = await blockchainIndexer.GET('/jobs/', {
-        params: {
-          query: request ?? {},
-        },
-      });
-
-      if (error || !data) {
-        throw errorFormatter('Failed to get all jobs', error, response);
-      }
-
-      return data as unknown as NosanaApiGetAllJobsResponse;
-    },
+    getAll: (request?: NosanaApiGetAllJobsRequest) => getJobsPage(request ?? {}, []),
     async list(
       request: NosanaApiListJobRequest,
       options?: NosanaJobActionOptions,
