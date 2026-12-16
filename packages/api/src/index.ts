@@ -237,3 +237,4 @@ export type * from './routes/deployments/types.js';
 export type * from './routes/node/types.js';
 export type * from './routes/campaigns/types.js';
 export type { HostManagerSchemas } from './routes/hosts/types.js';
+export { createHostManagerClient, type HostManagerClient } from './client/host-manager/index.js';
