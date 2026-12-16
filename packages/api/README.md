@@ -82,7 +82,7 @@ await vault.topup({ NOS: 100 });
 | Method | Parameters | Returns |
 |--------|-----------|---------|
 | `get` | `address: string` | `Promise<Job>` |
-| `getAll` | `request?: NosanaApiGetAllJobsRequest` | `Promise<Job[]>` |
+| `getAll` | `request?: NosanaApiGetAllJobsRequest` | `Promise<NosanaApiGetAllJobsResponse>`: `{ jobs, total_items, nextPage, previousPage }` |
 | `list` | `request: NosanaApiListJobRequest` | `Promise<NosanaApiListJobResponse>` |
 | `extend` | `{ address, ...body }: NosanaApiExtendJobRequest` | `Promise<NosanaApiExtendJobResponse>` |
 | `stop` | `address: string` | `Promise<StopJobWithCreditsResponse>` |
