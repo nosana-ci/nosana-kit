@@ -1685,6 +1685,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/hosts/{id}/uptime-rewards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The node's claimable and claimed uptime rewards */
+        get: operations["getHostsByIdUptime-rewards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hosts/{id}/uptime-rewards/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay the node's claimable uptime rewards to the node's own wallet
+         * @description claimableAmount is in NOS base units (6 decimals).
+         */
+        post: operations["postHostsByIdUptime-rewardsClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/hosts/{id}/registration": {
         parameters: {
             query?: never;
@@ -2221,6 +2258,19 @@ export interface components {
                     answeredAt: (string | null) | null;
                 }[];
             }[];
+        };
+        UptimeRewards: {
+            claimableUptimeNosRewards: number;
+            claimableUptimeUsdRewards: number;
+            totalClaimedUptimeNosRewards: number;
+            totalClaimedUptimeUsdRewards: number;
+        };
+        UptimeRewardsClaim: {
+            success: boolean;
+            message: string;
+            claimableAmount: number;
+            transactionSignature?: string;
+            daysProcessed?: number;
         };
         Registration: {
             /** Format: email */
@@ -16019,7 +16069,7 @@ export interface operations {
                             node: string;
                             firstSeen: string;
                             daysOnline: number;
-                            /** @description Average over the days it was seen; a day adds up its markets, capped at 100. */
+                            /** @description Average over all the covered days, a day the node was not seen counting as 0; a day adds up its markets, capped at 100. */
                             uptimePercent: number;
                         }[];
                     };
@@ -16030,7 +16080,7 @@ export interface operations {
                             node: string;
                             firstSeen: string;
                             daysOnline: number;
-                            /** @description Average over the days it was seen; a day adds up its markets, capped at 100. */
+                            /** @description Average over all the covered days, a day the node was not seen counting as 0; a day adds up its markets, capped at 100. */
                             uptimePercent: number;
                         }[];
                     };
@@ -16041,7 +16091,7 @@ export interface operations {
                             node: string;
                             firstSeen: string;
                             daysOnline: number;
-                            /** @description Average over the days it was seen; a day adds up its markets, capped at 100. */
+                            /** @description Average over all the covered days, a day the node was not seen counting as 0; a day adds up its markets, capped at 100. */
                             uptimePercent: number;
                         }[];
                     };
@@ -16355,6 +16405,98 @@ export interface operations {
                     "application/json": components["schemas"]["HostBenchmarks"];
                     "multipart/form-data": components["schemas"]["HostBenchmarks"];
                     "text/plain": components["schemas"]["HostBenchmarks"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "multipart/form-data": components["schemas"]["Error"];
+                    "text/plain": components["schemas"]["Error"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "multipart/form-data": components["schemas"]["Error"];
+                    "text/plain": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "getHostsByIdUptime-rewards": {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                /** @description The node address */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UptimeRewards"];
+                    "multipart/form-data": components["schemas"]["UptimeRewards"];
+                    "text/plain": components["schemas"]["UptimeRewards"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "multipart/form-data": components["schemas"]["Error"];
+                    "text/plain": components["schemas"]["Error"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                    "multipart/form-data": components["schemas"]["Error"];
+                    "text/plain": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "postHostsByIdUptime-rewardsClaim": {
+        parameters: {
+            query?: never;
+            header: {
+                authorization: string;
+            };
+            path: {
+                /** @description The node address */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UptimeRewardsClaim"];
+                    "multipart/form-data": components["schemas"]["UptimeRewardsClaim"];
+                    "text/plain": components["schemas"]["UptimeRewardsClaim"];
                 };
             };
             401: {
