@@ -1,4 +1,6 @@
-import type { operations } from '../../client/host-manager/schema.js';
+import type { components, operations } from '../../client/host-manager/schema.js';
+
+export type HostManagerSchemas = components['schemas'];
 
 export type NodeListRequest = NonNullable<
   operations['getNodes']['parameters']['query']

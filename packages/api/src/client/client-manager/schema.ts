@@ -5282,6 +5282,9 @@ export interface operations {
                             placeholder?: string;
                             linkUrl?: string;
                         }[];
+                        formTitle: (string | null) | null;
+                        walletLabel: (string | null) | null;
+                        walletHelpText: (string | null) | null;
                     };
                     "multipart/form-data": {
                         slug: string;
@@ -5309,6 +5312,9 @@ export interface operations {
                             placeholder?: string;
                             linkUrl?: string;
                         }[];
+                        formTitle: (string | null) | null;
+                        walletLabel: (string | null) | null;
+                        walletHelpText: (string | null) | null;
                     };
                     "text/plain": {
                         slug: string;
@@ -5336,6 +5342,9 @@ export interface operations {
                             placeholder?: string;
                             linkUrl?: string;
                         }[];
+                        formTitle: (string | null) | null;
+                        walletLabel: (string | null) | null;
+                        walletHelpText: (string | null) | null;
                     };
                 };
             };
