@@ -1,32 +1,42 @@
 # Install the Host Service
 
 The host service runs your Nosana node as a system service. It keeps the node running across reboots,
-updates it, and lets you watch and control the machine from [host-beta.nosana.com](https://host-beta.nosana.com).
+updates itself and the node, and lets you watch and control the machine from
+[host-beta.nosana.com](https://host-beta.nosana.com).
 
 ## Requirements
 
 - Ubuntu 22.04, 24.04 or 26.04, or Debian 12 or 13, on x86-64. WSL is not supported.
-- An NVIDIA driver (R550 or newer) and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
-- A CDI spec for your GPUs:
+- An NVIDIA driver, R550 or newer. Check it with `nvidia-smi`.
+- At least 20 GB of free disk space; 100 GB or more for model images.
 
-```sh:no-line-numbers
-sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml
-```
-
-You do not need Docker or Podman: the host service brings its own container runtime.
+That is all you install yourself. The host service brings its own container runtime, so you do not
+need Docker or Podman, and it installs the NVIDIA Container Toolkit and writes the CDI spec for your
+GPUs when they are missing.
 
 ## Fresh install
 
 1. Open [host-beta.nosana.com](https://host-beta.nosana.com), add a host and copy its install command. The
    token in it links the machine to your account and is valid for one hour.
-2. Run it on the machine:
+2. Run it on the machine, as yourself:
 
 ```sh:no-line-numbers
-curl -fsSL https://host-beta.nosana.com/install.sh | sudo sh -s -- --token <token>
+curl -fsSL https://host-beta.nosana.com/install.sh | sh -s -- --token <token>
 ```
+
+The script asks for your password and runs `sudo` itself. Do not put `sudo` in front of `sh`: on
+Ubuntu 25.10 and newer that stops the install at its first question.
 
 The host service creates a new node key at `/var/lib/nosana/node/nosana_key.json` and starts the node.
 Back this key up: it holds your node's address and earnings.
+
+```sh:no-line-numbers
+sudo nosana-host node export
+```
+
+This copies the key to `~/nosana_key-<address>.json`; keep that file somewhere off the machine.
+
+Running the install command again repairs the install and keeps the key and the link to your account.
 
 ## Move an existing node
 
@@ -45,7 +55,7 @@ runs `start.sh`.
 Without a terminal, or to choose the key yourself, add it to the install command:
 
 ```sh:no-line-numbers
-curl -fsSL https://host-beta.nosana.com/install.sh | sudo sh -s -- --token <token> --import-key ~/.nosana/nosana_key.json
+curl -fsSL https://host-beta.nosana.com/install.sh | sh -s -- --token <token> --import-key ~/.nosana/nosana_key.json
 ```
 
 On a machine that already runs the host service, `sudo nosana-host node import <key file>` does the same,
@@ -67,11 +77,29 @@ The move copies your key and leaves `~/.nosana` and the old setup untouched. To 
 
 ## Everyday use
 
+The install adds you to the `nosana` group, so after you log in again these commands need no `sudo`:
+
 ```sh:no-line-numbers
-nosana-host status                 # node, GPU, disk, wallet and health checks
-nosana-host logs node -f           # the node's log
+nosana-host status                       # node, GPU, disk, wallet, health checks and updates
+nosana-host logs node -f                 # the node's log; also: agent, podman, or a job's ID
 nosana-host node start|stop|restart
-nosana-host doctor                 # what is missing on this machine, and how to fix it
+nosana-host doctor                       # the health checks, and how to fix what fails
+nosana-host doctor --fix all             # apply every fix the host service has
+nosana-host register                     # the node's email and contact details
+nosana-host runtime df|prune             # disk used by images and containers, and free what nothing uses
+nosana-host reboot                       # reboot once the node is between jobs
+nosana-host config set auto-update off   # updates then wait until you run: nosana-host update
+sudo nosana-host node export             # back up the node key
+sudo nosana-host node attach             # the node's own terminal; Ctrl+C leaves it running
+sudo nosana-host uninstall
 ```
 
-The same controls are on your host's page at [host-beta.nosana.com](https://host-beta.nosana.com).
+The same controls are on your host's page at [host-beta.nosana.com](https://host-beta.nosana.com), with
+the health checks and their fixes, benchmarks, jobs, uptime and earnings.
+
+## Updates
+
+The host service updates itself in place without stopping the node. A new node image or container
+runtime waits until the node is between jobs. Turn automatic updates off with
+`nosana-host config set auto-update off` or on the host's page; the page then shows when an update is
+available.

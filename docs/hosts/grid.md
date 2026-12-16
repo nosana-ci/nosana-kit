@@ -20,7 +20,8 @@ For clarity we would also like to inform you that Nosana supports
 ## Hardware Requirements
 
 ::: warning Platform Support
-As of this release, Windows (including WSL2) is being deprecated as a supported platform for Nosana GPU Hosts. Going forward, only native Linux installations are officially supported. We recommend using Ubuntu 20.04 or newer for the best experience and compatibility with the Nosana Node software.
+Only native Linux is supported; Windows and WSL2 are not. The [host service](/hosts/host-service) runs on
+Ubuntu 22.04, 24.04 or 26.04, or Debian 12 or 13, on x86-64, with an NVIDIA driver R550 or newer.
 :::
 
 To participate as a GPU Host, ensure your setup meets the following criteria:
@@ -51,21 +52,11 @@ To participate as a GPU Host, ensure your setup meets the following criteria:
   | RTX 3060Ti    |               |               | RTX A40                     |                               |
   | RTX 3060      |               |               |                             |                               |
 
-<!-- ## Software Requirements
-You will need to install the following to get started as a GPU Host:
-
-- [Ubuntu (>20.04) or Windows (with Ubuntu 22.04 on WSL2)](https://ubuntu.com/tutorials/install-ubuntu-on-wsl2-on-windows-11-with-gui-support#3-download-ubuntu)
-- [Docker (Required)](https://docs.docker.com/desktop/linux/install/)
-  - [Podman (Optional - Required for WSL2)](https://software.opensuse.org//download.html?project=devel%3Akubic%3Alibcontainers%3Aunstable&package=podman)
-- [NVIDIA Drivers (Required)](https://www.linuxbabe.com/ubuntu/install-nvidia-driver-ubuntu)
-- [NVIDIA Container Toolkit (Required)](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
-- [Solana Tool Suite (Optional)](https://docs.solana.com/cli/install-solana-cli-tools) -->
-
 ## Installation Guides
 
 Follow these guides to become a GPU Host or list your hardware on the Nosana Network:
 
-[Host service](/hosts/host-service): one command installs the node as a system service you control from [host-beta.nosana.com](https://host-beta.nosana.com). Already running a node with `start.sh`? The same page shows how to move it.
+[Host service](/hosts/host-service): one command installs the node as a system service you control from [host-beta.nosana.com](https://host-beta.nosana.com). It needs only the NVIDIA driver: it brings its own container runtime and sets up the NVIDIA Container Toolkit. Already running a node with `start.sh`? The same page shows how to move it.
 
 [Ubuntu with start.sh](/hosts/grid-run): the previous setup, with Docker.
 
@@ -73,5 +64,5 @@ Follow these guides to become a GPU Host or list your hardware on the Nosana Net
 
 After listing your hardware on the Nosana Network, you’re ready to start hosting! Launch your GPU Host to begin contributing compute power and earning rewards.
 - **Run your host**: [Install the host service](/hosts/host-service) to get started
-- **Monitor your host & earnings**: Once your host is running, go to [host.nosana.com](https://host.nosana.com) to see status, statistics, and $NOS earnings.
+- **Monitor your host & earnings**: Once your host is running, its page at [host-beta.nosana.com](https://host-beta.nosana.com) shows its status, health checks, jobs, uptime and earnings.
 - **Check markets & queues**: Use [explore.nosana.com](https://explore.nosana.com) to see the current market queue and activity.
