@@ -9412,14 +9412,26 @@ export interface operations {
                     "application/json": {
                         dayStart: string;
                         uptimePercentage: number;
+                        /** @description The uptime reward the node earned that day, in NOS. */
+                        nosAmount: number;
+                        /** @description The same reward in USD, at that day's NOS price. */
+                        usdAmount: number;
                     }[];
                     "multipart/form-data": {
                         dayStart: string;
                         uptimePercentage: number;
+                        /** @description The uptime reward the node earned that day, in NOS. */
+                        nosAmount: number;
+                        /** @description The same reward in USD, at that day's NOS price. */
+                        usdAmount: number;
                     }[];
                     "text/plain": {
                         dayStart: string;
                         uptimePercentage: number;
+                        /** @description The uptime reward the node earned that day, in NOS. */
+                        nosAmount: number;
+                        /** @description The same reward in USD, at that day's NOS price. */
+                        usdAmount: number;
                     }[];
                 };
             };
