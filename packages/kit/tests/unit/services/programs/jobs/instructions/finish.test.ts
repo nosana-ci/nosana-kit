@@ -41,17 +41,10 @@ describe('finish instruction', () => {
         }
         return wallet;
       },
-      getStaticAccounts: async () => {
-        const jobsProgram = config.programs.jobsAddress;
-        const rewardsProgram = config.programs.rewardsAddress;
-        return {
-          jobsProgram,
-          rewardsProgram,
-          rewardsReflection: AddressFactory.create(999),
-          rewardsVault: AddressFactory.create(998),
-          feeVault: FEE_VAULT,
-        };
-      },
+      getStaticAccounts: async () => ({
+        jobsProgram: config.programs.jobsAddress,
+        feeVault: FEE_VAULT,
+      }),
       getNosATA: sdk.nos.getATA.bind(sdk.nos),
     };
   });

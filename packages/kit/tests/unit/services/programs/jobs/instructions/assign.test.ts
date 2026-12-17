@@ -32,16 +32,10 @@ describe('assign instruction', () => {
         }
         return wallet;
       },
-      getStaticAccounts: async () => {
-        const jobsProgram = config.programs.jobsAddress;
-        const rewardsProgram = config.programs.rewardsAddress;
-        return {
-          jobsProgram,
-          rewardsProgram,
-          rewardsReflection: AddressFactory.create(999),
-          rewardsVault: AddressFactory.create(998),
-        };
-      },
+      getStaticAccounts: async () => ({
+        jobsProgram: config.programs.jobsAddress,
+        feeVault: AddressFactory.create(996),
+      }),
       getNosATA: sdk.nos.getATA.bind(sdk.nos),
     };
   });
