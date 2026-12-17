@@ -139,6 +139,10 @@ All groups are wired into `createNosanaApi()`.
 | `deployments.pipe().updateReplicaCount()` | PATCH | `/deployments/{deployment}/update-replica-count` | Update the replica count of a deployment |
 | `deployments.pipe().updateSchedule()` | PATCH | `/deployments/{deployment}/update-schedule` | Update deployment schedule. |
 | `deployments.pipe().updateTimeout()` | PATCH | `/deployments/{deployment}/update-timeout` | Update deployment timeout |
+| `deployments.pipe().volumes.list()` | GET | `/deployments/{deployment}/volumes` | List persistent volumes attached to a deployment (credentials redacted). |
+| `deployments.pipe().volumes.add()` | POST | `/deployments/{deployment}/volumes` | Attach a persistent S3 volume to a confidential deployment and hot-mount it on running jobs. |
+| `deployments.pipe().volumes.update()` | PATCH | `/deployments/{deployment}/volumes/{name}` | Update an attached deployment volume's S3 config and/or op targets and hot-swap running jobs. |
+| `deployments.pipe().volumes.remove()` | DELETE | `/deployments/{deployment}/volumes/{name}` | Detach a persistent volume from a deployment and flush/unmount it from running jobs. |
 | `deployments.submitJobResults()` | POST | `/deployments/jobs/{job}/results` | Post results for your running job. |
 | `deployments.vaults.create()` | POST | `/deployments/vaults/create` | Create a shared vault. |
 | `deployments.vaults.list()` | GET | `/deployments/vaults` | List all user vaults. |
@@ -333,6 +337,10 @@ Legend: a method name = exposed as a curated SDK method; **—** = reachable onl
 | PATCH | `/deployments/{deployment}/update-replica-count` | Update the replica count of a deployment | `deployments.pipe().updateReplicaCount()` |
 | PATCH | `/deployments/{deployment}/update-schedule` | Update deployment schedule. | `deployments.pipe().updateSchedule()` |
 | PATCH | `/deployments/{deployment}/update-timeout` | Update deployment timeout | `deployments.pipe().updateTimeout()` |
+| GET | `/deployments/{deployment}/volumes` | List persistent volumes attached to a deployment (credentials redacted). | `deployments.pipe().volumes.list()` |
+| POST | `/deployments/{deployment}/volumes` | Attach a persistent S3 volume to a confidential deployment and hot-mount it on running jobs. | `deployments.pipe().volumes.add()` |
+| PATCH | `/deployments/{deployment}/volumes/{name}` | Update an attached deployment volume's S3 config and/or op targets and hot-swap running jobs. | `deployments.pipe().volumes.update()` |
+| DELETE | `/deployments/{deployment}/volumes/{name}` | Detach a persistent volume from a deployment and flush/unmount it from running jobs. | `deployments.pipe().volumes.remove()` |
 | POST | `/deployments/create` | Create a new deployment. | `deployments.create()` |
 | POST | `/deployments/validate` | Check a job definition without creating anything. | — |
 | GET | `/deployments/jobs/{job}/job-definition` | Returns the job definition for a job. | `deployments.getJobDefinition()` |

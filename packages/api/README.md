@@ -153,8 +153,12 @@ await vault.topup({ NOS: 100 });
 | `duplicate` | `options?: DeploymentDuplicateOptions` | `Promise<Deployment>` |
 | `generateAuthHeader` | — | `Promise<unknown>` |
 | `ssh.keys` | — | `Promise<string[]>` |
-| `ssh.add` | `publicKeys: string \| string[]` | `Promise<DeploymentUpdateSshKeysResult>` |
-| `ssh.remove` | `publicKeys: string \| string[]` | `Promise<DeploymentUpdateSshKeysResult>` |
+| `ssh.add` | `publicKeys: string \| string[]` | `Promise<DeploymentSshKeysResult>` |
+| `ssh.remove` | `publicKeys: string \| string[]` | `Promise<DeploymentSshKeysResult>` |
+| `volumes.list` | — | `Promise<DeploymentVolume[]>` |
+| `volumes.add` | `body: DeploymentAttachVolumeBody` | `Promise<DeploymentVolumeMutationResult>` |
+| `volumes.update` | `name: string, body: DeploymentUpdateVolumeBody` | `Promise<DeploymentVolumeMutationResult>` |
+| `volumes.remove` | `name: string` | `Promise<DeploymentVolumeDetachResult>` |
 
 ### `api.templates` — Deployment Templates
 
@@ -225,13 +229,16 @@ node methods are present but fail saying so.
 | `logs` / `status` | `handlers, filter?, options?` | `NodeStreamSubscription` |
 | `ssh.keys` / `ssh.add` / `ssh.remove` | — / `publicKey, { expiresAt? }` / `publicKey` | see `NodeJobSsh` |
 | `ssh.command` | `options?: SshCommandOptions` | `SshConnectionDescriptor` |
+| `volumes.list` / `volumes.mount` / `volumes.unmount` | `options?` / `request, options?` / `name, options?` | see `NodeJobVolumes` |
 | `terminal` | `options: NodeTerminalOptions` | `Promise<TerminalSession>` |
 
 `setDefinition`, `stats`, `streamStats`, `logs`, `terminal` and `ssh.keys` / `ssh.add` /
 `ssh.remove` go to the job's own runtime sidecar at `https://<job>.<node domain>`
 when its node runs one. The first such call checks for it (`GET /` answers the
 job address), and a job without one is served by its node, which has the same
-routes, and checked again after 30 s. Everything else always goes to the node.
+routes, and checked again after 30 s. `files` and `volumes` go exclusively to
+the job runtime sidecar and reject with `503 JOB_RUNTIME_UNAVAILABLE` when none
+is running. Everything else always goes to the node.
 
 ### `api.stats` — Platform Statistics
 
