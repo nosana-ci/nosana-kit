@@ -156,14 +156,14 @@ export function createDeployment(
   };
 
   /**
-   * @param timeout Timeout in seconds
-   * @throws Error if timeout is less than 60 seconds
+   * @param timeout Timeout in minutes (at least 1), or null to unset timeout on INFINITE / SIMPLE-EXTEND deployments
+   * @throws Error if a numeric timeout is less than 1 minute
    * @throws Error if there is an error updating the timeout
    * @returns Promise<void>
    * @description Updates the timeout for the deployment.
-   * This will change the maximum time the deployment can run before it is stopped.
+   * Pass null on INFINITE or SIMPLE-EXTEND deployments so jobs extend indefinitely until stopped.
    */
-  const updateTimeout = async (timeout: number) => {
+  const updateTimeout = async (timeout: number | null) => {
     await deploymentUpdateTimeout(timeout, client, state);
   };
 

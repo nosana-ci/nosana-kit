@@ -145,7 +145,7 @@ await vault.topup({ NOS: 100 });
 | `getEvents` | `searchParams?: DeploymentEventsSearchParams` | `Promise<EventListResult>` |
 | `createRevision` | `jobDefinition: JobDefinition` | `Promise<void>` |
 | `updateReplicaCount` | `replicas: number` | `Promise<void>` |
-| `updateTimeout` | `timeout: number` | `Promise<void>` |
+| `updateTimeout` | `timeout: number \| null` | `Promise<void>` |
 | `updateActiveRevision` | `active_revision: number` | `Promise<void>` |
 | `updateSchedule` | `schedule: string` | `Promise<void>` |
 | `updateMarket` | `market: string` | `Promise<void>` |
