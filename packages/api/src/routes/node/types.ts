@@ -8,6 +8,9 @@ import type {
   StreamLifecycleHandlers,
   StreamSubscription,
 } from '../../types.js';
+import type { NodeJobFiles } from './fileTypes.js';
+
+export type * from './fileTypes.js';
 
 type Schemas = NodeApiSchema.components['schemas'];
 
@@ -113,8 +116,9 @@ export interface NodeTerminalOptions extends NodeSocketOptions {
 /**
  * Everything the node knows about one job it runs. Setting the job definition,
  * stats, logs, the terminal and SSH keys go to the job's own sidecar when its
- * node started one, and to the node otherwise; everything else always goes to
- * the node.
+ * node started one, and to the node otherwise; `files` goes exclusively to the
+ * job's runtime sidecar (and rejects with `JOB_RUNTIME_UNAVAILABLE` when none
+ * is running); everything else always goes to the node.
  */
 export interface NodeJobApi {
   readonly address: string;
@@ -150,6 +154,8 @@ export interface NodeJobApi {
   /** The node's state updates for this job over WebSocket. */
   status(handlers: NodeStreamHandlers<unknown>, options?: NodeSocketOptions): NodeStreamSubscription;
   ssh: NodeJobSsh;
+  /** Container filesystem browser and transfer API (Job runtime sidecar only). */
+  files: NodeJobFiles;
   /** Opens a web terminal into the job; progress arrives through `onStatus`. */
   terminal(options: NodeTerminalOptions): Promise<TerminalSession>;
 }

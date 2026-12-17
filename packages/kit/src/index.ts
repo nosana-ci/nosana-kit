@@ -620,74 +620,7 @@ export {
 /**
  * @group @nosana/api
  */
-export type {
-  // Core types
-  NosanaApi,
-  NosanaApiError,
-  CreateNosanaApiOptions,
-  ApiKeyAuth,
-  SignerAuth,
-  TokenProvider,
-  ApiConfig,
-  // Job API types
-  NosanaJobsApi,
-  NosanaJobActionOptions,
-  NosanaJobBatchOptions,
-  NosanaApiListJobRequest,
-  NosanaApiListJobResponse,
-  NosanaApiGetJobByAddressRequest,
-  NosanaApiGetJobByAddressResponse,
-  NosanaApiExtendJobRequest,
-  NosanaApiExtendJobResponse,
-  NosanaApiStopJobRequest,
-  NosanaApiStopJobResponse,
-  NosanaApiListJobBatchRequest,
-  NosanaApiAssignJobBatchRequest,
-  NosanaApiExtendJobBatchRequest,
-  NosanaApiStopJobBatchRequest,
-  NosanaApiJobsBatchResponse,
-  NosanaApiJobsBatchItem,
-  // Credits API types
-  NosanaCreditsApi,
-  Balance,
-  // Markets API types
-  NosanaMarketsApi,
-  Market as ApiMarket,
-  MarketRequiredResources,
-  // Reservations API types (host-manager GPU and requirement lookups)
-  NosanaReservationsApi,
-  NosanaRequirements,
-  NosanaRequirementValue,
-  NosanaGpuModels,
-  NosanaGpuModel,
-  NosanaRequirementOptionsRequest,
-  NosanaRequirementOptions,
-  NosanaRequirementOption,
-  NosanaAvailableNodesRequest,
-  NosanaAvailableNodes,
-  // Deployment API types (with methods - takes priority over types-module Deployment)
-  ApiDeployment,
-  Deployment,
-  CreateDeployment,
-  DeploymentCreateBody,
-  DeploymentState,
-  DeploymentRequirements,
-  DeploymentJob,
-  DeploymentDuplicateOptions,
-  DeploymentSsh,
-  DeploymentSshKeys,
-  DeploymentSshKeysBody,
-  DeploymentSshKeysResult,
-  Vault,
-  TopupVaultOptions,
-  DeploymentsApi,
-  ApiDeploymentsApi,
-  // Deployment SSE stream
-  DeploymentStreamEvent,
-  DeploymentStreamEventOf,
-  DeploymentStreamHandlers,
-  DeploymentStreamSubscription,
-} from '@nosana/api';
+export type * from './apiTypes.js';
 
 // ============================================================================
 // @nosana/ipfs - IPFS Utilities
