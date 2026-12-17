@@ -1,9 +1,8 @@
+import { errorFormatter } from '../../../../utils/errorFormatter.js';
 import {
-  errorFormatter,
-  type ApiError,
-} from '../../../../utils/errorFormatter.js';
-import { SIDECAR_RECHECK_MS } from '../../jobRuntime.js';
-import { requireNodeAuthorization } from '../authorization.js';
+  JOB_RUNTIME_UNAVAILABLE_CODE,
+  requireSidecarClient,
+} from '../../sidecar.js';
 import { getXhrConstructor, sendXhrUpload } from './xhrUpload.js';
 
 import type { ClientConnection } from '../../../../client/type.utils.js';
@@ -13,7 +12,7 @@ import type {
   NodeJobFileUploadBody,
 } from '../../types.js';
 
-export const JOB_RUNTIME_UNAVAILABLE_CODE = 'JOB_RUNTIME_UNAVAILABLE';
+export { JOB_RUNTIME_UNAVAILABLE_CODE };
 
 type QueryValue = string | number | boolean | undefined;
 type FetchInit = NonNullable<Parameters<typeof fetch>[1]>;
@@ -177,32 +176,15 @@ async function prepareSidecarRequest(
   context: NodeJobContext,
   signal?: AbortSignal,
 ): Promise<{ connection: ClientConnection; authHeaders: Record<string, string> }> {
+  const runtime = await requireSidecarClient(
+    context,
+    'Container file browser',
+    signal,
+  );
+  const authHeaders = await runtime.connection.headers();
   signal?.throwIfAborted();
-  requireNodeAuthorization(context);
 
-  const connection = await resolveSidecarConnection(context);
-  signal?.throwIfAborted();
-
-  const authHeaders = await connection.headers();
-  signal?.throwIfAborted();
-
-  return { connection, authHeaders };
-}
-
-async function resolveSidecarConnection(
-  context: NodeJobContext,
-): Promise<ClientConnection> {
-  const runtime = await context.runtimeClient();
-  if (runtime.connection.baseUrl === context.client.connection.baseUrl) {
-    const err = new Error(
-      'Container file browser unavailable: job runtime sidecar is not available on this node',
-    ) as ApiError;
-    err.statusCode = 503;
-    err.code = JOB_RUNTIME_UNAVAILABLE_CODE;
-    err.retryAfter = Math.ceil(SIDECAR_RECHECK_MS / 1000);
-    throw err;
-  }
-  return runtime.connection;
+  return { connection: runtime.connection, authHeaders };
 }
 
 function isReadableStream(

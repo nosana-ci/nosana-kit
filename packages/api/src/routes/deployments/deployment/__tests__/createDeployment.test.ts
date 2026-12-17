@@ -21,6 +21,53 @@ vi.mock('../actions/index.js', () => ({
     updated_at: '2026-08-26T12:00:00.000Z',
     jobs: [],
   }),
+  deploymentGetVolumes: vi.fn().mockResolvedValue({
+    volumes: [
+      {
+        id: 'vol-1',
+        name: 'checkpoints',
+        provider: 'byo',
+        type: 's3',
+        bucket: 'my-bucket',
+        region: 'us-east-1',
+        created_at: '2026-12-17T12:00:00.000Z',
+        updated_at: '2026-12-17T12:00:00.000Z',
+      },
+    ],
+  }),
+  deploymentAddVolume: vi.fn().mockResolvedValue({
+    volume: {
+      id: 'vol-1',
+      name: 'checkpoints',
+      provider: 'byo',
+      type: 's3',
+      bucket: 'my-bucket',
+      region: 'us-east-1',
+      created_at: '2026-12-17T12:00:00.000Z',
+      updated_at: '2026-12-17T12:00:00.000Z',
+    },
+    updated_at: '2026-12-17T12:00:00.000Z',
+    jobs: [],
+  }),
+  deploymentUpdateVolume: vi.fn().mockResolvedValue({
+    volume: {
+      id: 'vol-1',
+      name: 'checkpoints',
+      provider: 'byo',
+      type: 's3',
+      bucket: 'my-bucket',
+      region: 'us-east-1',
+      created_at: '2026-12-17T12:00:00.000Z',
+      updated_at: '2026-12-17T12:05:00.000Z',
+    },
+    updated_at: '2026-12-17T12:05:00.000Z',
+    jobs: [],
+  }),
+  deploymentRemoveVolume: vi.fn().mockResolvedValue({
+    name: 'checkpoints',
+    updated_at: '2026-12-17T12:10:00.000Z',
+    jobs: [],
+  }),
   deploymentUpdateTimeout: vi.fn(),
   deploymentCreateNewRevision: vi.fn(),
   deploymentUpdateActiveRevision: vi.fn(),
@@ -58,6 +105,10 @@ describe('createDeployment', () => {
     expect(deployment.ssh.keys).toBeTypeOf('function');
     expect(deployment.ssh.add).toBeTypeOf('function');
     expect(deployment.ssh.remove).toBeTypeOf('function');
+    expect(deployment.volumes.list).toBeTypeOf('function');
+    expect(deployment.volumes.add).toBeTypeOf('function');
+    expect(deployment.volumes.update).toBeTypeOf('function');
+    expect(deployment.volumes.remove).toBeTypeOf('function');
     expect(deployment.createRevision).toBeTypeOf('function');
     expect(deployment.updateReplicaCount).toBeTypeOf('function');
     expect(deployment.updateActiveRevision).toBeTypeOf('function');
@@ -381,6 +432,55 @@ describe('createDeployment', () => {
 
         expect(result.vault).toBeDefined();
         expect(result.vault.address).toBe('vault-address');
+      });
+    });
+
+    describe('volumes', () => {
+      test('delegates list, add, update, and remove to deployment volume actions', async () => {
+        const deployment = createDeployment(
+          global.TEST_MOCK_DEPLOYMENT,
+          global.TEST_DEPLOYMENT_ROUTE_CLIENTS_WITH_SIGNER,
+          true,
+        );
+        const attachBody = {
+          name: 'checkpoints',
+          volume: {
+            type: 's3' as const,
+            bucket: 'my-bucket',
+            IAM: { REGION: 'us-east-1', ACCESS_KEY_ID: 'AKIA', SECRET_ACCESS_KEY: 'SECRET' },
+          },
+        };
+        const updateBody = { ops: [{ id: 'trainer', readonly: true }] };
+
+        const listed = await deployment.volumes.list();
+        expect(listed).toHaveLength(1);
+        expect(listed[0]?.name).toBe('checkpoints');
+        expect(actions.deploymentGetVolumes).toHaveBeenCalledWith(
+          global.TEST_DEPLOYMENT_ROUTE_CLIENTS_WITH_SIGNER.deploymentManager,
+          expect.objectContaining({ id: global.TEST_MOCK_DEPLOYMENT.id }),
+        );
+
+        await deployment.volumes.add(attachBody);
+        expect(actions.deploymentAddVolume).toHaveBeenCalledWith(
+          attachBody,
+          global.TEST_DEPLOYMENT_ROUTE_CLIENTS_WITH_SIGNER.deploymentManager,
+          expect.objectContaining({ id: global.TEST_MOCK_DEPLOYMENT.id }),
+        );
+
+        await deployment.volumes.update('checkpoints', updateBody);
+        expect(actions.deploymentUpdateVolume).toHaveBeenCalledWith(
+          'checkpoints',
+          updateBody,
+          global.TEST_DEPLOYMENT_ROUTE_CLIENTS_WITH_SIGNER.deploymentManager,
+          expect.objectContaining({ id: global.TEST_MOCK_DEPLOYMENT.id }),
+        );
+
+        await deployment.volumes.remove('checkpoints');
+        expect(actions.deploymentRemoveVolume).toHaveBeenCalledWith(
+          'checkpoints',
+          global.TEST_DEPLOYMENT_ROUTE_CLIENTS_WITH_SIGNER.deploymentManager,
+          expect.objectContaining({ id: global.TEST_MOCK_DEPLOYMENT.id }),
+        );
       });
     });
   });

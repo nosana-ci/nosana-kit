@@ -365,6 +365,7 @@ function unassignedNodeJob(address: string): NodeJobApi {
       move: rejects,
       remove: rejects,
     },
+    volumes: { list: rejects, mount: rejects, unmount: rejects },
     terminal: rejects,
   };
 }

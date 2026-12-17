@@ -25,7 +25,7 @@ await writeFile(json, `${JSON.stringify(document, null, 2)}\n`);
 console.log(`Wrote ${json}`);
 
 /** Components that already exist as TypeScript types; the generated file points at those. */
-const OWN_TYPES = ["JobDefinition", "FlowState"];
+const OWN_TYPES = ["JobDefinition", "FlowState", "S3VolumeDefinition"];
 
 const ast = await openapiTS(document, {
   inject: `import type { ${OWN_TYPES.join(", ")} } from "../Jobs/index.js";\n`,

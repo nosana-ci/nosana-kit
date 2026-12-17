@@ -103,6 +103,13 @@ export type DeploymentDuplicateOptions = NonNullable<paths['/deployments/{deploy
 export type DeploymentSshKeys = paths['/deployments/{deployment}/ssh-keys']['get']['responses']['200']['content']['application/json'];
 export type DeploymentSshKeysBody = paths['/deployments/{deployment}/ssh-keys']['post']['requestBody']['content']['application/json'];
 export type DeploymentSshKeysResult = paths['/deployments/{deployment}/ssh-keys']['post']['responses']['200']['content']['application/json'];
+export type DeploymentVolumesResponse = paths['/deployments/{deployment}/volumes']['get']['responses']['200']['content']['application/json'];
+export type DeploymentVolume = DeploymentVolumesResponse['volumes'][number];
+export type DeploymentAttachVolumeBody = paths['/deployments/{deployment}/volumes']['post']['requestBody']['content']['application/json'];
+export type DeploymentUpdateVolumeBody = NonNullable<paths['/deployments/{deployment}/volumes/{name}']['patch']['requestBody']>['content']['application/json'];
+export type DeploymentVolumeMutationResult = paths['/deployments/{deployment}/volumes']['post']['responses']['200']['content']['application/json'];
+export type DeploymentVolumeDetachResult = paths['/deployments/{deployment}/volumes/{name}']['delete']['responses']['200']['content']['application/json'];
+export type DeploymentVolumeJobResult = DeploymentVolumeMutationResult['jobs'][number];
 
 // Item types extracted from paginated responses
 export type DeploymentJobItem = DeploymentJobs['jobs'][number];
@@ -165,6 +172,31 @@ export type DeploymentSsh = {
   remove: (publicKeys: string | string[]) => Promise<DeploymentSshKeysResult>;
 };
 
+/** Persistent S3 volume management for a deployment's jobs, under `deployment.volumes`. */
+export type DeploymentVolumes = {
+  /** Persistent volumes currently attached to the deployment (credentials redacted). */
+  list: () => Promise<DeploymentVolume[]>;
+  /**
+   * Attach a persistent S3 volume to a confidential deployment and hot-mount it
+   * on every currently running job under `/mnt/nosana/volumes`. Newly started
+   * jobs also receive the volume automatically.
+   */
+  add: (body: DeploymentAttachVolumeBody) => Promise<DeploymentVolumeMutationResult>;
+  /**
+   * Update an attached volume's S3 configuration and/or per-op targeting and
+   * hot-swap the change on every running job.
+   */
+  update: (
+    name: string,
+    body: DeploymentUpdateVolumeBody,
+  ) => Promise<DeploymentVolumeMutationResult>;
+  /**
+   * Detach a persistent volume from the deployment and flush/unmount it from
+   * every running job.
+   */
+  remove: (name: string) => Promise<DeploymentVolumeDetachResult>;
+};
+
 // API deployment (with API key auth) - no vault
 export type ApiDeployment = DeploymentState & {
   start: () => Promise<void>;
@@ -191,6 +223,7 @@ export type ApiDeployment = DeploymentState & {
   /** Sign every running job's header in one request, shared by concurrent callers, and store them for the jobs' node calls. */
   generateAllJobAuthHeaders: () => Promise<Record<string, string>>;
   ssh: DeploymentSsh;
+  volumes: DeploymentVolumes;
   createRevision: (jobDefinition: JobDefinition) => Promise<void>;
   updateActiveRevision: (revision: number) => Promise<void>;
   updateReplicaCount: (replicas: number) => Promise<void>;

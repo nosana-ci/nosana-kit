@@ -521,6 +521,93 @@ curl -s \
 
 `add` and `remove` accept one key or a list, and identify a key by its type and material, so a differing comment neither adds a duplicate nor misses a removal. Both return the stored set plus `jobs`, one entry per running job, saying whether its node accepted the change. The HTTP API replaces the whole set in one call.
 
+## Manage Persistent Volumes
+
+Attach, update, list, or detach persistent S3 volumes on a confidential deployment without creating a new revision or restarting running jobs. Volumes are stored on the deployment (credentials are encrypted at rest and never returned in responses), hot-swapped into running jobs under `/mnt/nosana/volumes`, and automatically injected into every job started afterward.
+
+:::tabs
+
+== TypeScript SDK
+
+```ts twoslash
+import { createNosanaClient, NosanaNetwork } from '@nosana/kit';
+declare const process: { env: Record<string, string> };
+const client = createNosanaClient(NosanaNetwork.MAINNET, {
+  api: { apiKey: process.env.NOSANA_API_KEY },
+});
+// ---cut---
+const deployment = await client.api.deployments.get('YOUR_DEPLOYMENT_ID');
+
+// Attach a persistent S3 volume and hot-mount it onto running jobs
+const attached = await deployment.volumes.add({
+  name: 'checkpoints',
+  volume: {
+    type: 's3',
+    bucket: 'my-bucket/checkpoints',
+    url: 'https://account.r2.cloudflarestorage.com',
+    IAM: {
+      REGION: 'auto',
+      ACCESS_KEY_ID: process.env.S3_ACCESS_KEY_ID,
+      SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
+    },
+  },
+  ops: [{ id: 'trainer', target: 'checkpoints', readonly: false }],
+});
+
+// List attached volumes (credentials redacted)
+const volumes = await deployment.volumes.list();
+
+// Update volume config or per-op targeting in place
+await deployment.volumes.update('checkpoints', {
+  ops: [{ id: 'trainer', target: 'checkpoints', readonly: true }],
+});
+
+// Detach and flush/unmount from running jobs
+await deployment.volumes.remove('checkpoints');
+```
+
+== HTTP API
+
+```bash
+# List attached volumes (credentials redacted)
+curl -s \
+  -H "Authorization: Bearer $NOSANA_API_KEY" \
+  https://api.nosana.com/deployments/YOUR_DEPLOYMENT_ID/volumes | jq .
+
+# Attach a persistent S3 volume
+curl -s \
+  -X POST \
+  -H "Authorization: Bearer $NOSANA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "checkpoints",
+    "volume": {
+      "type": "s3",
+      "bucket": "my-bucket/checkpoints",
+      "IAM": { "REGION": "us-east-1", "ACCESS_KEY_ID": "...", "SECRET_ACCESS_KEY": "..." }
+    }
+  }' \
+  https://api.nosana.com/deployments/YOUR_DEPLOYMENT_ID/volumes | jq .
+
+# Update an attached volume
+curl -s \
+  -X PATCH \
+  -H "Authorization: Bearer $NOSANA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"ops": [{"id": "trainer", "readonly": true}]}' \
+  https://api.nosana.com/deployments/YOUR_DEPLOYMENT_ID/volumes/checkpoints | jq .
+
+# Detach a volume
+curl -s \
+  -X DELETE \
+  -H "Authorization: Bearer $NOSANA_API_KEY" \
+  https://api.nosana.com/deployments/YOUR_DEPLOYMENT_ID/volumes/checkpoints | jq .
+```
+
+:::
+
+`add`, `update`, and `remove` return per-job hot-swap outcomes in `jobs` (`mounted`, `already_mounted`, `unmounted`, `not_mounted`, or `failed`). Omit `ops` on `add` to hot-mount into every eligible `container/run` operation in the active revision.
+
 ## Pipe Multiple Deployment Operations (SDK Only)
 
 The pipe function allows you to chain multiple actions on a deployment in a functional programming style. It can either create a new deployment or operate on an existing one.
