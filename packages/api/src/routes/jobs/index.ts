@@ -353,6 +353,18 @@ function unassignedNodeJob(address: string): NodeJobApi {
     logs: throws,
     status: throws,
     ssh: { keys: rejects, add: rejects, remove: rejects, command: throws },
+    files: {
+      info: rejects,
+      list: rejects,
+      stat: rejects,
+      changes: rejects,
+      createDownloadUrl: rejects,
+      download: rejects,
+      upload: rejects,
+      mkdir: rejects,
+      move: rejects,
+      remove: rejects,
+    },
     terminal: rejects,
   };
 }
