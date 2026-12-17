@@ -2984,6 +2984,55 @@ export interface components {
                     [key: string]: string;
                 };
             };
+            /**
+             * @description When `true`, the job stays alive after all operations finish (whether they
+             *     succeeded, failed, or `ops` is empty) instead of finalizing and releasing
+             *     the node. The job remains running — with its job API active for updates
+             *     (`POST /job-definition`), restarts, logs, and SSH — until explicitly
+             *     stopped or expired.
+             */
+            stay_alive?: boolean;
+            /**
+             * @description Optional top-level map of named volume definitions (`volumes.<name>`),
+             *     referenced by `name` from `container/run` `args.volumes`. Volume names not
+             *     listed here default to local job-scoped volumes.
+             */
+            volumes?: {
+                [key: string]: {
+                    /** @enum {string} */
+                    type: "local";
+                } | {
+                    /** @enum {string} */
+                    type: "s3";
+                    /** @description Bucket name (and optional key prefix) for an S3-backed volume. */
+                    bucket: string;
+                    /** @description Custom S3-compatible HTTP(S) endpoint URL. */
+                    url?: string;
+                    /** @description S3 credentials for an S3-backed volume definition. */
+                    IAM: {
+                        /** @description Non-empty S3 region identifier (e.g. `"us-east-1"`, `"auto"`). */
+                        REGION: string;
+                        /** @description Non-empty credential string for S3 volume authentication. */
+                        ACCESS_KEY_ID: string;
+                        /** @description Non-empty credential string for S3 volume authentication. */
+                        SECRET_ACCESS_KEY: string;
+                    };
+                } | {
+                    /** @enum {string} */
+                    type: "s3";
+                    /** @description `s3://bucket[/prefix]` URI for an AWS S3-backed volume. */
+                    url: string;
+                    /** @description S3 credentials for an S3-backed volume definition. */
+                    IAM: {
+                        /** @description Non-empty S3 region identifier (e.g. `"us-east-1"`, `"auto"`). */
+                        REGION: string;
+                        /** @description Non-empty credential string for S3 volume authentication. */
+                        ACCESS_KEY_ID: string;
+                        /** @description Non-empty credential string for S3 volume authentication. */
+                        SECRET_ACCESS_KEY: string;
+                    };
+                };
+            };
             ops: {
                 /** @enum {string} */
                 type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
@@ -2992,9 +3041,14 @@ export interface components {
                     image: string;
                     aliases?: string | string[];
                     cmd?: string | string[];
+                    /** @description Named volumes mounted into the container, shared across operations referencing the same name. */
                     volumes?: {
+                        /** @description Safe volume identifier (`"model-cache"`, `"shared_data"`, `"v1.0"`). */
                         name: string;
+                        /** @description Absolute destination path inside the container (`"/cache"`, `"/data/models"`). */
                         dest: string;
+                        /** @description Mount read-only when `true`. Defaults to `false` (read-write). */
+                        readonly?: boolean;
                     }[];
                     expose?: number | string | {
                         __spread__: string;
@@ -3358,6 +3412,7 @@ export interface components {
                         restart_tries?: number;
                     } | ("on-failure" | "no" | "always" | "unless-stopped");
                 } | {
+                    /** @description Safe volume identifier (`"model-cache"`, `"shared_data"`, `"v1.0"`). */
                     name: string;
                 };
                 results?: {

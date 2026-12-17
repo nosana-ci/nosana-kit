@@ -4,20 +4,20 @@ import type { DeploymentManagerClient } from '../../../../client/deployment-mana
 import type { DeploymentState } from '../../types.js';
 
 /**
- * @param timeout Timeout in seconds
- * @throws Error if timeout is less than 60 seconds
+ * @param timeout Timeout in minutes (at least 1), or null to unset timeout on INFINITE / SIMPLE-EXTEND deployments
+ * @throws Error if a numeric timeout is less than 1 minute
  * @throws Error if there is an error updating the timeout
  * @returns Promise<void>
  * @description Updates the timeout for the deployment.
- * This will change the maximum time the deployment can run before it is stopped.
+ * Pass null on INFINITE or SIMPLE-EXTEND deployments so jobs extend indefinitely until stopped.
  */
 export async function deploymentUpdateTimeout(
-  timeout: number,
+  timeout: number | null,
   client: DeploymentManagerClient,
   state: DeploymentState,
 ): Promise<void> {
-  if (timeout < 60) {
-    throw new Error('Timeout must be at least 60 seconds');
+  if (timeout !== null && timeout < 1) {
+    throw new Error('Timeout must be at least 1 minute');
   }
 
   const { data, error } = await client.PATCH(
@@ -33,7 +33,7 @@ export async function deploymentUpdateTimeout(
   }
 
   Object.assign(state, {
-    timeout: data.timeout,
+    timeout: data.timeout ?? undefined,
     updated_at: new Date(data.updated_at),
   });
 }
