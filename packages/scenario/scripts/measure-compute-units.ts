@@ -15,9 +15,6 @@
  * margin so the stored value is a conservative upper bound — too-low would fail a
  * transaction, too-high only overpays priority fees.
  *
- * A measurement only ever raises a stored value, as the table must cover every jobs
- * program release still deployed: run the script against each of them.
- *
  * The job lifecycle is driven on-chain to reach each instruction's required state
  * (e.g. assigning a job to the wallet-as-node yields a running job to measure
  * end/quit/finish against). A few instructions still need a staked node (work,
@@ -108,8 +105,7 @@ async function main(): Promise<void> {
   console.log('Connecting to localnet…');
   const client = await getScenarioClient({ network: 'localnet' });
 
-  // Start from the existing table so any op we do not measure keeps its value, and a
-  // release that costs less does not lower the bound another release needs.
+  // Start from the existing table so any op we do not measure keeps its value.
   const results: Record<JobsInstructionName, number> = { ...JOBS_COMPUTE_UNITS };
   const measured: JobsInstructionName[] = [];
   const skipped: { name: JobsInstructionName; reason: string }[] = [];
@@ -119,10 +115,9 @@ async function main(): Promise<void> {
     build: () => Promise<Instruction | Instruction[]>
   ): Promise<void> => {
     try {
-      const units = await measure(client, build);
-      results[name] = Math.max(results[name], units);
+      results[name] = await measure(client, build);
       measured.push(name);
-      console.log(`  ✓ ${name}: ${units} CU (stored ${results[name]})`);
+      console.log(`  ✓ ${name}: ${results[name]} CU`);
     } catch (err) {
       skipped.push({ name, reason: err instanceof Error ? err.message : String(err) });
       console.warn(`  ⚠ ${name}: skipped (${err instanceof Error ? err.message : err})`);
@@ -131,7 +126,7 @@ async function main(): Promise<void> {
 
   // --- Set up minimal on-chain state, measuring as we go ---------------------
 
-  // The upgraded program pays the network fee into the fee wallet's NOS account.
+  // The jobs program pays the network fee into the fee wallet's NOS account.
   await client.solana.buildSignAndSend(
     await getCreateAssociatedTokenIdempotentInstructionAsync({
       payer: client.wallet!,
@@ -229,7 +224,7 @@ async function main(): Promise<void> {
     const runAddress: Address = accounts.run;
     await client.solana.buildSignAndSend(assignIx);
 
-    // extend / rejectExtension: the upgraded program only extends a job with a run.
+    // extend / rejectExtension: only a job with a run can be extended.
     // extend: jobs instruction only — drop the node account creation it may prepend.
     await record('extend', () =>
       client.jobs

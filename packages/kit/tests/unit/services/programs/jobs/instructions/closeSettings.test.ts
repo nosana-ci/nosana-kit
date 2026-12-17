@@ -30,9 +30,7 @@ describe('closeMarketSettings instruction', () => {
       },
       getStaticAccounts: async () => ({
         jobsProgram: config.programs.jobsAddress,
-        rewardsProgram: config.programs.rewardsAddress,
-        rewardsReflection: AddressFactory.create(999),
-        rewardsVault: AddressFactory.create(998),
+        feeVault: AddressFactory.create(996),
       }),
       getNosATA: sdk.nos.getATA.bind(sdk.nos),
     };

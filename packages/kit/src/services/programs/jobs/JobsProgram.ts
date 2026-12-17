@@ -24,7 +24,6 @@ import {
 } from '../../../utils/getStaticAccounts.js';
 import type { ProgramConfig } from '../../../config/types.js';
 import type { InstructionsHelperParams } from './instructions/types.js';
-import { createReleasedBuilders } from './legacy/releasedBuilders.js';
 import type {
   JobsAssignInstruction,
   JobsExtendInstructions,
@@ -369,8 +368,7 @@ export interface JobsProgram {
    */
   quitMany(runs: Address[]): Promise<Instructions.QuitInstruction[]>;
   /**
-   * Reject further extensions of a job, as the node running it. Only the upgraded
-   * jobs program has this instruction.
+   * Reject further extensions of a job, as the node running it.
    */
   rejectExtension: Instructions.RejectExtension;
   /**
@@ -704,11 +702,8 @@ export function createJobsProgram(deps: ProgramDeps, config: ProgramConfig): Job
   }
 
   function getStaticAccounts() {
-    return getStaticAccountsFn(config, deps.solana, staticAccountsCache);
+    return getStaticAccountsFn(config, staticAccountsCache);
   }
-
-  // list, assign and extend build for whichever jobs program release is deployed
-  const released = createReleasedBuilders(deps);
 
   function createInstructionsHelper(
     get: JobsProgram['get'],
@@ -1043,7 +1038,7 @@ export function createJobsProgram(deps: ProgramDeps, config: ProgramConfig): Job
      * List a new job to the marketplace
      */
     async list(params) {
-      return released.list(params, createInstructionsHelper(this.get, this.runs));
+      return Instructions.list(params, createInstructionsHelper(this.get, this.runs));
     },
     async listMany(
       params: Instructions.ListParams | Instructions.ListParams[],
@@ -1103,10 +1098,10 @@ export function createJobsProgram(deps: ProgramDeps, config: ProgramConfig): Job
       return this.list(params);
     },
     async assign(params) {
-      return released.assign(params, createInstructionsHelper(this.get, this.runs));
+      return Instructions.assign(params, createInstructionsHelper(this.get, this.runs));
     },
     async extend(params) {
-      return released.extend(params, createInstructionsHelper(this.get, this.runs));
+      return Instructions.extend(params, createInstructionsHelper(this.get, this.runs));
     },
     async delist(params) {
       return Instructions.delist(params, createInstructionsHelper(this.get, this.runs));

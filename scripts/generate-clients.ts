@@ -12,7 +12,6 @@ import {
   injectAccountIndicesIntoFiles,
 } from './utils/generate-account-indices-visitor.ts';
 import { renderIdlConstants } from './utils/render-idl-constants.ts';
-import { generateLegacyJobsClient } from './utils/generate-legacy-jobs-client.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -40,10 +39,6 @@ async function main() {
 
   for (const [i, program] of PROGRAMS.entries()) {
     await generateProgramClient(idlPaths[i], program.client, program.label);
-    if (program.client === 'jobs') {
-      console.log('Generating the legacy jobs client...');
-      await generateLegacyJobsClient(IDL_DIR, ROOT);
-    }
   }
 
   console.log('✅ Client generation, enum conversion, and account indices complete!');

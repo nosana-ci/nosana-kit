@@ -33,9 +33,6 @@ function helperParamsFor({
     getRequiredWallet: () => wallet,
     getStaticAccounts: async () => ({
       jobsProgram: sdk.config.programs.jobsAddress,
-      rewardsProgram: sdk.config.programs.rewardsAddress,
-      rewardsReflection: AddressFactory.create(132),
-      rewardsVault: AddressFactory.create(133),
       feeVault: FEE_VAULT,
     }),
     getNosATA: async (owner: string) => nosAccountOf(owner),

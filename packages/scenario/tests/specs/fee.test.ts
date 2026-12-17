@@ -14,7 +14,7 @@ const EXTENSION = 30;
 const IPFS_HASH = 'QmVp8m3Uq1Cm6JJ3NsuTMSGLNnqXa1mC85uV7YxBREQ78p';
 
 const JOB_PRICE = 1_000_000n; // raw NOS per second
-// Longer than the jobs, as the upgraded program caps a job at one market timeout of unworked time.
+// Longer than the jobs, as the jobs program caps a job at one market timeout of unworked time.
 const MARKET_TIMEOUT = 120;
 
 interface PricedMarket {
@@ -35,7 +35,7 @@ async function openPricedMarket(
 ): Promise<PricedMarket> {
   const { nosTokenAddress } = client.config.programs;
 
-  // The upgraded program needs the fee wallet's NOS account; it is created once, at deploy.
+  // The jobs program needs the fee wallet's NOS account; it is created once, at deploy.
   await client.solana.buildSignAndSend(
     await getCreateAssociatedTokenIdempotentInstructionAsync({
       payer: client.wallet!,
@@ -67,8 +67,7 @@ async function openPricedMarket(
   return { market, feeVault, tokens };
 }
 
-// Runs against either jobs program release: the job's `feeFraction` is 0 before the upgrade. Both
-// tests count what the fee vault receives, so they share this file to run one at a time.
+// Both tests count what the fee vault receives, so they share this file to run one at a time.
 describe('scenario: network fee', () => {
   it('settles a priced job: the node is paid its run time, the fee vault the fee on top', async () => {
     const client = await getScenarioClient();
@@ -96,7 +95,8 @@ describe('scenario: network fee', () => {
 
     const { feeFraction, timeStart, timeEnd, timeout } = await client.jobs.get(job, false);
     const payout = JOB_PRICE * BigInt(Math.min(timeEnd - timeStart, timeout));
-    const fee = feeFraction ? payout / BigInt(feeFraction) : 0n;
+    expect(feeFraction).toBeGreaterThan(0);
+    const fee = payout / BigInt(feeFraction);
 
     expect(payout).toBeGreaterThan(0n);
     expect((await tokens(feeVault)) - feeVaultBefore).toBe(fee);
@@ -106,8 +106,7 @@ describe('scenario: network fee', () => {
     await client.solana.buildSignAndSend(await client.jobs.closeMarket({ market }));
   }, 60_000);
 
-  // The legacy program neither pays out on extend nor lets a node reject extensions.
-  it("pays the node and the fee for the time worked on extend, creating the node's NOS account, until the node rejects extensions", async (context) => {
+  it("pays the node and the fee for the time worked on extend, creating the node's NOS account, until the node rejects extensions", async () => {
     const project = await getScenarioClient();
     const node = await getScenarioClient({ key: 'extension-node' });
     const { market, feeVault, tokens } = await openPricedMarket(project, node);
@@ -120,8 +119,6 @@ describe('scenario: network fee', () => {
     });
     await project.solana.buildSignAndSend(assignIx);
     const job = decodeJobsInstruction(assignIx)!.accounts.job;
-    // only the upgraded program stores the fee fraction on a job it creates
-    if (!(await project.jobs.get(job, false)).feeFraction) context.skip();
 
     // The node empties and closes its NOS account: the extend has to create it to pay the node.
     const nodeNos = await node.nos.getATA(node.wallet!.address);
