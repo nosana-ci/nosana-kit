@@ -1,6 +1,7 @@
 import typia from "typia";
 
 import { nodeOwnSchemas, ref, type OpenApiSchema as Schema } from "./nodeOpenApiSchemas.js";
+import { nodeVolumePaths, nodeVolumeSchemas } from "./nodeOpenApiVolumes.js";
 import { VOLUME_NAME_JSON_PATTERN, VOLUME_NAME_MAX_LENGTH } from "../Jobs/JobDefinition/args/volumes.js";
 
 import type { FlowState, JobDefinition } from "../Jobs/index.js";
@@ -160,6 +161,13 @@ function rewriteRefs(value: unknown): void {
   }
 }
 
+const OPENAPI_TAGS: NodeOpenApiDocument["tags"] = [
+  { name: "Node", description: "About the node itself. Public." },
+  { name: "Job", description: "A job the node runs, as the node sees it." },
+  { name: "SSH", description: "Which SSH keys may reach a job." },
+  { name: "Volumes", description: "Hot-swappable cloud volumes served on the job's runtime sidecar." },
+];
+
 let document: NodeOpenApiDocument | undefined;
 
 /** The document, built on first use and then reused. */
@@ -189,11 +197,7 @@ function buildDocument(): NodeOpenApiDocument {
       },
     },
   ],
-  tags: [
-    { name: "Node", description: "About the node itself. Public." },
-    { name: "Job", description: "A job the node runs, as the node sees it." },
-    { name: "SSH", description: "Which SSH keys may reach a job." },
-  ],
+  tags: OPENAPI_TAGS,
   paths: {
     "/": { get: operation("getNodeAddress", "Node", "The node's address", "Answers with the node's own address, as a liveness check.", { "200": text("The node's address.") }, { public: true }) },
     "/node/info": {
@@ -308,9 +312,10 @@ function buildDocument(): NodeOpenApiDocument {
         { params: [job], body: ref("SshRevocationRequest") },
       ),
     },
+    ...nodeVolumePaths,
   },
   components: {
-    schemas: { ...withSafeNames(jobSchemas.components.schemas as Record<string, Schema>), ...nodeOwnSchemas },
+    schemas: { ...withSafeNames(jobSchemas.components.schemas as Record<string, Schema>), ...nodeOwnSchemas, ...nodeVolumeSchemas },
     securitySchemes: {
       NosanaAuthorization: {
         type: "apiKey",

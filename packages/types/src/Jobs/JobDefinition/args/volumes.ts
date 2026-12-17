@@ -1,7 +1,7 @@
 import type { tags } from "typia";
 
 /** Maximum length of a volume name (fits safely inside Docker/Podman and filesystem limits). */
-export const VOLUME_NAME_MAX_LENGTH = 64 as const;
+export const VOLUME_NAME_MAX_LENGTH = 63 as const;
 
 /**
  * Docker/Podman-safe volume identifier: starts with an alphanumeric character
@@ -9,14 +9,14 @@ export const VOLUME_NAME_MAX_LENGTH = 64 as const;
  * slashes, and whitespace so names cannot collide with cache key separators or
  * fail container runtime validation.
  */
-export const VOLUME_NAME_JSON_PATTERN = "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$" as const;
+export const VOLUME_NAME_JSON_PATTERN = "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}$" as const;
 
 /**
  * Typia predicate for {@link VolumeName}. Kept free of typia calls so unit
  * tests can evaluate it directly.
  */
 export const VOLUME_NAME_VALIDATE =
-  `typeof $input === "string" && $input.length <= 64 && /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test($input)` as const;
+  `typeof $input === "string" && $input.length <= 63 && /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test($input)` as const;
 
 /**
  * Non-empty absolute mount path inside the container (must start with `/` and
@@ -40,7 +40,7 @@ export type VolumeName = string &
     target: "string";
     value: "volumeName";
     validate: typeof VOLUME_NAME_VALIDATE;
-    message: 'volume name must be 1-64 chars, start with an alphanumeric character, and contain only letters, digits, "_", ".", or "-"';
+    message: 'volume name must be 1-63 chars, start with an alphanumeric character, and contain only letters, digits, "_", ".", or "-"';
     schema: { pattern: typeof VOLUME_NAME_JSON_PATTERN; maxLength: typeof VOLUME_NAME_MAX_LENGTH };
   }>;
 

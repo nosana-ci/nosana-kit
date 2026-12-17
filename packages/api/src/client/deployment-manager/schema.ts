@@ -44,6 +44,15 @@ export interface paths {
                         "application/json": "Unauthorized";
                     };
                 };
+                /** @description Forbidden. The job is no longer running. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
                 /** @description Internal Server Error. */
                 500: {
                     headers: {
@@ -372,7 +381,7 @@ export interface paths {
                     /** @description Sort order: 'asc' (oldest first) or 'desc' (newest first) */
                     sort_order?: "asc" | "desc";
                     /** @description Filter by task type. Can be single value or comma-separated list */
-                    task?: ("LIST" | "EXTEND" | "STOP" | "UPDATE") | string;
+                    task?: ("LIST" | "EXTEND" | "STOP" | "UPDATE" | "SYNC_VOLUMES") | string;
                     /** @description Filter tasks due after this date (ISO 8601 format) */
                     due_after?: string;
                     /** @description Filter tasks due before this date (ISO 8601 format) */
@@ -1941,6 +1950,15 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                /** @description Conflict. Required S3 volumes referenced by the target revision are no longer attached. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
                 /** @description Internal Server Error. */
                 500: {
                     headers: {
@@ -2465,6 +2483,520 @@ export interface paths {
         };
         trace?: never;
     };
+    "/deployments/{deployment}/volumes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description List persistent volumes attached to a deployment. Credentials are never returned. */
+        get: {
+            parameters: {
+                query?: never;
+                header: {
+                    "x-user-id": string;
+                    /** @description Signed authentication message, */
+                    authorization: string;
+                    /** @description Nosana API key */
+                    "x-nosana-api"?: string;
+                };
+                path: {
+                    deployment: components["schemas"]["PublicKey"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Volumes currently attached to the deployment (credentials redacted). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            volumes: {
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                provider: "byo";
+                                /** @enum {string} */
+                                type: "s3";
+                                bucket?: string;
+                                url?: string;
+                                region: string;
+                                ops?: {
+                                    /** @description ID of a `container/run` operation in the active revision. */
+                                    id: string;
+                                    /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                                    target?: string;
+                                    /** @description Mount read-only when true. Defaults to false. */
+                                    readonly?: boolean;
+                                }[];
+                                /** Format: date-time */
+                                created_at: string;
+                                /** Format: date-time */
+                                updated_at: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Unauthorized. Invalid or missing authentication. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Deployment not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal Server Error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** @description Attach a persistent S3 volume to a confidential deployment and hot-mount it on every currently running job under `/mnt/nosana/volumes`. Does not create a revision or redeploy; newly started jobs also receive the volume automatically. */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "x-user-id": string;
+                    /** @description Signed authentication message, */
+                    authorization: string;
+                    /** @description Nosana API key */
+                    "x-nosana-api"?: string;
+                };
+                path: {
+                    deployment: components["schemas"]["PublicKey"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Logical volume identifier (1-63 chars, starting with an alphanumeric character and containing only letters, digits, "_", ".", or "-"). */
+                        name: string;
+                        volume: {
+                            /** @enum {string} */
+                            type: "s3";
+                            bucket: string;
+                            url?: string;
+                            IAM: {
+                                REGION: string;
+                                ACCESS_KEY_ID: string;
+                                SECRET_ACCESS_KEY: string;
+                            };
+                        } | {
+                            /** @enum {string} */
+                            type: "s3";
+                            url: string;
+                            IAM: {
+                                REGION: string;
+                                ACCESS_KEY_ID: string;
+                                SECRET_ACCESS_KEY: string;
+                            };
+                        };
+                        /** @description Operations to hot-mount this volume into under `/mnt/nosana/volumes`. Omit to mount into every eligible `container/run` op in the active revision. */
+                        ops?: {
+                            /** @description ID of a `container/run` operation in the active revision. */
+                            id: string;
+                            /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                            target?: string;
+                            /** @description Mount read-only when true. Defaults to false. */
+                            readonly?: boolean;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description The attached volume (credentials redacted) and per-job hot-mount outcomes. Check `jobs` for nodes that rejected or did not apply the mount. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            volume: {
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                provider: "byo";
+                                /** @enum {string} */
+                                type: "s3";
+                                bucket?: string;
+                                url?: string;
+                                region: string;
+                                ops?: {
+                                    /** @description ID of a `container/run` operation in the active revision. */
+                                    id: string;
+                                    /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                                    target?: string;
+                                    /** @description Mount read-only when true. Defaults to false. */
+                                    readonly?: boolean;
+                                }[];
+                                /** Format: date-time */
+                                created_at: string;
+                                /** Format: date-time */
+                                updated_at: string;
+                            };
+                            /** Format: date-time */
+                            updated_at: string;
+                            /** @description Per running job whose node Job API was contacted to apply the volume change. */
+                            jobs: {
+                                job: string;
+                                node: string;
+                                status: "mounted" | "already_mounted" | "unmounted" | "not_mounted" | "failed";
+                                mounted?: {
+                                    name: string;
+                                    /** @enum {string} */
+                                    type: "s3";
+                                    mountedAt?: string;
+                                    ops: {
+                                        id: string;
+                                        target: string;
+                                        path: string;
+                                        readonly: boolean;
+                                    }[];
+                                };
+                                flushed?: boolean;
+                                flushError?: string;
+                                error?: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Bad Request. Invalid volume config, invalid op targets, or deployment is not confidential. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Unauthorized. Invalid or missing authentication. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Deployment not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict. A volume with this name is already attached to the deployment. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal Server Error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/deployments/{deployment}/volumes/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Detach a persistent volume from a deployment and flush/unmount it on every currently running job. */
+        delete: {
+            parameters: {
+                query?: never;
+                header: {
+                    "x-user-id": string;
+                    /** @description Signed authentication message, */
+                    authorization: string;
+                    /** @description Nosana API key */
+                    "x-nosana-api"?: string;
+                };
+                path: {
+                    deployment: components["schemas"]["PublicKey"];
+                    /** @description Logical volume identifier (1-63 chars, starting with an alphanumeric character and containing only letters, digits, "_", ".", or "-"). */
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The volume was detached from the deployment. Check `jobs` for per-job unmount and flush outcomes. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            name: string;
+                            /** Format: date-time */
+                            updated_at: string;
+                            /** @description Per running job whose node Job API was contacted to flush and unmount the volume. */
+                            jobs: {
+                                job: string;
+                                node: string;
+                                status: "mounted" | "already_mounted" | "unmounted" | "not_mounted" | "failed";
+                                mounted?: {
+                                    name: string;
+                                    /** @enum {string} */
+                                    type: "s3";
+                                    mountedAt?: string;
+                                    ops: {
+                                        id: string;
+                                        target: string;
+                                        path: string;
+                                        readonly: boolean;
+                                    }[];
+                                };
+                                flushed?: boolean;
+                                flushError?: string;
+                                error?: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Bad Request. Invalid volume name. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Unauthorized. Invalid or missing authentication. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Deployment or volume not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict. The active revision's operations still mount this volume. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal Server Error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** @description Update an attached deployment volume's S3 configuration/credentials and/or hot-mount op targets, hot-swapping it (unmount then mount) on every currently running job. */
+        patch: {
+            parameters: {
+                query?: never;
+                header: {
+                    "x-user-id": string;
+                    /** @description Signed authentication message, */
+                    authorization: string;
+                    /** @description Nosana API key */
+                    "x-nosana-api"?: string;
+                };
+                path: {
+                    deployment: components["schemas"]["PublicKey"];
+                    /** @description Logical volume identifier (1-63 chars, starting with an alphanumeric character and containing only letters, digits, "_", ".", or "-"). */
+                    name: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        volume?: {
+                            /** @enum {string} */
+                            type: "s3";
+                            bucket: string;
+                            url?: string;
+                            IAM: {
+                                REGION: string;
+                                ACCESS_KEY_ID: string;
+                                SECRET_ACCESS_KEY: string;
+                            };
+                        } | {
+                            /** @enum {string} */
+                            type: "s3";
+                            url: string;
+                            IAM: {
+                                REGION: string;
+                                ACCESS_KEY_ID: string;
+                                SECRET_ACCESS_KEY: string;
+                            };
+                        };
+                        /** @description Updated per-op hot-mount targets. Omit to keep existing op targeting. */
+                        ops?: {
+                            /** @description ID of a `container/run` operation in the active revision. */
+                            id: string;
+                            /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                            target?: string;
+                            /** @description Mount read-only when true. Defaults to false. */
+                            readonly?: boolean;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description The updated volume (credentials redacted) and per-job hot-swap outcomes. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            volume: {
+                                id: string;
+                                name: string;
+                                /** @enum {string} */
+                                provider: "byo";
+                                /** @enum {string} */
+                                type: "s3";
+                                bucket?: string;
+                                url?: string;
+                                region: string;
+                                ops?: {
+                                    /** @description ID of a `container/run` operation in the active revision. */
+                                    id: string;
+                                    /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                                    target?: string;
+                                    /** @description Mount read-only when true. Defaults to false. */
+                                    readonly?: boolean;
+                                }[];
+                                /** Format: date-time */
+                                created_at: string;
+                                /** Format: date-time */
+                                updated_at: string;
+                            };
+                            /** Format: date-time */
+                            updated_at: string;
+                            /** @description Per running job whose node Job API was contacted to apply the volume change. */
+                            jobs: {
+                                job: string;
+                                node: string;
+                                status: "mounted" | "already_mounted" | "unmounted" | "not_mounted" | "failed";
+                                mounted?: {
+                                    name: string;
+                                    /** @enum {string} */
+                                    type: "s3";
+                                    mountedAt?: string;
+                                    ops: {
+                                        id: string;
+                                        target: string;
+                                        path: string;
+                                        readonly: boolean;
+                                    }[];
+                                };
+                                flushed?: boolean;
+                                flushError?: string;
+                                error?: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Bad Request. Invalid volume config, invalid op targets, or empty update body. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Unauthorized. Invalid or missing authentication. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Deployment or volume not found. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal Server Error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/deployments/vaults": {
         parameters: {
             query?: never;
@@ -2783,7 +3315,7 @@ export interface components {
             /** @enum {string} */
             type: "task";
             id: string;
-            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE" | "SYNC_VOLUMES";
             status: "PENDING" | "PROCESSING";
             attempts: number;
             /** Format: date-time */
@@ -2801,7 +3333,7 @@ export interface components {
             /** @enum {string} */
             type: "task";
             id: string;
-            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE" | "SYNC_VOLUMES";
             /** @enum {string} */
             status: "DONE";
         };
@@ -2826,6 +3358,29 @@ export interface components {
             autostart?: boolean;
             /** @description SSH public keys, each an OpenSSH line. At most 10 keys total on a deployment; a key already present (same type and material) is left as it is. */
             ssh_public_keys?: string[];
+            /** @description Persistent S3 volumes attached to this deployment, keyed by logical volume name. Overrides matching entries inside `job_definition.volumes`. Requires `confidential: true`. */
+            volumes?: {
+                [key: string]: {
+                    /** @enum {string} */
+                    type: "s3";
+                    bucket: string;
+                    url?: string;
+                    IAM: {
+                        REGION: string;
+                        ACCESS_KEY_ID: string;
+                        SECRET_ACCESS_KEY: string;
+                    };
+                } | {
+                    /** @enum {string} */
+                    type: "s3";
+                    url: string;
+                    IAM: {
+                        REGION: string;
+                        ACCESS_KEY_ID: string;
+                        SECRET_ACCESS_KEY: string;
+                    };
+                };
+            };
             job_definition: components["schemas"]["JobDefinition"];
         } & ({
             vault?: string;
@@ -2894,7 +3449,7 @@ export interface components {
         PublicKey: string;
         /** Task */
         Task: {
-            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE" | "SYNC_VOLUMES";
             deploymentId: string;
             tx?: string;
             job?: string;

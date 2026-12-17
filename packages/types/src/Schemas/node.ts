@@ -3,7 +3,7 @@
  * Do not make direct changes to the file.
  */
 
-import type { JobDefinition, FlowState } from "../Jobs/index.js";
+import type { JobDefinition, FlowState, S3VolumeDefinition } from "../Jobs/index.js";
 export interface paths {
     "/": {
         parameters: {
@@ -393,6 +393,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/volumes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List mounted volumes
+         * @description Lists cloud volumes currently mounted on the job's runtime sidecar. Served only on the job runtime sidecar, not under `/job/{job}`.
+         */
+        get: operations["listJobVolumes"];
+        put?: never;
+        /**
+         * Hot-mount a cloud volume
+         * @description Dynamically mounts an S3 volume into one or more `container/run` operations under `/mnt/nosana/volumes`. Returns `201` when newly mounted and `200` on an idempotent retry with identical configuration. Served only on the job runtime sidecar.
+         */
+        post: operations["mountJobVolume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/volumes/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Unmount a cloud volume
+         * @description Flushes pending VFS cache writes and unmounts a dynamic cloud volume from the job's containers. Served only on the job runtime sidecar.
+         */
+        delete: operations["unmountJobVolume"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -518,10 +562,10 @@ export interface components {
             cmd?: string | components["schemas"]["CMDArray"];
             /** @description Named volumes mounted into the container, shared across operations referencing the same name. */
             volumes?: components["schemas"]["Volume"][];
-            expose?: number | components["schemas"]["LiteralString"] | {
+            expose?: number | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["LiteralString"] | {
                 __spread__: components["schemas"]["LiteralString"];
                 chunked?: boolean;
-            } | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["UniqueExposedPorts"];
+            } | components["schemas"]["UniqueExposedPorts"];
             gpu?: boolean;
             work_dir?: string;
             output?: string;
@@ -560,7 +604,6 @@ export interface components {
         VolumeName: string;
         /** @description Absolute destination path inside the container (`"/cache"`, `"/data/models"`). */
         VolumeDest: string;
-        LiteralString: string;
         PortRangeString: string;
         ExposedPort: {
             port: number | components["schemas"]["PortRangeString"];
@@ -635,11 +678,12 @@ export interface components {
             /** @description Most health-triggered restarts of the container; no limit when left out. */
             max_restarts?: number;
         };
+        LiteralString: string;
         UniqueExposedPorts: components["schemas"]["ExposeBase"][];
-        ExposeBase: number | components["schemas"]["LiteralString"] | {
+        ExposeBase: number | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["LiteralString"] | {
             __spread__: components["schemas"]["LiteralString"];
             chunked?: boolean;
-        } | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"];
+        };
         /**
          * @description Size of the container's `/dev/shm`, in Docker's `--shm-size` format:
          *     `"512m"`, `"8g"`, `"1gb"`, `"2GiB"`, or a bare byte count such as
@@ -731,10 +775,10 @@ export interface components {
             /** @description Environment variables injected into the guest. */
             env?: components["schemas"]["Env"];
             /** @description Ports to expose — same grammar as `container/run`. */
-            expose?: number | components["schemas"]["LiteralString"] | {
+            expose?: number | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["LiteralString"] | {
                 __spread__: components["schemas"]["LiteralString"];
                 chunked?: boolean;
-            } | components["schemas"]["PortRangeString"] | components["schemas"]["ExposedPort"] | components["schemas"]["UniqueExposedPorts"];
+            } | components["schemas"]["UniqueExposedPorts"];
             /** @description Publish exposed URLs privately (auth-gated) rather than publicly. */
             private?: boolean;
             /** @description Restart policy — same grammar as `container/run`. */
@@ -1022,6 +1066,61 @@ export interface components {
             sshUser: string;
             /** @constant */
             revoked: true;
+        };
+        /** @description Cloud-backed S3 volume definition (bucket with optional endpoint URL, or AWS `s3://` URI). */
+        S3VolumeDefinition: S3VolumeDefinition;
+        /** @description One operation's view of an active hot-mounted cloud volume. */
+        MountedVolumeOpView: {
+            /** @description Operation id receiving the mount. */
+            id: string;
+            /** @description Relative target subpath under `/mnt/nosana/volumes`. */
+            target: string;
+            /** @description Absolute mount path inside the container (e.g. `/mnt/nosana/volumes/data`). */
+            path: string;
+            /** @description Whether the mount is read-only inside this operation. */
+            readonly: boolean;
+        };
+        /** @description Active mounted cloud volume (credentials are never returned). */
+        MountedVolumeView: {
+            name: components["schemas"]["VolumeName"];
+            /** @constant */
+            type: "s3";
+            /**
+             * Format: date-time
+             * @description ISO 8601 UTC timestamp when the volume was mounted.
+             */
+            mountedAt?: string;
+            ops: components["schemas"]["MountedVolumeOpView"][];
+        };
+        MountedVolumesResponse: {
+            volumes: components["schemas"]["MountedVolumeView"][];
+        };
+        /** @description Per-op attachment entry when hot-mounting a volume. */
+        MountVolumeOpRequest: {
+            /** @description ID of a `container/run` operation in the active job definition. */
+            id: string;
+            /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+            target?: string;
+            /** @description Mount read-only inside this operation when `true` (defaults to `false`). */
+            readonly?: boolean;
+        };
+        /** @description Payload to hot-mount an S3 volume into one or more operations of a running job. */
+        MountVolumeRequest: {
+            name: components["schemas"]["VolumeName"];
+            volume: components["schemas"]["S3VolumeDefinition"];
+            ops: components["schemas"]["MountVolumeOpRequest"][];
+        };
+        MountVolumeResponse: {
+            volume: components["schemas"]["MountedVolumeView"];
+        };
+        UnmountVolumeResponse: {
+            /** @constant */
+            unmounted: true;
+            name: components["schemas"]["VolumeName"];
+            /** @description Whether pending VFS cache writes were flushed cleanly before unmount. */
+            flushed: boolean;
+            /** @description Present when the unmount proceeded after a flush failure. */
+            flushError?: string;
         };
     };
     responses: never;
@@ -2051,6 +2150,253 @@ export interface operations {
             };
             /** @description The node could not apply the change. */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+        };
+    };
+    listJobVolumes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Mounted volumes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MountedVolumesResponse"];
+                };
+            };
+            /** @description The authorization header is missing, invalid, or not signed by the job's owner. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description No active job, or the named volume is not mounted. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description The node could not apply the change. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description Dynamic volume provider is not available on this node. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+        };
+    };
+    mountJobVolume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MountVolumeRequest"];
+            };
+        };
+        responses: {
+            /** @description Volume was already mounted with an identical configuration. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MountVolumeResponse"];
+                };
+            };
+            /** @description Volume mounted. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MountVolumeResponse"];
+                };
+            };
+            /** @description Invalid volume name, S3 definition, or op targeting. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description The authorization header is missing, invalid, or not signed by the job's owner. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description No active job, or the named volume is not mounted. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description Volume name or op target conflicts with an existing mount, or job definition is not set yet. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description The volume mount driver could not verify or mount the S3 source. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description Per-job dynamic volume limit reached. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description Host lacks mount propagation required for hot-swappable volumes. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description The node could not apply the change. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description Dynamic volume provider is not available on this node. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+        };
+    };
+    unmountJobVolume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Logical volume name. */
+                name: components["schemas"]["VolumeName"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Volume unmounted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnmountVolumeResponse"];
+                };
+            };
+            /** @description Invalid volume name. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description The authorization header is missing, invalid, or not signed by the job's owner. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description No active job, or the named volume is not mounted. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description Host lacks mount propagation required for hot-swappable volumes. */
+            501: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description The node could not apply the change. */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeError"];
+                };
+            };
+            /** @description Dynamic volume provider is not available on this node. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

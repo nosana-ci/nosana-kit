@@ -16,6 +16,7 @@ import {
   stopNodeJobOperation,
 } from './actions/nodeJob/index.js';
 import { createNodeJobFiles } from './actions/nodeJobFiles/index.js';
+import { createNodeJobVolumes } from './actions/nodeJobVolumes/index.js';
 import { nodeJobSshAdd, nodeJobSshKeys, nodeJobSshRemove } from './actions/nodeJobSsh/index.js';
 import { nodeJobInfoStream, nodeJobStatsStream } from './actions/nodeJobStreams/index.js';
 import { nodeJobLogs, nodeJobStatus } from './actions/nodeSocket/index.js';
@@ -56,6 +57,7 @@ export function createNodeJob(context: NodeJobContext): NodeJobApi {
       command: (options) => createSshCommand(target, options),
     },
     files: createNodeJobFiles(context),
+    volumes: createNodeJobVolumes(context),
     terminal: (options) => openNodeJobTerminal(context, options),
   };
 }

@@ -161,9 +161,12 @@ describe("volume validation rules", () => {
       expect(validateUri(input)).toBe(false);
     });
 
-    it("enforces volume name max length of 64 chars", () => {
-      expect(validateVolumeName("a".repeat(64))).toBe(true);
-      expect(validateVolumeName("a".repeat(65))).toBe(false);
+    it("enforces volume name max length of 63 chars", () => {
+      const pattern = new RegExp(VOLUME_NAME_JSON_PATTERN);
+      expect(validateVolumeName("a".repeat(63))).toBe(true);
+      expect(pattern.test("a".repeat(63))).toBe(true);
+      expect(validateVolumeName("a".repeat(64))).toBe(false);
+      expect(pattern.test("a".repeat(64))).toBe(false);
     });
 
     it("rejects whitespace, control chars, and literals in S3 credentials and region", () => {

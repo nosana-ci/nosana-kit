@@ -6,7 +6,6 @@ import {
   deploymentGetJob,
   deploymentGetJobs,
   deploymentGetRevisions,
-  deploymentGetSshKeys,
   deploymentArchive,
   deploymentUpdateReplicaCount,
   deploymentGetTasks,
@@ -14,8 +13,6 @@ import {
   deploymentCreateNewRevision,
   deploymentUpdateActiveRevision,
   deploymentUpdateSchedule,
-  deploymentAddSshKeys,
-  deploymentRemoveSshKeys,
   deploymentUpdateName,
   deploymentGenerateAuthHeader,
   deploymentGetAllJobHeaders,
@@ -27,6 +24,8 @@ import {
 import { isSolanaAddress } from '@nosana/types';
 
 import { createVault } from './createVault.js';
+import { createDeploymentSsh } from './createDeploymentSsh.js';
+import { createDeploymentVolumes } from './createDeploymentVolumes.js';
 import { jobHeaderSignerFor, type JobHeaderRequests } from './jobHeaderSigner.js';
 import { createNosanaNodeApi } from '../../node/index.js';
 
@@ -49,7 +48,6 @@ import type {
   DeploymentDuplicateOptions,
   DeploymentStreamHandlers,
   DeploymentStreamSubscription,
-  DeploymentSshKeysResult,
 } from '../types.js';
 import type {
   DeploymentRouteClients,
@@ -277,43 +275,6 @@ export function createDeployment(
   const generateAllJobAuthHeaders = (): Promise<Record<string, string>> =>
     jobHeaders.signAll(jobHeaderRequests);
 
-  /**
-   * @description SSH key management for the deployment's jobs.
-   * Keys are stored on the deployment (no new revision or restart) and injected
-   * into every job posted from then on. Running jobs are updated in place where
-   * their node allows it; check the returned `jobs` for nodes that did not.
-   */
-  const ssh = {
-    /**
-     * @throws Error if there is an error fetching the keys
-     * @returns Promise<string[]> The SSH public keys currently granted access
-     */
-    keys: async (): Promise<string[]> => {
-      const { public_keys } = await deploymentGetSshKeys(client, state);
-      return public_keys;
-    },
-
-    /**
-     * @param publicKeys One or more OpenSSH public keys to grant access
-     * @throws Error if there is an error updating the keys
-     * @returns Promise<DeploymentSshKeysResult> The stored set and per-job node results
-     * @description Grants the keys access. Keys already present are left as they are.
-     */
-    add: async (publicKeys: string | string[]): Promise<DeploymentSshKeysResult> => {
-      return await deploymentAddSshKeys(publicKeys, client, state);
-    },
-
-    /**
-     * @param publicKeys One or more OpenSSH public keys to revoke
-     * @throws Error if there is an error updating the keys
-     * @returns Promise<DeploymentSshKeysResult> The stored set and per-job node results
-     * @description Revokes the keys. A removed key stops working on a running job only when that job restarts.
-     */
-    remove: async (publicKeys: string | string[]): Promise<DeploymentSshKeysResult> => {
-      return await deploymentRemoveSshKeys(publicKeys, client, state);
-    },
-  };
-
   // Built lazily on first node access and reused. Every node call is authorized
   // by the deployment manager signing on the deployment's behalf (no local
   // wallet; works under API-key auth). A job's own header (its address as the
@@ -440,7 +401,8 @@ export function createDeployment(
     generateAuthHeader,
     generateJobAuthHeader,
     generateAllJobAuthHeaders,
-    ssh,
+    ssh: createDeploymentSsh(client, state),
+    volumes: createDeploymentVolumes(client, state),
     createRevision,
     updateReplicaCount,
     updateActiveRevision,

@@ -9,8 +9,10 @@ import type {
   StreamSubscription,
 } from '../../types.js';
 import type { NodeJobFiles } from './fileTypes.js';
+import type { NodeJobVolumes } from './volumeTypes.js';
 
 export type * from './fileTypes.js';
+export type * from './volumeTypes.js';
 
 type Schemas = NodeApiSchema.components['schemas'];
 
@@ -116,9 +118,10 @@ export interface NodeTerminalOptions extends NodeSocketOptions {
 /**
  * Everything the node knows about one job it runs. Setting the job definition,
  * stats, logs, the terminal and SSH keys go to the job's own sidecar when its
- * node started one, and to the node otherwise; `files` goes exclusively to the
- * job's runtime sidecar (and rejects with `JOB_RUNTIME_UNAVAILABLE` when none
- * is running); everything else always goes to the node.
+ * node started one, and to the node otherwise; `files` and `volumes` go
+ * exclusively to the job's runtime sidecar (and reject with
+ * `JOB_RUNTIME_UNAVAILABLE` when none is running); everything else always goes
+ * to the node.
  */
 export interface NodeJobApi {
   readonly address: string;
@@ -156,6 +159,8 @@ export interface NodeJobApi {
   ssh: NodeJobSsh;
   /** Container filesystem browser and transfer API (Job runtime sidecar only). */
   files: NodeJobFiles;
+  /** Hot-swappable cloud volume API (Job runtime sidecar only). */
+  volumes: NodeJobVolumes;
   /** Opens a web terminal into the job; progress arrives through `onStatus`. */
   terminal(options: NodeTerminalOptions): Promise<TerminalSession>;
 }
