@@ -18,7 +18,7 @@ const MOUNTED_VOLUME: NodeMountedVolume = {
   ops: [
     {
       id: 'trainer',
-      target: '/mnt/nosana/volumes/checkpoints',
+      target: '/home/checkpoints',
       readonly: false,
     },
   ],
@@ -36,7 +36,7 @@ const MOUNT_REQUEST: NodeMountVolumeRequest = {
       SECRET_ACCESS_KEY: 'secret-example',
     },
   },
-  ops: [{ id: 'trainer', target: '/mnt/nosana/volumes/checkpoints', readonly: false }],
+  ops: [{ id: 'trainer', target: '/home/checkpoints', readonly: false }],
 };
 
 let nodeClient: ReturnType<typeof createMockClient>;
