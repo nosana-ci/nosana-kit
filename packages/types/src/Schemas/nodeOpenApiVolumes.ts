@@ -1,8 +1,8 @@
-import { HOT_VOLUME_ABSOLUTE_TARGET_MAX_LENGTH } from "../HotVolumes/hotVolumeTargets.js";
+import { VOLUME_TARGET_MAX_LENGTH } from "../VolumeTargets/volumeTargets.js";
 import { ref, type OpenApiSchema as Schema } from "./nodeOpenApiSchemas.js";
 
 const TARGET_DESCRIPTION =
-  "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`, also where the container's own symlinks lead), mounted over whatever is there. See `hotVolumeTargetProblem`.";
+  "Absolute path in the operation's container where it sees the volume, mounted over whatever is there: not `/`, and not on, over or under `/proc`, `/sys` or `/dev`, also where the container's own symlinks lead. See `volumeTargetProblem`.";
 
 type Parameter = { name: string; in: "path" | "query"; required?: boolean; description: string; schema: Schema };
 type Response = { description: string; content?: Record<string, { schema: Schema }> };
@@ -41,18 +41,17 @@ export const nodeVolumeSchemas: Record<string, Schema> = {
   },
   MountedVolumeOpView: {
     type: "object",
-    description: "One operation's view of an active hot-mounted cloud volume.",
-    required: ["id", "target", "path", "readonly"],
+    description: "One operation's view of a mounted cloud volume.",
+    required: ["id", "target", "readonly"],
     properties: {
       id: { type: "string", description: "Operation id receiving the mount." },
       target: { type: "string", description: TARGET_DESCRIPTION },
-      path: { type: "string", description: "Absolute mount path inside the container (e.g. `/mnt/nosana/volumes/data` for target `data`, `/home/data` for target `/home/data`)." },
       readonly: { type: "boolean", description: "Whether the mount is read-only inside this operation." },
     },
   },
   MountedVolumeView: {
     type: "object",
-    description: "Active mounted cloud volume (credentials are never returned).",
+    description: "A cloud volume mounted in the job, from its job definition or through this API (credentials are never returned).",
     required: ["name", "type", "ops"],
     properties: {
       name: ref("VolumeName"),
@@ -68,22 +67,22 @@ export const nodeVolumeSchemas: Record<string, Schema> = {
   },
   MountVolumeOpRequest: {
     type: "object",
-    description: "Per-op attachment entry when hot-mounting a volume.",
+    description: "Where one operation sees a volume mounted through this API.",
     required: ["id"],
     properties: {
       id: { type: "string", minLength: 1, description: "ID of a `container/run` operation in the active job definition." },
       target: {
         type: "string",
         minLength: 1,
-        maxLength: HOT_VOLUME_ABSOLUTE_TARGET_MAX_LENGTH,
-        description: `${TARGET_DESCRIPTION} Defaults to the volume name. Relative targets are at most 128 characters.`,
+        maxLength: VOLUME_TARGET_MAX_LENGTH,
+        description: `${TARGET_DESCRIPTION} Defaults to \`/mnt/nosana/volumes/<name>\`.`,
       },
       readonly: { type: "boolean", description: "Mount read-only inside this operation when `true` (defaults to `false`)." },
     },
   },
   MountVolumeRequest: {
     type: "object",
-    description: "Payload to hot-mount an S3 volume into one or more operations of a running job.",
+    description: "Payload to mount an S3 volume into one or more operations of a running job.",
     required: ["name", "volume", "ops"],
     properties: {
       name: ref("VolumeName"),
@@ -115,7 +114,7 @@ export const nodeVolumePaths: Record<string, Partial<Record<"get" | "post" | "de
       operationId: "listJobVolumes",
       tags: ["Volumes"],
       summary: "List mounted volumes",
-      description: "Lists cloud volumes currently mounted on the job's runtime sidecar. Served only on the job runtime sidecar, not under `/job/{job}`.",
+      description: "Lists the cloud volumes mounted in the job, whether from its job definition or through this API. Served only on the job runtime sidecar, not under `/job/{job}`.",
       parameters: [],
       responses: {
         "200": json("Mounted volumes.", ref("MountedVolumesResponse")),
@@ -129,9 +128,9 @@ export const nodeVolumePaths: Record<string, Partial<Record<"get" | "post" | "de
     post: {
       operationId: "mountJobVolume",
       tags: ["Volumes"],
-      summary: "Hot-mount a cloud volume",
+      summary: "Mount a cloud volume",
       description:
-        "Dynamically mounts an S3 volume into one or more `container/run` operations, under `/mnt/nosana/volumes` or at an absolute path in each. Returns `201` when newly mounted and `200` on an idempotent retry with identical configuration. Served only on the job runtime sidecar.",
+        "Mounts an S3 volume into the running containers of one or more `container/run` operations, at a path in each, and into those containers again whenever they restart. Returns `201` when newly mounted and `200` when the volume is already mounted with an identical configuration, from the job definition or an earlier request. Served only on the job runtime sidecar.",
       parameters: [],
       requestBody: { required: true, content: { "application/json": { schema: ref("MountVolumeRequest") } } },
       responses: {
@@ -140,10 +139,10 @@ export const nodeVolumePaths: Record<string, Partial<Record<"get" | "post" | "de
         "400": err("Invalid volume name, S3 definition, or op targeting."),
         "401": UNAUTHORIZED,
         "404": NO_VOLUMES_JOB,
-        "409": err("Volume name or op target conflicts with an existing mount, or job definition is not set yet."),
+        "409": err("Volume name or op target conflicts with an existing mount, or the job definition is not set yet."),
         "422": err("The volume mount driver could not verify or mount the S3 source."),
-        "429": err("Per-job dynamic volume limit reached."),
-        "501": err("Host lacks mount propagation required for hot-swappable volumes."),
+        "429": err("Per-job cloud volume limit reached."),
+        "501": err("This node cannot mount volumes into running containers."),
         "502": NOT_APPLIED,
         "503": NO_VOLUMES_PROVIDER,
       },
@@ -155,14 +154,14 @@ export const nodeVolumePaths: Record<string, Partial<Record<"get" | "post" | "de
       operationId: "unmountJobVolume",
       tags: ["Volumes"],
       summary: "Unmount a cloud volume",
-      description: "Flushes pending VFS cache writes and unmounts a dynamic cloud volume from the job's containers. Served only on the job runtime sidecar.",
+      description: "Flushes pending VFS cache writes and unmounts a cloud volume from the job's running containers, whether it came from the job definition or this API; containers the job starts later do not get it. Served only on the job runtime sidecar.",
       parameters: [volumeName],
       responses: {
         "200": json("Volume unmounted.", ref("UnmountVolumeResponse")),
         "400": err("Invalid volume name."),
         "401": UNAUTHORIZED,
         "404": NO_VOLUMES_JOB,
-        "501": err("Host lacks mount propagation required for hot-swappable volumes."),
+        "501": err("This node cannot mount volumes into running containers."),
         "502": NOT_APPLIED,
         "503": NO_VOLUMES_PROVIDER,
       },

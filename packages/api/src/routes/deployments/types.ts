@@ -177,15 +177,14 @@ export type DeploymentVolumes = {
   /** Persistent volumes currently attached to the deployment (credentials redacted). */
   list: () => Promise<DeploymentVolume[]>;
   /**
-   * Attach a persistent S3 volume to a confidential deployment and hot-mount it
-   * on every currently running job, at each op's target (see
-   * `hotVolumeTargetProblem`). Newly started jobs also receive the volume
-   * automatically.
+   * Attach a persistent S3 volume to a confidential deployment: it is mounted
+   * into every running job at each op's target (see `volumeTargetProblem`),
+   * and every job started afterwards has it in its job definition.
    */
   add: (body: DeploymentAttachVolumeBody) => Promise<DeploymentVolumeMutationResult>;
   /**
-   * Update an attached volume's S3 configuration and/or per-op targeting and
-   * hot-swap the change on every running job.
+   * Update an attached volume's S3 configuration and/or per-op targeting, and
+   * remount it with the change in every running job.
    */
   update: (
     name: string,

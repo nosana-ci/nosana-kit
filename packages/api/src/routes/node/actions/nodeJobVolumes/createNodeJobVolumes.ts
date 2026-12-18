@@ -14,8 +14,7 @@ import type {
 const FEATURE = 'Dynamic job volumes';
 
 /**
- * Creates the `job.volumes` client for hot-swappable cloud volumes on a running
- * job. All requests go directly to the job runtime sidecar
+ * Creates the `job.volumes` client for the cloud volumes of a running job. All requests go directly to the job runtime sidecar
  * (`https://<job>.<domain>/volumes*`) and reject with `JOB_RUNTIME_UNAVAILABLE`
  * when no sidecar is running.
  */

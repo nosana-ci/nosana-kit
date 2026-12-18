@@ -159,7 +159,7 @@ export interface NodeJobApi {
   ssh: NodeJobSsh;
   /** Container filesystem browser and transfer API (Job runtime sidecar only). */
   files: NodeJobFiles;
-  /** Hot-swappable cloud volume API (Job runtime sidecar only). */
+  /** Cloud volume API of the running job (Job runtime sidecar only). */
   volumes: NodeJobVolumes;
   /** Opens a web terminal into the job; progress arrives through `onStatus`. */
   terminal(options: NodeTerminalOptions): Promise<TerminalSession>;

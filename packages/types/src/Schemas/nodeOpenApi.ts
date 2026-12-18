@@ -165,7 +165,7 @@ const OPENAPI_TAGS: NodeOpenApiDocument["tags"] = [
   { name: "Node", description: "About the node itself. Public." },
   { name: "Job", description: "A job the node runs, as the node sees it." },
   { name: "SSH", description: "Which SSH keys may reach a job." },
-  { name: "Volumes", description: "Hot-swappable cloud volumes served on the job's runtime sidecar." },
+  { name: "Volumes", description: "Cloud volumes of a running job, managed on its runtime sidecar." },
 ];
 
 let document: NodeOpenApiDocument | undefined;

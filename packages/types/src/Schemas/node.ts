@@ -402,13 +402,13 @@ export interface paths {
         };
         /**
          * List mounted volumes
-         * @description Lists cloud volumes currently mounted on the job's runtime sidecar. Served only on the job runtime sidecar, not under `/job/{job}`.
+         * @description Lists the cloud volumes mounted in the job, whether from its job definition or through this API. Served only on the job runtime sidecar, not under `/job/{job}`.
          */
         get: operations["listJobVolumes"];
         put?: never;
         /**
-         * Hot-mount a cloud volume
-         * @description Dynamically mounts an S3 volume into one or more `container/run` operations, under `/mnt/nosana/volumes` or at an absolute path in each. Returns `201` when newly mounted and `200` on an idempotent retry with identical configuration. Served only on the job runtime sidecar.
+         * Mount a cloud volume
+         * @description Mounts an S3 volume into the running containers of one or more `container/run` operations, at a path in each, and into those containers again whenever they restart. Returns `201` when newly mounted and `200` when the volume is already mounted with an identical configuration, from the job definition or an earlier request. Served only on the job runtime sidecar.
          */
         post: operations["mountJobVolume"];
         delete?: never;
@@ -429,7 +429,7 @@ export interface paths {
         post?: never;
         /**
          * Unmount a cloud volume
-         * @description Flushes pending VFS cache writes and unmounts a dynamic cloud volume from the job's containers. Served only on the job runtime sidecar.
+         * @description Flushes pending VFS cache writes and unmounts a cloud volume from the job's running containers, whether it came from the job definition or this API; containers the job starts later do not get it. Served only on the job runtime sidecar.
          */
         delete: operations["unmountJobVolume"];
         options?: never;
@@ -551,7 +551,7 @@ export interface components {
         OperationkeyofOperationArgsMap: {
             type: "container/run" | "container/create-volume" | "vm/run" | "cvm/run";
             id: components["schemas"]["OperationId"];
-            args: components["schemas"]["ContainerRun"] | components["schemas"]["VmRunArgs"] | components["schemas"]["ContainerCreateVolume"];
+            args: components["schemas"]["ContainerRun"] | components["schemas"]["ContainerCreateVolume"] | components["schemas"]["VmRunArgs"];
             results?: components["schemas"]["OperationResults"];
             execution?: components["schemas"]["Execution"];
         };
@@ -754,6 +754,15 @@ export interface components {
             server?: string;
         };
         /**
+         * @description Legacy syntax for pre-creating a named shared volume. Resolves to the same
+         *     job-scoped volume as `container/run` `args.volumes` — new job definitions
+         *     can omit this op and list volumes directly on the `container/run` operations
+         *     that mount them.
+         */
+        ContainerCreateVolume: {
+            name: components["schemas"]["VolumeName"];
+        };
+        /**
          * @description Arguments for a `vm/run` / `cvm/run` hypervisor operation — a declarative
          *     façade over the VM orchestrator that mirrors `container/run` (the QEMU knobs
          *     are hidden). `cvm/run` is the confidential (SEV-SNP) variant and shares this
@@ -787,15 +796,6 @@ export interface components {
                 policy: "on-failure";
                 restart_tries?: number;
             };
-        };
-        /**
-         * @description Legacy syntax for pre-creating a named shared volume. Resolves to the same
-         *     job-scoped volume as `container/run` `args.volumes` — new job definitions
-         *     can omit this op and list volumes directly on the `container/run` operations
-         *     that mount them.
-         */
-        ContainerCreateVolume: {
-            name: components["schemas"]["VolumeName"];
         };
         OperationResults: {
             [key: string]: string | components["schemas"]["OperationResult"];
@@ -875,9 +875,9 @@ export interface components {
             RestartCount: number;
         };
         FlowSecrets: {
-            urlmode?: "private" | "public";
+            urlmode?: "public" | "private";
         } & {
-            [key: string]: "private" | "public" | components["schemas"]["JobExposeSecrets"];
+            [key: string]: "public" | "private" | components["schemas"]["JobExposeSecrets"];
         };
         JobExposeSecrets: {
             [key: string]: components["schemas"]["EndpointSecret"];
@@ -1069,18 +1069,16 @@ export interface components {
         };
         /** @description Cloud-backed S3 volume definition (bucket with optional endpoint URL, or AWS `s3://` URI). */
         S3VolumeDefinition: S3VolumeDefinition;
-        /** @description One operation's view of an active hot-mounted cloud volume. */
+        /** @description One operation's view of a mounted cloud volume. */
         MountedVolumeOpView: {
             /** @description Operation id receiving the mount. */
             id: string;
-            /** @description Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`, also where the container's own symlinks lead), mounted over whatever is there. See `hotVolumeTargetProblem`. */
+            /** @description Absolute path in the operation's container where it sees the volume, mounted over whatever is there: not `/`, and not on, over or under `/proc`, `/sys` or `/dev`, also where the container's own symlinks lead. See `volumeTargetProblem`. */
             target: string;
-            /** @description Absolute mount path inside the container (e.g. `/mnt/nosana/volumes/data` for target `data`, `/home/data` for target `/home/data`). */
-            path: string;
             /** @description Whether the mount is read-only inside this operation. */
             readonly: boolean;
         };
-        /** @description Active mounted cloud volume (credentials are never returned). */
+        /** @description A cloud volume mounted in the job, from its job definition or through this API (credentials are never returned). */
         MountedVolumeView: {
             name: components["schemas"]["VolumeName"];
             /** @constant */
@@ -1095,16 +1093,16 @@ export interface components {
         MountedVolumesResponse: {
             volumes: components["schemas"]["MountedVolumeView"][];
         };
-        /** @description Per-op attachment entry when hot-mounting a volume. */
+        /** @description Where one operation sees a volume mounted through this API. */
         MountVolumeOpRequest: {
             /** @description ID of a `container/run` operation in the active job definition. */
             id: string;
-            /** @description Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`, also where the container's own symlinks lead), mounted over whatever is there. See `hotVolumeTargetProblem`. Defaults to the volume name. Relative targets are at most 128 characters. */
+            /** @description Absolute path in the operation's container where it sees the volume, mounted over whatever is there: not `/`, and not on, over or under `/proc`, `/sys` or `/dev`, also where the container's own symlinks lead. See `volumeTargetProblem`. Defaults to `/mnt/nosana/volumes/<name>`. */
             target?: string;
             /** @description Mount read-only inside this operation when `true` (defaults to `false`). */
             readonly?: boolean;
         };
-        /** @description Payload to hot-mount an S3 volume into one or more operations of a running job. */
+        /** @description Payload to mount an S3 volume into one or more operations of a running job. */
         MountVolumeRequest: {
             name: components["schemas"]["VolumeName"];
             volume: components["schemas"]["S3VolumeDefinition"];
@@ -2273,7 +2271,7 @@ export interface operations {
                     "application/json": components["schemas"]["NodeError"];
                 };
             };
-            /** @description Volume name or op target conflicts with an existing mount, or job definition is not set yet. */
+            /** @description Volume name or op target conflicts with an existing mount, or the job definition is not set yet. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2291,7 +2289,7 @@ export interface operations {
                     "application/json": components["schemas"]["NodeError"];
                 };
             };
-            /** @description Per-job dynamic volume limit reached. */
+            /** @description Per-job cloud volume limit reached. */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -2300,7 +2298,7 @@ export interface operations {
                     "application/json": components["schemas"]["NodeError"];
                 };
             };
-            /** @description Host lacks mount propagation required for hot-swappable volumes. */
+            /** @description This node cannot mount volumes into running containers. */
             501: {
                 headers: {
                     [name: string]: unknown;
@@ -2377,7 +2375,7 @@ export interface operations {
                     "application/json": components["schemas"]["NodeError"];
                 };
             };
-            /** @description Host lacks mount propagation required for hot-swappable volumes. */
+            /** @description This node cannot mount volumes into running containers. */
             501: {
                 headers: {
                     [name: string]: unknown;

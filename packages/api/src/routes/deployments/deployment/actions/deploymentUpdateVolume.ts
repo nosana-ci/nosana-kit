@@ -8,8 +8,8 @@ import type {
 } from '../../types.js';
 
 /**
- * Updates a deployment volume's S3 configuration and/or per-op targeting,
- * hot-swapping the change onto every running job.
+ * Updates a deployment volume's S3 configuration and/or per-op targeting, and
+ * remounts it with the change in every running job.
  */
 export async function deploymentUpdateVolume(
   name: string,

@@ -21,7 +21,7 @@ describe('deploymentAddVolume', () => {
         SECRET_ACCESS_KEY: 'secret-example',
       },
     },
-    ops: [{ id: 'trainer', target: 'checkpoints', readonly: false }],
+    ops: [{ id: 'trainer', target: '/home/checkpoints', readonly: false }],
   };
 
   const responsePayload = {
