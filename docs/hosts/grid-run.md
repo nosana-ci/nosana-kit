@@ -162,8 +162,10 @@ sudo cat ~/.nosana/nosana_key.json
 
 After you have registered and your GPU Host is running:
 
-1. Open [host.nosana.com](https://host.nosana.com) and connect your wallet to:
-   - See its statistics and $NOS earnings
+1. Open `https://host.nosana.com/hosts/<node address>` to:
+   - See its jobs, benchmarks and uptime
+   - Connect the node's wallet (its private key imported in a Solana wallet) to see its earnings and claim its uptime rewards
+   - [Move it to the host service](/hosts/host-service#move-an-existing-node) to manage it there
 2. Visit [explore.nosana.com](https://explore.nosana.com/markets) to:
    - Check the current market queue and activity
 
@@ -247,11 +249,11 @@ docker logs -f nosana-node
 :::
 
 ::: details Where can I view my host's statistics?
-To view detailed statistics for your host, visit [Nosana Host](https://host.nosana.com/) and connect your wallet.
+Open `https://host.nosana.com/hosts/<node address>` for its jobs, benchmarks and uptime. Connect the node's wallet there to see its earnings and claim its uptime rewards. With the [host service](/hosts/host-service) its page also shows its health checks.
 :::
 
 ::: details Where can I see how much $NOS I've earned so far?
-You can see how much you've earned by checking your $NOS balance. If you imported your private key in a wallet you can see the $NOS balance in the wallet. Or go to [Nosana Host](https://host.nosana.com/) and connect your wallet.
+You can see how much you've earned by checking your $NOS balance. If you imported your private key in a wallet you can see the $NOS balance in the wallet. Or open `https://host.nosana.com/hosts/<node address>` and connect the node's wallet.
 :::
 
 ::: details Why is my host queued?

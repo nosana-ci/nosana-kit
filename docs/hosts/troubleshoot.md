@@ -1,7 +1,7 @@
 # Troubleshooting Guide
 
 Start with the health checks. The host service runs them all the time and shows them on the Health tab of
-your host's page at [host-beta.nosana.com](https://host-beta.nosana.com), with a Fix button where it can
+your host's page at [host.nosana.com](https://host.nosana.com), with a Fix button where it can
 fix the problem itself. On the machine:
 
 ```sh:no-line-numbers
@@ -28,7 +28,7 @@ script runs `sudo` itself.
 ::: warning claim token expired
 ::: details Solution
 An install token is valid for one hour and one host. Add the host again on
-[host-beta.nosana.com](https://host-beta.nosana.com) for a new install command.
+[host.nosana.com](https://host.nosana.com) for a new install command.
 :::
 
 ::: warning The install stops because a node already runs on this machine

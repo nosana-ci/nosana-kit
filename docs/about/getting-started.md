@@ -133,7 +133,7 @@ If you want to earn $NOS by providing GPU resources to the network:
   - 12GB+ RAM
   - 256GB+ NVMe SSD
   - Ubuntu 22.04+ or Debian 12+ on x86-64, with an NVIDIA driver R550+
-- **Monitor your host & earnings**: Once your host is running, its page at [host-beta.nosana.com](https://host-beta.nosana.com) shows its status, health checks, jobs, uptime and earnings.
+- **Monitor your host & earnings**: Once your host is running, its page at [host.nosana.com](https://host.nosana.com) shows its status, health checks, jobs, uptime and earnings.
 - **View markets & queues**: Use [explore.nosana.com](https://explore.nosana.com) to inspect GPU markets, queues, and host positions.
 
 ## Understanding the Basics
