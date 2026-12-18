@@ -408,7 +408,7 @@ export interface paths {
         put?: never;
         /**
          * Hot-mount a cloud volume
-         * @description Dynamically mounts an S3 volume into one or more `container/run` operations under `/mnt/nosana/volumes`. Returns `201` when newly mounted and `200` on an idempotent retry with identical configuration. Served only on the job runtime sidecar.
+         * @description Dynamically mounts an S3 volume into one or more `container/run` operations, under `/mnt/nosana/volumes` or at an absolute path in each. Returns `201` when newly mounted and `200` on an idempotent retry with identical configuration. Served only on the job runtime sidecar.
          */
         post: operations["mountJobVolume"];
         delete?: never;
@@ -1073,9 +1073,9 @@ export interface components {
         MountedVolumeOpView: {
             /** @description Operation id receiving the mount. */
             id: string;
-            /** @description Relative target subpath under `/mnt/nosana/volumes`. */
+            /** @description Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, nor on or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `isValidHotVolumeTarget`. */
             target: string;
-            /** @description Absolute mount path inside the container (e.g. `/mnt/nosana/volumes/data`). */
+            /** @description Absolute mount path inside the container (e.g. `/mnt/nosana/volumes/data` for target `data`, `/home/data` for target `/home/data`). */
             path: string;
             /** @description Whether the mount is read-only inside this operation. */
             readonly: boolean;
@@ -1099,7 +1099,7 @@ export interface components {
         MountVolumeOpRequest: {
             /** @description ID of a `container/run` operation in the active job definition. */
             id: string;
-            /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+            /** @description Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, nor on or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `isValidHotVolumeTarget`. Defaults to the volume name. Relative targets are at most 128 characters. */
             target?: string;
             /** @description Mount read-only inside this operation when `true` (defaults to `false`). */
             readonly?: boolean;

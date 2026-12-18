@@ -1,4 +1,8 @@
+import { HOT_VOLUME_ABSOLUTE_TARGET_MAX_LENGTH } from "../HotVolumes/hotVolumeTargets.js";
 import { ref, type OpenApiSchema as Schema } from "./nodeOpenApiSchemas.js";
+
+const TARGET_DESCRIPTION =
+  "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, nor on or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `isValidHotVolumeTarget`.";
 
 type Parameter = { name: string; in: "path" | "query"; required?: boolean; description: string; schema: Schema };
 type Response = { description: string; content?: Record<string, { schema: Schema }> };
@@ -41,8 +45,8 @@ export const nodeVolumeSchemas: Record<string, Schema> = {
     required: ["id", "target", "path", "readonly"],
     properties: {
       id: { type: "string", description: "Operation id receiving the mount." },
-      target: { type: "string", description: "Relative target subpath under `/mnt/nosana/volumes`." },
-      path: { type: "string", description: "Absolute mount path inside the container (e.g. `/mnt/nosana/volumes/data`)." },
+      target: { type: "string", description: TARGET_DESCRIPTION },
+      path: { type: "string", description: "Absolute mount path inside the container (e.g. `/mnt/nosana/volumes/data` for target `data`, `/home/data` for target `/home/data`)." },
       readonly: { type: "boolean", description: "Whether the mount is read-only inside this operation." },
     },
   },
@@ -68,7 +72,12 @@ export const nodeVolumeSchemas: Record<string, Schema> = {
     required: ["id"],
     properties: {
       id: { type: "string", minLength: 1, description: "ID of a `container/run` operation in the active job definition." },
-      target: { type: "string", minLength: 1, maxLength: 128, description: "Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name)." },
+      target: {
+        type: "string",
+        minLength: 1,
+        maxLength: HOT_VOLUME_ABSOLUTE_TARGET_MAX_LENGTH,
+        description: `${TARGET_DESCRIPTION} Defaults to the volume name. Relative targets are at most 128 characters.`,
+      },
       readonly: { type: "boolean", description: "Mount read-only inside this operation when `true` (defaults to `false`)." },
     },
   },
@@ -122,7 +131,7 @@ export const nodeVolumePaths: Record<string, Partial<Record<"get" | "post" | "de
       tags: ["Volumes"],
       summary: "Hot-mount a cloud volume",
       description:
-        "Dynamically mounts an S3 volume into one or more `container/run` operations under `/mnt/nosana/volumes`. Returns `201` when newly mounted and `200` on an idempotent retry with identical configuration. Served only on the job runtime sidecar.",
+        "Dynamically mounts an S3 volume into one or more `container/run` operations, under `/mnt/nosana/volumes` or at an absolute path in each. Returns `201` when newly mounted and `200` on an idempotent retry with identical configuration. Served only on the job runtime sidecar.",
       parameters: [],
       requestBody: { required: true, content: { "application/json": { schema: ref("MountVolumeRequest") } } },
       responses: {
