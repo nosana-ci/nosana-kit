@@ -36,7 +36,10 @@ export type NodeUnmountVolumeResult = VolumeSchemas['UnmountVolumeResponse'];
 export interface NodeJobVolumes {
   /** Lists cloud volumes currently mounted on the job (credentials are never returned). */
   list(options?: NodeJobRequestOptions): Promise<NodeMountedVolume[]>;
-  /** Hot-mounts an S3 volume into one or more `container/run` operations under `/mnt/nosana/volumes`. */
+  /**
+   * Hot-mounts an S3 volume into one or more `container/run` operations, under
+   * `/mnt/nosana/volumes` or at an absolute path in each (see `isValidHotVolumeTarget`).
+   */
   mount(
     request: NodeMountVolumeRequest,
     options?: NodeJobRequestOptions,
