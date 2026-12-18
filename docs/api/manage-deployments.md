@@ -523,7 +523,7 @@ curl -s \
 
 ## Manage Persistent Volumes
 
-Attach, update, list, or detach persistent S3 volumes on a confidential deployment without creating a new revision or restarting running jobs. Volumes are stored on the deployment (credentials are encrypted at rest and never returned in responses). Attaching one mounts it into every running job, and every job started afterwards has it in its job definition. Each op sees a volume at its `target`, an absolute path in the container such as `/home/checkpoints` (`/mnt/nosana/volumes/<name>` by default), mounted over whatever is there. `/`, `/proc`, `/sys` and `/dev` are reserved; `volumeTargetProblem(target)` from `@nosana/kit` says why a target would be refused before you send it.
+Attach, update, list, or detach persistent S3 volumes on a confidential deployment without creating a new revision or restarting running jobs. Volumes are stored on the deployment (credentials are encrypted at rest and never returned in responses). Attaching one mounts it into every running job, and every job started afterwards has it in its job definition. Attaching names each operation the volume goes into and its `target` there, an absolute path in the container such as `/home/checkpoints`; there is no default location. The volume is mounted over whatever is at that path. `/`, `/proc`, `/sys` and `/dev` are reserved; `volumeTargetProblem(target)` from `@nosana/kit` says why a target would be refused before you send it.
 
 :::tabs
 
@@ -538,7 +538,7 @@ const client = createNosanaClient(NosanaNetwork.MAINNET, {
 // ---cut---
 const deployment = await client.api.deployments.get('YOUR_DEPLOYMENT_ID');
 
-// Attach a persistent S3 volume and hot-mount it onto running jobs
+// Attach a persistent S3 volume and mount it into running jobs
 const attached = await deployment.volumes.add({
   name: 'checkpoints',
   volume: {
@@ -585,7 +585,8 @@ curl -s \
       "type": "s3",
       "bucket": "my-bucket/checkpoints",
       "IAM": { "REGION": "us-east-1", "ACCESS_KEY_ID": "...", "SECRET_ACCESS_KEY": "..." }
-    }
+    },
+    "ops": [{ "id": "trainer", "target": "/home/checkpoints" }]
   }' \
   https://api.nosana.com/deployments/YOUR_DEPLOYMENT_ID/volumes | jq .
 
@@ -594,7 +595,7 @@ curl -s \
   -X PATCH \
   -H "Authorization: Bearer $NOSANA_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"ops": [{"id": "trainer", "readonly": true}]}' \
+  -d '{"ops": [{"id": "trainer", "target": "/home/checkpoints", "readonly": true}]}' \
   https://api.nosana.com/deployments/YOUR_DEPLOYMENT_ID/volumes/checkpoints | jq .
 
 # Detach a volume
@@ -606,7 +607,7 @@ curl -s \
 
 :::
 
-`add`, `update`, and `remove` return per-job hot-swap outcomes in `jobs` (`mounted`, `already_mounted`, `unmounted`, `not_mounted`, or `failed`). Omit `ops` on `add` to hot-mount into every eligible `container/run` operation in the active revision.
+`add`, `update`, and `remove` return what happened in each running job in `jobs` (`mounted`, `already_mounted`, `unmounted`, `not_mounted`, or `failed`). `ops` is required on `add`: a volume is mounted only into the operations it names, at the path each gives.
 
 ## Pipe Multiple Deployment Operations (SDK Only)
 

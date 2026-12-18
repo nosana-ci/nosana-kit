@@ -502,10 +502,9 @@ export { validateJobDefinition, validateVmRunArgs, jobSchemas, parseShmSize } fr
  * @group @nosana/types
  */
 export {
-  DEFAULT_VOLUME_TARGET_ROOT,
+  MAX_VOLUMES_PER_JOB,
   VOLUME_TARGET_MAX_LENGTH,
   VOLUME_TARGET_RESERVED_ROOTS,
-  defaultVolumeTarget,
   isValidVolumeTarget,
   volumeTargetProblem,
   volumeTargetsOverlap,
