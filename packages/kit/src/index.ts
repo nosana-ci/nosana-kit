@@ -497,20 +497,18 @@ export const LogisticType = NosanaLogisticType;
 export { validateJobDefinition, validateVmRunArgs, jobSchemas, parseShmSize } from '@nosana/types';
 
 /**
- * Where a hot-mounted volume may appear inside an operation's container, as the
- * node enforces it: check a target before sending it.
+ * Where a cloud volume may appear inside an operation's container, as the node
+ * enforces it: check a target before sending it.
  * @group @nosana/types
  */
 export {
-  HOT_VOLUMES_ROOT,
-  HOT_VOLUME_RELATIVE_TARGET_MAX_LENGTH,
-  HOT_VOLUME_ABSOLUTE_TARGET_MAX_LENGTH,
-  HOT_VOLUME_RESERVED_ROOTS,
-  isValidHotVolumeTarget,
-  hotVolumeTargetProblem,
-  isAbsoluteHotVolumeTarget,
-  hotVolumeContainerPath,
-  hotVolumeTargetsOverlap,
+  DEFAULT_VOLUME_TARGET_ROOT,
+  VOLUME_TARGET_MAX_LENGTH,
+  VOLUME_TARGET_RESERVED_ROOTS,
+  defaultVolumeTarget,
+  isValidVolumeTarget,
+  volumeTargetProblem,
+  volumeTargetsOverlap,
 } from '@nosana/types';
 
 export type * from './flowTypes.js';

@@ -8,8 +8,8 @@ import type {
 } from '../../types.js';
 
 /**
- * Attaches a persistent S3 volume to a confidential deployment and hot-mounts
- * it onto every running job, at each op's target (see `hotVolumeTargetProblem`).
+ * Attaches a persistent S3 volume to a confidential deployment, mounting it
+ * into every running job at each op's target (see `volumeTargetProblem`).
  */
 export async function deploymentAddVolume(
   body: DeploymentAttachVolumeBody,

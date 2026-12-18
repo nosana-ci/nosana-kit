@@ -40,7 +40,7 @@
     },
     {
       "name": "Volumes",
-      "description": "Hot-swappable cloud volumes served on the job's runtime sidecar."
+      "description": "Cloud volumes of a running job, managed on its runtime sidecar."
     }
   ],
   "paths": {
@@ -1526,7 +1526,7 @@
           "Volumes"
         ],
         "summary": "List mounted volumes",
-        "description": "Lists cloud volumes currently mounted on the job's runtime sidecar. Served only on the job runtime sidecar, not under `/job/{job}`.",
+        "description": "Lists the cloud volumes mounted in the job, whether from its job definition or through this API. Served only on the job runtime sidecar, not under `/job/{job}`.",
         "parameters": [],
         "responses": {
           "200": {
@@ -1591,8 +1591,8 @@
         "tags": [
           "Volumes"
         ],
-        "summary": "Hot-mount a cloud volume",
-        "description": "Dynamically mounts an S3 volume into one or more `container/run` operations, under `/mnt/nosana/volumes` or at an absolute path in each. Returns `201` when newly mounted and `200` on an idempotent retry with identical configuration. Served only on the job runtime sidecar.",
+        "summary": "Mount a cloud volume",
+        "description": "Mounts an S3 volume into the running containers of one or more `container/run` operations, at a path in each, and into those containers again whenever they restart. Returns `201` when newly mounted and `200` when the volume is already mounted with an identical configuration, from the job definition or an earlier request. Served only on the job runtime sidecar.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -1656,7 +1656,7 @@
             }
           },
           "409": {
-            "description": "Volume name or op target conflicts with an existing mount, or job definition is not set yet.",
+            "description": "Volume name or op target conflicts with an existing mount, or the job definition is not set yet.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1676,7 +1676,7 @@
             }
           },
           "429": {
-            "description": "Per-job dynamic volume limit reached.",
+            "description": "Per-job cloud volume limit reached.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1686,7 +1686,7 @@
             }
           },
           "501": {
-            "description": "Host lacks mount propagation required for hot-swappable volumes.",
+            "description": "This node cannot mount volumes into running containers.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1730,7 +1730,7 @@
           "Volumes"
         ],
         "summary": "Unmount a cloud volume",
-        "description": "Flushes pending VFS cache writes and unmounts a dynamic cloud volume from the job's containers. Served only on the job runtime sidecar.",
+        "description": "Flushes pending VFS cache writes and unmounts a cloud volume from the job's running containers, whether it came from the job definition or this API; containers the job starts later do not get it. Served only on the job runtime sidecar.",
         "parameters": [
           {
             "name": "name",
@@ -1784,7 +1784,7 @@
             }
           },
           "501": {
-            "description": "Host lacks mount propagation required for hot-swappable volumes.",
+            "description": "This node cannot mount volumes into running containers.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2178,10 +2178,10 @@
                 "$ref": "#/components/schemas/ContainerRun"
               },
               {
-                "$ref": "#/components/schemas/VmRunArgs"
+                "$ref": "#/components/schemas/ContainerCreateVolume"
               },
               {
-                "$ref": "#/components/schemas/ContainerCreateVolume"
+                "$ref": "#/components/schemas/VmRunArgs"
               }
             ]
           },
@@ -2916,6 +2916,18 @@
         },
         "required": []
       },
+      "ContainerCreateVolume": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/VolumeName"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "description": "Legacy syntax for pre-creating a named shared volume. Resolves to the same\njob-scoped volume as `container/run` `args.volumes` — new job definitions\ncan omit this op and list volumes directly on the `container/run` operations\nthat mount them."
+      },
       "VmRunArgs": {
         "type": "object",
         "properties": {
@@ -3045,18 +3057,6 @@
           "image"
         ],
         "description": "Arguments for a `vm/run` / `cvm/run` hypervisor operation — a declarative\nfaçade over the VM orchestrator that mirrors `container/run` (the QEMU knobs\nare hidden). `cvm/run` is the confidential (SEV-SNP) variant and shares this\nexact arg shape: the operation *key* selects confidentiality, not an argument."
-      },
-      "ContainerCreateVolume": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "$ref": "#/components/schemas/VolumeName"
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "description": "Legacy syntax for pre-creating a named shared volume. Resolves to the same\njob-scoped volume as `container/run` `args.volumes` — new job definitions\ncan omit this op and list volumes directly on the `container/run` operations\nthat mount them."
       },
       "OperationResults": {
         "type": "object",
@@ -3481,10 +3481,10 @@
           "urlmode": {
             "oneOf": [
               {
-                "const": "private"
+                "const": "public"
               },
               {
-                "const": "public"
+                "const": "private"
               }
             ]
           }
@@ -3493,10 +3493,10 @@
         "additionalProperties": {
           "oneOf": [
             {
-              "const": "private"
+              "const": "public"
             },
             {
-              "const": "public"
+              "const": "private"
             },
             {
               "$ref": "#/components/schemas/JobExposeSecrets"
@@ -4223,11 +4223,10 @@
       },
       "MountedVolumeOpView": {
         "type": "object",
-        "description": "One operation's view of an active hot-mounted cloud volume.",
+        "description": "One operation's view of a mounted cloud volume.",
         "required": [
           "id",
           "target",
-          "path",
           "readonly"
         ],
         "properties": {
@@ -4237,11 +4236,7 @@
           },
           "target": {
             "type": "string",
-            "description": "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`, also where the container's own symlinks lead), mounted over whatever is there. See `hotVolumeTargetProblem`."
-          },
-          "path": {
-            "type": "string",
-            "description": "Absolute mount path inside the container (e.g. `/mnt/nosana/volumes/data` for target `data`, `/home/data` for target `/home/data`)."
+            "description": "Absolute path in the operation's container where it sees the volume, mounted over whatever is there: not `/`, and not on, over or under `/proc`, `/sys` or `/dev`, also where the container's own symlinks lead. See `volumeTargetProblem`."
           },
           "readonly": {
             "type": "boolean",
@@ -4251,7 +4246,7 @@
       },
       "MountedVolumeView": {
         "type": "object",
-        "description": "Active mounted cloud volume (credentials are never returned).",
+        "description": "A cloud volume mounted in the job, from its job definition or through this API (credentials are never returned).",
         "required": [
           "name",
           "type",
@@ -4294,7 +4289,7 @@
       },
       "MountVolumeOpRequest": {
         "type": "object",
-        "description": "Per-op attachment entry when hot-mounting a volume.",
+        "description": "Where one operation sees a volume mounted through this API.",
         "required": [
           "id"
         ],
@@ -4308,7 +4303,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1024,
-            "description": "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`, also where the container's own symlinks lead), mounted over whatever is there. See `hotVolumeTargetProblem`. Defaults to the volume name. Relative targets are at most 128 characters."
+            "description": "Absolute path in the operation's container where it sees the volume, mounted over whatever is there: not `/`, and not on, over or under `/proc`, `/sys` or `/dev`, also where the container's own symlinks lead. See `volumeTargetProblem`. Defaults to `/mnt/nosana/volumes/<name>`."
           },
           "readonly": {
             "type": "boolean",
@@ -4318,7 +4313,7 @@
       },
       "MountVolumeRequest": {
         "type": "object",
-        "description": "Payload to hot-mount an S3 volume into one or more operations of a running job.",
+        "description": "Payload to mount an S3 volume into one or more operations of a running job.",
         "required": [
           "name",
           "volume",

@@ -11,7 +11,7 @@ describe('deploymentUpdateVolume', () => {
   };
 
   const body: DeploymentUpdateVolumeBody = {
-    ops: [{ id: 'trainer', target: 'data-ro', readonly: true }],
+    ops: [{ id: 'trainer', target: '/data-ro', readonly: true }],
   };
 
   const responsePayload = {
