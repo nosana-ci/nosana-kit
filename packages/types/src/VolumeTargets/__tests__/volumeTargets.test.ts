@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  DEFAULT_VOLUME_TARGET_ROOT,
   VOLUME_TARGET_RESERVED_ROOTS,
-  defaultVolumeTarget,
   isValidVolumeTarget,
   volumeTargetProblem,
   volumeTargetsOverlap,
@@ -73,13 +71,6 @@ describe("volumeTargetProblem", () => {
 
   it("reserves the kernel filesystems, as the node does", () => {
     expect(VOLUME_TARGET_RESERVED_ROOTS).toEqual(["/proc", "/sys", "/dev"]);
-  });
-});
-
-describe("defaultVolumeTarget", () => {
-  it("places the volume under the default root by its name", () => {
-    expect(defaultVolumeTarget("checkpoints")).toBe(`${DEFAULT_VOLUME_TARGET_ROOT}/checkpoints`);
-    expect(isValidVolumeTarget(defaultVolumeTarget("checkpoints"))).toBe(true);
   });
 });
 

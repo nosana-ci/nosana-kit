@@ -1097,8 +1097,8 @@ export interface components {
         MountVolumeOpRequest: {
             /** @description ID of a `container/run` operation in the active job definition. */
             id: string;
-            /** @description Absolute path in the operation's container where it sees the volume, mounted over whatever is there: not `/`, and not on, over or under `/proc`, `/sys` or `/dev`, also where the container's own symlinks lead. See `volumeTargetProblem`. Defaults to `/mnt/nosana/volumes/<name>`. */
-            target?: string;
+            /** @description Absolute path in the operation's container where it sees the volume, mounted over whatever is there: not `/`, and not on, over or under `/proc`, `/sys` or `/dev`, also where the container's own symlinks lead. See `volumeTargetProblem`. */
+            target: string;
             /** @description Mount read-only inside this operation when `true` (defaults to `false`). */
             readonly?: boolean;
         };

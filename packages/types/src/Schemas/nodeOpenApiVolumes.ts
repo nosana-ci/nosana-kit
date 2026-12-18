@@ -68,14 +68,14 @@ export const nodeVolumeSchemas: Record<string, Schema> = {
   MountVolumeOpRequest: {
     type: "object",
     description: "Where one operation sees a volume mounted through this API.",
-    required: ["id"],
+    required: ["id", "target"],
     properties: {
       id: { type: "string", minLength: 1, description: "ID of a `container/run` operation in the active job definition." },
       target: {
         type: "string",
         minLength: 1,
         maxLength: VOLUME_TARGET_MAX_LENGTH,
-        description: `${TARGET_DESCRIPTION} Defaults to \`/mnt/nosana/volumes/<name>\`.`,
+        description: TARGET_DESCRIPTION,
       },
       readonly: { type: "boolean", description: "Mount read-only inside this operation when `true` (defaults to `false`)." },
     },

@@ -4291,7 +4291,8 @@
         "type": "object",
         "description": "Where one operation sees a volume mounted through this API.",
         "required": [
-          "id"
+          "id",
+          "target"
         ],
         "properties": {
           "id": {
@@ -4303,7 +4304,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1024,
-            "description": "Absolute path in the operation's container where it sees the volume, mounted over whatever is there: not `/`, and not on, over or under `/proc`, `/sys` or `/dev`, also where the container's own symlinks lead. See `volumeTargetProblem`. Defaults to `/mnt/nosana/volumes/<name>`."
+            "description": "Absolute path in the operation's container where it sees the volume, mounted over whatever is there: not `/`, and not on, over or under `/proc`, `/sys` or `/dev`, also where the container's own symlinks lead. See `volumeTargetProblem`."
           },
           "readonly": {
             "type": "boolean",

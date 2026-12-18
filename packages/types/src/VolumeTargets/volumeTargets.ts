@@ -11,9 +11,6 @@
  * instead of a directory.
  */
 
-/** Where a volume is mounted when no target is given: `<root>/<volume name>`. */
-export const DEFAULT_VOLUME_TARGET_ROOT = "/mnt/nosana/volumes";
-
 /** Longest target the node accepts. */
 export const VOLUME_TARGET_MAX_LENGTH = 1024;
 
@@ -22,11 +19,6 @@ export const VOLUME_TARGET_MAX_LENGTH = 1024;
  * filesystems the container runtime guards.
  */
 export const VOLUME_TARGET_RESERVED_ROOTS = ["/proc", "/sys", "/dev"] as const;
-
-/** The target of a volume named `volumeName` when none is given. */
-export function defaultVolumeTarget(volumeName: string): string {
-  return `${DEFAULT_VOLUME_TARGET_ROOT}/${volumeName}`;
-}
 
 /** True when `value` is a target the node accepts. */
 export function isValidVolumeTarget(value: unknown): value is string {
