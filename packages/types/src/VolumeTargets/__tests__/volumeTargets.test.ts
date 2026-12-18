@@ -66,6 +66,7 @@ describe("volumeTargetProblem", () => {
     expect(volumeTargetProblem("datasets")).toBe("A target must be an absolute path, such as /home/data.");
     expect(volumeTargetProblem("/")).toBe("A volume cannot be mounted over the container's root.");
     expect(volumeTargetProblem("/home/../etc")).toMatch(/plain path/);
+    expect(volumeTargetProblem(`/${"a".repeat(1023)}`)).toBeUndefined();
     expect(volumeTargetProblem(`/${"a".repeat(1024)}`)).toMatch(/at most 1024/);
   });
 

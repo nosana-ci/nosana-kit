@@ -11,6 +11,12 @@
  * instead of a directory.
  */
 
+/**
+ * Most cloud volumes one job mounts: those its job definition mounts and those
+ * mounted into it while running, together.
+ */
+export const MAX_VOLUMES_PER_JOB = 10;
+
 /** Longest target the node accepts. */
 export const VOLUME_TARGET_MAX_LENGTH = 1024;
 
