@@ -2,7 +2,7 @@ import { HOT_VOLUME_ABSOLUTE_TARGET_MAX_LENGTH } from "../HotVolumes/hotVolumeTa
 import { ref, type OpenApiSchema as Schema } from "./nodeOpenApiSchemas.js";
 
 const TARGET_DESCRIPTION =
-  "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, nor on or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `isValidHotVolumeTarget`.";
+  "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`, also where the container's own symlinks lead), mounted over whatever is there. See `hotVolumeTargetProblem`.";
 
 type Parameter = { name: string; in: "path" | "query"; required?: boolean; description: string; schema: Schema };
 type Response = { description: string; content?: Record<string, { schema: Schema }> };

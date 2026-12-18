@@ -178,8 +178,9 @@ export type DeploymentVolumes = {
   list: () => Promise<DeploymentVolume[]>;
   /**
    * Attach a persistent S3 volume to a confidential deployment and hot-mount it
-   * on every currently running job under `/mnt/nosana/volumes`. Newly started
-   * jobs also receive the volume automatically.
+   * on every currently running job, at each op's target (see
+   * `hotVolumeTargetProblem`). Newly started jobs also receive the volume
+   * automatically.
    */
   add: (body: DeploymentAttachVolumeBody) => Promise<DeploymentVolumeMutationResult>;
   /**

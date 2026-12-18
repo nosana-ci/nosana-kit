@@ -523,7 +523,7 @@ curl -s \
 
 ## Manage Persistent Volumes
 
-Attach, update, list, or detach persistent S3 volumes on a confidential deployment without creating a new revision or restarting running jobs. Volumes are stored on the deployment (credentials are encrypted at rest and never returned in responses), hot-swapped into running jobs under `/mnt/nosana/volumes`, and automatically injected into every job started afterward.
+Attach, update, list, or detach persistent S3 volumes on a confidential deployment without creating a new revision or restarting running jobs. Volumes are stored on the deployment (credentials are encrypted at rest and never returned in responses), hot-swapped into running jobs, and automatically injected into every job started afterward. Each op sees a volume at its `target`: a relative subpath under `/mnt/nosana/volumes` (the volume's name by default), or an absolute path anywhere else in the container, such as `/home/data`, mounted over whatever is there. `/`, `/proc`, `/sys`, `/dev` and `/mnt/nosana/volumes` are reserved; `hotVolumeTargetProblem(target)` from `@nosana/kit` says why a target would be refused before you send it.
 
 :::tabs
 
@@ -551,7 +551,7 @@ const attached = await deployment.volumes.add({
       SECRET_ACCESS_KEY: process.env.S3_SECRET_ACCESS_KEY,
     },
   },
-  ops: [{ id: 'trainer', target: 'checkpoints', readonly: false }],
+  ops: [{ id: 'trainer', target: '/home/checkpoints', readonly: false }],
 });
 
 // List attached volumes (credentials redacted)

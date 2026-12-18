@@ -2528,7 +2528,7 @@ export interface paths {
                                 ops?: {
                                     /** @description ID of a `container/run` operation in the active revision. */
                                     id: string;
-                                    /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                                    /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
                                     target?: string;
                                     /** @description Mount read-only when true. Defaults to false. */
                                     readonly?: boolean;
@@ -2571,7 +2571,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** @description Attach a persistent S3 volume to a confidential deployment and hot-mount it on every currently running job under `/mnt/nosana/volumes`. Does not create a revision or redeploy; newly started jobs also receive the volume automatically. */
+        /** @description Attach a persistent S3 volume to a confidential deployment and hot-mount it on every currently running job, at each op's target (by default under `/mnt/nosana/volumes`). Does not create a revision or redeploy; newly started jobs also receive the volume automatically. */
         post: {
             parameters: {
                 query?: never;
@@ -2612,11 +2612,11 @@ export interface paths {
                                 SECRET_ACCESS_KEY: string;
                             };
                         };
-                        /** @description Operations to hot-mount this volume into under `/mnt/nosana/volumes`. Omit to mount into every eligible `container/run` op in the active revision. */
+                        /** @description Operations to hot-mount this volume into, and where each sees it. Omit to mount into every eligible `container/run` op in the active revision, under `/mnt/nosana/volumes/<name>`. */
                         ops?: {
                             /** @description ID of a `container/run` operation in the active revision. */
                             id: string;
-                            /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                            /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
                             target?: string;
                             /** @description Mount read-only when true. Defaults to false. */
                             readonly?: boolean;
@@ -2645,7 +2645,7 @@ export interface paths {
                                 ops?: {
                                     /** @description ID of a `container/run` operation in the active revision. */
                                     id: string;
-                                    /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                                    /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
                                     target?: string;
                                     /** @description Mount read-only when true. Defaults to false. */
                                     readonly?: boolean;
@@ -2892,7 +2892,7 @@ export interface paths {
                         ops?: {
                             /** @description ID of a `container/run` operation in the active revision. */
                             id: string;
-                            /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                            /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
                             target?: string;
                             /** @description Mount read-only when true. Defaults to false. */
                             readonly?: boolean;
@@ -2921,7 +2921,7 @@ export interface paths {
                                 ops?: {
                                     /** @description ID of a `container/run` operation in the active revision. */
                                     id: string;
-                                    /** @description Relative subpath under `/mnt/nosana/volumes` (defaults to the volume name). */
+                                    /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
                                     target?: string;
                                     /** @description Mount read-only when true. Defaults to false. */
                                     readonly?: boolean;

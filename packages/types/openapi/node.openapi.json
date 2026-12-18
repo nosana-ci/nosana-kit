@@ -4237,7 +4237,7 @@
           },
           "target": {
             "type": "string",
-            "description": "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, nor on or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `isValidHotVolumeTarget`."
+            "description": "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`, also where the container's own symlinks lead), mounted over whatever is there. See `hotVolumeTargetProblem`."
           },
           "path": {
             "type": "string",
@@ -4308,7 +4308,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 1024,
-            "description": "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, nor on or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `isValidHotVolumeTarget`. Defaults to the volume name. Relative targets are at most 128 characters."
+            "description": "Where the operation sees the volume: a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`, also where the container's own symlinks lead), mounted over whatever is there. See `hotVolumeTargetProblem`. Defaults to the volume name. Relative targets are at most 128 characters."
           },
           "readonly": {
             "type": "boolean",

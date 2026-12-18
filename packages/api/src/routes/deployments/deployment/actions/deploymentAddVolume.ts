@@ -9,7 +9,7 @@ import type {
 
 /**
  * Attaches a persistent S3 volume to a confidential deployment and hot-mounts
- * it onto every running job under `/mnt/nosana/volumes`.
+ * it onto every running job, at each op's target (see `hotVolumeTargetProblem`).
  */
 export async function deploymentAddVolume(
   body: DeploymentAttachVolumeBody,
