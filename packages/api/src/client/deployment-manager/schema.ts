@@ -381,7 +381,7 @@ export interface paths {
                     /** @description Sort order: 'asc' (oldest first) or 'desc' (newest first) */
                     sort_order?: "asc" | "desc";
                     /** @description Filter by task type. Can be single value or comma-separated list */
-                    task?: ("LIST" | "EXTEND" | "STOP" | "UPDATE" | "SYNC_VOLUMES") | string;
+                    task?: ("LIST" | "EXTEND" | "STOP" | "UPDATE") | string;
                     /** @description Filter tasks due after this date (ISO 8601 format) */
                     due_after?: string;
                     /** @description Filter tasks due before this date (ISO 8601 format) */
@@ -2528,7 +2528,7 @@ export interface paths {
                                 ops?: {
                                     /** @description ID of a `container/run` operation in the active revision. */
                                     id: string;
-                                    /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
+                                    /** @description Absolute path in the operation's container where it sees the volume, mounted over whatever is there (defaults to `/mnt/nosana/volumes/<name>`): not `/`, not on, over or under `/proc`, `/sys` or `/dev`, and not on, over or under another volume of the operation. See `volumeTargetProblem` in `@nosana/kit`. */
                                     target?: string;
                                     /** @description Mount read-only when true. Defaults to false. */
                                     readonly?: boolean;
@@ -2571,7 +2571,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** @description Attach a persistent S3 volume to a confidential deployment and hot-mount it on every currently running job, at each op's target (by default under `/mnt/nosana/volumes`). Does not create a revision or redeploy; newly started jobs also receive the volume automatically. */
+        /** @description Attach a persistent S3 volume to a confidential deployment and mount it into every currently running job, at each op's target (by default `/mnt/nosana/volumes/<name>`), over whatever is there. Does not create a revision or redeploy; jobs that start later have the volume in their job definition. */
         post: {
             parameters: {
                 query?: never;
@@ -2612,11 +2612,11 @@ export interface paths {
                                 SECRET_ACCESS_KEY: string;
                             };
                         };
-                        /** @description Operations to hot-mount this volume into, and where each sees it. Omit to mount into every eligible `container/run` op in the active revision, under `/mnt/nosana/volumes/<name>`. */
+                        /** @description Operations to mount this volume into, and where each sees it. Omit to mount it into every `container/run` op at `/mnt/nosana/volumes/<name>`, unless the job definition mounts it itself. */
                         ops?: {
                             /** @description ID of a `container/run` operation in the active revision. */
                             id: string;
-                            /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
+                            /** @description Absolute path in the operation's container where it sees the volume, mounted over whatever is there (defaults to `/mnt/nosana/volumes/<name>`): not `/`, not on, over or under `/proc`, `/sys` or `/dev`, and not on, over or under another volume of the operation. See `volumeTargetProblem` in `@nosana/kit`. */
                             target?: string;
                             /** @description Mount read-only when true. Defaults to false. */
                             readonly?: boolean;
@@ -2625,7 +2625,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description The attached volume (credentials redacted) and per-job hot-mount outcomes. Check `jobs` for nodes that rejected or did not apply the mount. */
+                /** @description The attached volume (credentials redacted) and per-job mount outcomes. Check `jobs` for nodes that rejected or did not apply the mount. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2645,7 +2645,7 @@ export interface paths {
                                 ops?: {
                                     /** @description ID of a `container/run` operation in the active revision. */
                                     id: string;
-                                    /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
+                                    /** @description Absolute path in the operation's container where it sees the volume, mounted over whatever is there (defaults to `/mnt/nosana/volumes/<name>`): not `/`, not on, over or under `/proc`, `/sys` or `/dev`, and not on, over or under another volume of the operation. See `volumeTargetProblem` in `@nosana/kit`. */
                                     target?: string;
                                     /** @description Mount read-only when true. Defaults to false. */
                                     readonly?: boolean;
@@ -2670,7 +2670,6 @@ export interface paths {
                                     ops: {
                                         id: string;
                                         target: string;
-                                        path: string;
                                         readonly: boolean;
                                     }[];
                                 };
@@ -2681,7 +2680,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Bad Request. Invalid volume config, invalid op targets, or deployment is not confidential. */
+                /** @description Bad Request. Invalid volume config, invalid or overlapping op targets, too many volumes per job, or deployment is not confidential. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2744,7 +2743,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** @description Detach a persistent volume from a deployment and flush/unmount it on every currently running job. */
+        /** @description Detach a persistent volume from a deployment and flush/unmount it on every currently running job. Jobs that start later no longer have it in their job definition. */
         delete: {
             parameters: {
                 query?: never;
@@ -2787,7 +2786,6 @@ export interface paths {
                                     ops: {
                                         id: string;
                                         target: string;
-                                        path: string;
                                         readonly: boolean;
                                     }[];
                                 };
@@ -2847,7 +2845,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** @description Update an attached deployment volume's S3 configuration/credentials and/or hot-mount op targets, hot-swapping it (unmount then mount) on every currently running job. */
+        /** @description Update an attached deployment volume's S3 configuration/credentials and/or op targets, remounting it (unmount then mount) in every currently running job. Jobs that start later have the updated volume in their job definition. */
         patch: {
             parameters: {
                 query?: never;
@@ -2888,11 +2886,11 @@ export interface paths {
                                 SECRET_ACCESS_KEY: string;
                             };
                         };
-                        /** @description Updated per-op hot-mount targets. Omit to keep existing op targeting. */
+                        /** @description Operations to mount this volume into from now on, and where each sees it. Omit to keep the current ones. */
                         ops?: {
                             /** @description ID of a `container/run` operation in the active revision. */
                             id: string;
-                            /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
+                            /** @description Absolute path in the operation's container where it sees the volume, mounted over whatever is there (defaults to `/mnt/nosana/volumes/<name>`): not `/`, not on, over or under `/proc`, `/sys` or `/dev`, and not on, over or under another volume of the operation. See `volumeTargetProblem` in `@nosana/kit`. */
                             target?: string;
                             /** @description Mount read-only when true. Defaults to false. */
                             readonly?: boolean;
@@ -2901,7 +2899,7 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description The updated volume (credentials redacted) and per-job hot-swap outcomes. */
+                /** @description The updated volume (credentials redacted) and per-job remount outcomes. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -2921,7 +2919,7 @@ export interface paths {
                                 ops?: {
                                     /** @description ID of a `container/run` operation in the active revision. */
                                     id: string;
-                                    /** @description Where the operation sees the volume (defaults to the volume name): a relative subpath under `/mnt/nosana/volumes`, or an absolute path elsewhere in the container (not `/`, and not on, over or under `/proc`, `/sys`, `/dev` or `/mnt/nosana/volumes`), mounted over whatever is there. See `hotVolumeTargetProblem` in `@nosana/kit`. */
+                                    /** @description Absolute path in the operation's container where it sees the volume, mounted over whatever is there (defaults to `/mnt/nosana/volumes/<name>`): not `/`, not on, over or under `/proc`, `/sys` or `/dev`, and not on, over or under another volume of the operation. See `volumeTargetProblem` in `@nosana/kit`. */
                                     target?: string;
                                     /** @description Mount read-only when true. Defaults to false. */
                                     readonly?: boolean;
@@ -2946,7 +2944,6 @@ export interface paths {
                                     ops: {
                                         id: string;
                                         target: string;
-                                        path: string;
                                         readonly: boolean;
                                     }[];
                                 };
@@ -2957,7 +2954,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Bad Request. Invalid volume config, invalid op targets, or empty update body. */
+                /** @description Bad Request. Invalid volume config, invalid or overlapping op targets, or empty update body. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -3315,7 +3312,7 @@ export interface components {
             /** @enum {string} */
             type: "task";
             id: string;
-            task: "LIST" | "EXTEND" | "STOP" | "UPDATE" | "SYNC_VOLUMES";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
             status: "PENDING" | "PROCESSING";
             attempts: number;
             /** Format: date-time */
@@ -3333,7 +3330,7 @@ export interface components {
             /** @enum {string} */
             type: "task";
             id: string;
-            task: "LIST" | "EXTEND" | "STOP" | "UPDATE" | "SYNC_VOLUMES";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
             /** @enum {string} */
             status: "DONE";
         };
@@ -3449,7 +3446,7 @@ export interface components {
         PublicKey: string;
         /** Task */
         Task: {
-            task: "LIST" | "EXTEND" | "STOP" | "UPDATE" | "SYNC_VOLUMES";
+            task: "LIST" | "EXTEND" | "STOP" | "UPDATE";
             deploymentId: string;
             tx?: string;
             job?: string;
