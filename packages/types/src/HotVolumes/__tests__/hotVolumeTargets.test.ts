@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  HOT_VOLUME_RESERVED_ROOTS,
   HOT_VOLUMES_ROOT,
   hotVolumeContainerPath,
+  hotVolumeTargetProblem,
   hotVolumeTargetsOverlap,
   isAbsoluteHotVolumeTarget,
   isValidHotVolumeTarget,
@@ -53,6 +55,33 @@ describe("isValidHotVolumeTarget", () => {
   it("rejects anything but a string", () => {
     expect(isValidHotVolumeTarget(undefined)).toBe(false);
     expect(isValidHotVolumeTarget(42)).toBe(false);
+  });
+});
+
+describe("hotVolumeTargetProblem", () => {
+  it("has no problem with a target the node accepts", () => {
+    expect(hotVolumeTargetProblem("models/v2")).toBeUndefined();
+    expect(hotVolumeTargetProblem("/home/data")).toBeUndefined();
+  });
+
+  it("names the reserved root an absolute target overlaps", () => {
+    expect(hotVolumeTargetProblem("/proc/sys")).toBe("A volume cannot be mounted on, over or under /proc.");
+    expect(hotVolumeTargetProblem("/dev")).toBe("A volume cannot be mounted on, over or under /dev.");
+    expect(hotVolumeTargetProblem("/mnt")).toBe(`A volume cannot be mounted on, over or under ${HOT_VOLUMES_ROOT}.`);
+  });
+
+  it("says why any other target is refused", () => {
+    expect(hotVolumeTargetProblem("")).toBe("A target is required.");
+    expect(hotVolumeTargetProblem(undefined)).toBe("A target is required.");
+    expect(hotVolumeTargetProblem("/")).toBe("A volume cannot be mounted over the container's root.");
+    expect(hotVolumeTargetProblem("/home/../etc")).toMatch(/plain path/);
+    expect(hotVolumeTargetProblem(`/${"a".repeat(1024)}`)).toMatch(/at most 1024/);
+    expect(hotVolumeTargetProblem(".hidden")).toMatch(/starting with a letter or digit/);
+    expect(hotVolumeTargetProblem("x".repeat(129))).toMatch(/at most 128/);
+  });
+
+  it("reserves the kernel filesystems and the hot volumes root, as the node does", () => {
+    expect(HOT_VOLUME_RESERVED_ROOTS).toEqual(["/proc", "/sys", "/dev", "/mnt/nosana/volumes"]);
   });
 });
 
