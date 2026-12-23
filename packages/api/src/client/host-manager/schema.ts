@@ -1582,7 +1582,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** First day seen, days online and average uptime over 7 days of a market's nodes. */
+        /** First day seen, days online and average uptime of a market's nodes over 3, 7, 30, 90 or 365 days or all. */
         get: operations["getNetworkNode-uptime"];
         put?: never;
         post?: never;
@@ -1999,6 +1999,11 @@ export interface components {
             fix?: string;
             /** @description The agent applies the fix itself on fix-check */
             fixable?: boolean;
+            /**
+             * Format: date-time
+             * @description When host-manager first saw the check in its current status; set by host-manager, absent when unknown
+             */
+            detectedAt?: string;
         };
         Gpu: {
             index: number;
@@ -16060,6 +16065,8 @@ export interface operations {
             query: {
                 /** @description A market's address: the nodes assigned to it are read. */
                 market: string;
+                /** @description Days to cover, or all from each node's first day; 7 when omitted. */
+                days?: "3" | "7" | "30" | "90" | "365" | "all";
             };
             header: {
                 authorization: string;
@@ -16075,33 +16082,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        days: number;
+                        days: number | "all";
                         /** @description Nodes the daily rollup never saw are absent. */
                         nodes: {
                             node: string;
                             firstSeen: string;
+                            lastSeen: string;
                             daysOnline: number;
                             /** @description Average over all the covered days, a day the node was not seen counting as 0; a day adds up its markets, capped at 100. */
                             uptimePercent: number;
                         }[];
                     };
                     "multipart/form-data": {
-                        days: number;
+                        days: number | "all";
                         /** @description Nodes the daily rollup never saw are absent. */
                         nodes: {
                             node: string;
                             firstSeen: string;
+                            lastSeen: string;
                             daysOnline: number;
                             /** @description Average over all the covered days, a day the node was not seen counting as 0; a day adds up its markets, capped at 100. */
                             uptimePercent: number;
                         }[];
                     };
                     "text/plain": {
-                        days: number;
+                        days: number | "all";
                         /** @description Nodes the daily rollup never saw are absent. */
                         nodes: {
                             node: string;
                             firstSeen: string;
+                            lastSeen: string;
                             daysOnline: number;
                             /** @description Average over all the covered days, a day the node was not seen counting as 0; a day adds up its markets, capped at 100. */
                             uptimePercent: number;
