@@ -19,7 +19,7 @@ Before creating deployments, ensure you have:
 When creating a deployment, you specify:
 
 - A unique **name** for your deployment
-- The target **market** (GPU market address)
+- Optionally, a target **market** (GPU market address). Without one, each job goes to the cheapest `PREMIUM` market with a node that meets the deployment's `requirements`
 - Deployment configuration: **timeout**, **replicas**, **strategy**
 - The **job definition** (container image, commands, operations)
 

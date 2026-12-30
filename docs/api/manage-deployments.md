@@ -479,7 +479,7 @@ The response is the new deployment. In the SDK, `duplicate()` returns a full dep
 
 ## Manage SSH Keys
 
-Grant or revoke SSH access to a deployment's jobs. Keys are stored on the deployment (no new revision or restart) and injected into every job posted from then on. Running jobs are updated in place where their node allows it; a removed key stops working on a running job only when that job restarts.
+Grant or revoke SSH access to a deployment's jobs. Keys are stored on the deployment (no new revision or restart) and injected into every job posted from then on. Running jobs are updated in place: a new key is authorized, and a removed key revoked, on their nodes at once. Check the returned `jobs` for any node that did not apply the change.
 
 :::tabs
 

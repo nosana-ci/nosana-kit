@@ -93,11 +93,11 @@ You can read more on how to use the `@nosana/kit` at the [Wallet Configuration](
 
 # NOS Token
 
-Nosana is powered by the [Solana](https://solana.com/) blockchain. All deployments on Nosana are paid by the [NOS Token](https://nosana.com/token/). **To be explicit; This means you will need to load your wallet with both [NOS](https://nosana.com/token/) and [Sol](https://solana.com/) to pay for the deployments.** SOL is used to pay for the blockchain transactions, and NOS is used to pay for the deployments.
+Nosana is powered by the [Solana](https://solana.com/) blockchain. You can pay for deployments with [credits](/api/credits) or from a wallet. **Paying with credits needs neither NOS nor SOL.** Paying from a wallet needs both: [NOS](https://nosana.com/token/) pays for the deployments, and [SOL](https://solana.com/) pays for the blockchain transactions.
 
 ## Funding Your Wallet
 
-Regardless of how you interact with Nosana—whether through the Dashboard, `@nosana/cli`, or `@nosana/kit`—you need to ensure your wallet has sufficient funds. You will need:
+If you pay from a wallet, whether through the Dashboard, `@nosana/cli`, or `@nosana/kit`, make sure it has sufficient funds. You will need:
 
 - A minimum of `0.05 SOL` to pay for blockchain transaction fees
 - A sufficient amount of NOS tokens to pay for your Nosana deployments

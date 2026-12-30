@@ -110,7 +110,7 @@ console.log('Job definition pinned:', ipfsHash);
 
 ## Step 5 — Post the job
 
-Post the job to your chosen market, paid with credits. The `timeout` is the maximum runtime in seconds (default: 3600) — you're only charged for what the job actually uses:
+Post the job to your chosen market, paid with credits. The `timeout` is the maximum runtime in seconds (default: 3600, which is also the minimum for jobs paid with credits) — you're only charged for what the job actually uses:
 
 ```ts twoslash
 import { createNosanaClient, NosanaNetwork } from '@nosana/kit';
@@ -123,7 +123,7 @@ declare const ipfsHash: string;
 const posted = await client.api.jobs.list({
   ipfsHash,
   market: 'CA5pMpqkYFKtme7K31pNB1s62X2SdhEv1nN9RdxKCpuQ',
-  timeout: 600, // seconds
+  timeout: 3600, // seconds
 });
 
 console.log('Job address:', posted.job);
@@ -218,7 +218,7 @@ const ipfsHash = await client.ipfs.pin(validation.data);
 const posted = await client.api.jobs.list({
   ipfsHash,
   market: 'CA5pMpqkYFKtme7K31pNB1s62X2SdhEv1nN9RdxKCpuQ',
-  timeout: 600, // seconds
+  timeout: 3600, // seconds
 });
 console.log('Job posted:', posted.job);
 

@@ -7,7 +7,7 @@ In this example we will use whisper to analyze a file that has the audio of some
 ## JSON Job Schema
 
 ::: info
-Create a file named `jupyter.json`, copy and paste the following into it:
+Create a file named `whisper.json`, copy and paste the following into it:
 
 ```json
 {

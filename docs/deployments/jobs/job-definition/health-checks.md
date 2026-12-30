@@ -28,7 +28,8 @@ In this section we will go through the steps of creating an image with the healt
                 "type": "http",
                 "path": "/",
                 "method": "GET",
-                "expected_status": 200
+                "expected_status": 200,
+                "continuous": true
               }
             ]
           }
@@ -113,7 +114,8 @@ So after creating the image and building it, it can now be used in the Job Defin
                 "type": "http",
                 "path": "/health",
                 "method": "GET",
-                "expected_status": 200
+                "expected_status": 200,
+                "continuous": true
               }
             ]
           }

@@ -7,7 +7,7 @@ title: Options
 Each deployment consists of:
 
 - **name**: A descriptive name for your deployment
-- **market**: The Solana address of the GPU market where your deployment will run
+- **market** (optional): The Solana address of the GPU market where your deployment will run. Without one, each job goes to the cheapest `PREMIUM` market with a node that meets the deployment's `requirements`
 - **timeout**: Maximum execution time in minutes (60 = 60 minutes)
 - **replicas**: Number of instances to run simultaneously
 - **strategy**: Deployment strategy (`SIMPLE` for one-time execution, see [strategies](./strategies.md) for more info)

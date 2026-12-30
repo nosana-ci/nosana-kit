@@ -2,10 +2,11 @@
 
 ## Networks
 
-The SDK supports two networks:
+The SDK supports three networks:
 
 - **`NosanaNetwork.MAINNET`** - Production network (mainnet-beta)
 - **`NosanaNetwork.DEVNET`** - Development network (devnet)
+- **`NosanaNetwork.LOCALNET`** - Local test validator (localnet)
 
 ## Configuration Options
 

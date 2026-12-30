@@ -189,7 +189,7 @@ Markets can be categorized into different types:
 
 ## Selecting a Market
 
-When creating a deployment, you need to specify a market. Consider:
+The market is optional when creating a deployment. Without one, each job goes to the cheapest `PREMIUM` market with a node that meets the deployment's `requirements`. To post every job in one market instead, specify it. When choosing one, consider:
 
 1. **GPU Requirements**: Match your workload's GPU needs (VRAM, compute capability)
 2. **Pricing**: Compare prices across markets
