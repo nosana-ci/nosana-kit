@@ -6,7 +6,7 @@ layout: doc
 
 Explore a collection of ready-to-use examples for running jobs on the Nosana Network. These examples demonstrate various use cases, from simple commands to complex AI inference workloads.
 
-Nosana is a fully permissionless network, which means you can run whatever model or workload you want! You can also find more examples and templates on [Nosana Templates](https://github.com/nosana-ci/pipeline-templates/tree/main/templates) on GitHub.
+Nosana is a fully permissionless network, which means you can run whatever model or workload you want! The up-to-date templates are on the [Nosana Deploy dashboard](https://deploy.nosana.com/deployments/create/), where you can deploy them directly, and in [Nosana Templates](https://github.com/nosana-ci/pipeline-templates/tree/main/templates) on GitHub.
 
 ## Getting Started Examples
 
@@ -25,13 +25,13 @@ Run Jupyter Notebooks with GPU support and access them via a web interface. Perf
 Get up and running with Llama 3.1, Mistral, Gemma 2, and other large language models. Communicate with your models via an API endpoint.
 
 ### [vLLM](/inference/examples/vllm)
-Create an OpenAI-compatible API endpoint using the VLLM engine with cached resources on the Nosana network.
+Serve language models behind an OpenAI-compatible API with the vLLM templates.
 
 ### [TinyLlama](/inference/examples/tinyllama)
 Run the TinyLlama language model for fast inference workloads.
 
 ### [LMDeploy](/inference/examples/lmdeploy)
-Deploy language models using LMDeploy for efficient inference.
+Where to start for an OpenAI-compatible API, now that there is no LMDeploy template.
 
 ## Image Generation
 
