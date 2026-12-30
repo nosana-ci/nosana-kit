@@ -59,11 +59,11 @@ The following 5 arguments should also be provided when invoking this instruction
 
 | Name                   | Type              | Size    | Offset  | Description                                               |
 |------------------------|-------------------|---------|---------|-----------------------------------------------------------|
-| `jobExpiration`        | `i64`             | `16`    | `0`     | The expiration time in seconds for jobs.                  |
-| `jobPrice`             | `u64`             | `8`     | `16`    | The price for jobs in this market.                        |
-| `jobTimeout`           | `i64`             | `16`    | `24`    | The timeout time in seconds for jobs.                     |
-| `jobType`              | `u8`              | `1`     | `40`    | The [JobType](#job-type) number.                          |
-| `nodeXnosMinimum`      | `u128`            | `16`    | `41`    | The amount of [`xNOS`](/programs/staking) a node needs to qualify for a market.|
+| `jobExpiration`        | `i64`             | `8`     | `0`     | The expiration time in seconds for jobs.                  |
+| `jobPrice`             | `u64`             | `8`     | `8`     | The price for jobs in this market.                        |
+| `jobTimeout`           | `i64`             | `8`     | `16`    | The timeout time in seconds for jobs.                     |
+| `jobType`              | `u8`              | `1`     | `24`    | The [JobType](#job-type) number.                          |
+| `nodeXnosMinimum`      | `u128`            | `16`    | `25`    | The amount of [`xNOS`](/programs/staking) a node needs to qualify for a market.|
 
 ::: details Solana Dispatch ID
 
@@ -124,11 +124,11 @@ The following 5 arguments should also be provided when invoking this instruction
 
 | Name                   | Type              | Size    | Offset  | Description                                               |
 |------------------------|-------------------|---------|---------|-----------------------------------------------------------|
-| `jobExpiration`        | `i64`             | `16`    | `0`     | The expiration time in seconds for jobs.                  |
-| `jobPrice`             | `u64`             | `8`     | `16`    | The price for jobs in this market.                        |
-| `jobType`              | `u8`              | `1`     | `24`    | The [JobType](#job-type) number.                          |
-| `nodeStakeMinimum`     | `u128`            | `16`    | `25`    | The amount of [`xNOS`](/programs/staking) a node needs to qualify for a market.|
-| `jobTimeout`           | `i64`             | `16`    | `41`    | The timeout time in seconds for jobs.                     |
+| `jobExpiration`        | `i64`             | `8`     | `0`     | The expiration time in seconds for jobs.                  |
+| `jobPrice`             | `u64`             | `8`     | `8`     | The price for jobs in this market.                        |
+| `jobType`              | `u8`              | `1`     | `16`    | The [JobType](#job-type) number.                          |
+| `nodeStakeMinimum`     | `u128`            | `16`    | `17`    | The amount of [`xNOS`](/programs/staking) a node needs to qualify for a market.|
+| `jobTimeout`           | `i64`             | `8`     | `33`    | The timeout time in seconds for jobs.                     |
 
 ::: details Solana Dispatch ID
 
@@ -273,12 +273,12 @@ The following 13 account addresses should be provided when invoking this instruc
 | `user`                 | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The user token account that will debit/credit the tokens.                                         |
 | `vault`                | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The [VaultAccount](#vault-account) address.                                                       |
 | `payer`                | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="#3EAF7C" />       | The paying identy for the rent.                                                                   |
-| `rewardsReflection`    | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The Nosana Rewards Program's [ReflectionAccount](/programs/rewards#reflection-account) address.   |
-| `rewardsVault`         | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The Nosana Rewards Program's [VaultAccount](/programs/rewards#vault-account) address.             |
 | `authority`            | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="#3EAF7C" />     | The signing authority of the program invocation.                                                  |
-| `rewardsProgram`       | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The [Nosana Rewards](/programs/rewards) Program address.                                          |
 | `tokenProgram`         | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The official SPL Token Program address. Responsible for token CPIs.                               |
 | `systemProgram`        | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The official Solana system program address. Responsible for system CPIs.                          |
+| `marketSettings`       | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | Optional. The settings account of the market. Only required when the market is restricted.        |
+| `projectNft`           | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | Optional. The token account holding the project's access NFT. Only required when the market is restricted. |
+| `projectMetadata`      | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | Optional. The metadata account of the access NFT. Only required when the market is restricted.    |
 
 #### Arguments
 
@@ -287,7 +287,7 @@ The following 2 arguments should also be provided when invoking this instruction
 | Name                   | Type              | Size    | Offset  | Description                                               |
 |------------------------|-------------------|---------|---------|-----------------------------------------------------------|
 | `ipfsJob`              | `["u8",32]`       | `32`    | `0`     | The byte array representing the IPFS hash to the job.     |
-| `timeout`              | `i64`             | `16`    | `32`    | The timeout time in seconds for a job.                    |
+| `timeout`              | `i64`             | `8`     | `32`    | The timeout time in seconds for a job.                    |
 
 ::: details Solana Dispatch ID
 
@@ -318,12 +318,12 @@ let tx = await program.methods
     user,              // ✓ writable, 𐄂 signer
     vault,             // ✓ writable, 𐄂 signer
     payer,             // ✓ writable, ✓ signer
-    rewardsReflection, // ✓ writable, 𐄂 signer
-    rewardsVault,      // ✓ writable, 𐄂 signer
     authority,         // 𐄂 writable, ✓ signer
-    rewardsProgram,    // 𐄂 writable, 𐄂 signer
     tokenProgram,      // 𐄂 writable, 𐄂 signer
     systemProgram,     // 𐄂 writable, 𐄂 signer
+    marketSettings,    // 𐄂 writable, 𐄂 signer
+    projectNft,        // 𐄂 writable, 𐄂 signer
+    projectMetadata,   // 𐄂 writable, 𐄂 signer
   })
   .signers([jobKey, runKey, payerKey, authorityKey])
   .rpc();
@@ -346,12 +346,12 @@ The following 12 account addresses should be provided when invoking this instruc
 | `user`                 | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The user token account that will debit/credit the tokens.                                         |
 | `vault`                | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The [VaultAccount](#vault-account) address.                                                       |
 | `payer`                | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="#3EAF7C" />       | The paying identy for the rent.                                                                   |
-| `rewardsReflection`    | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The Nosana Rewards Program's [ReflectionAccount](/programs/rewards#reflection-account) address.   |
-| `rewardsVault`         | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The Nosana Rewards Program's [VaultAccount](/programs/rewards#vault-account) address.             |
 | `authority`            | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="#3EAF7C" />     | The signing authority of the program invocation.                                                  |
-| `rewardsProgram`       | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The [Nosana Rewards](/programs/rewards) Program address.                                          |
 | `tokenProgram`         | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The official SPL Token Program address. Responsible for token CPIs.                               |
 | `systemProgram`        | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The official Solana system program address. Responsible for system CPIs.                          |
+| `marketSettings`       | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | Optional. The settings account of the market. Only required when the market is restricted.        |
+| `projectNft`           | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | Optional. The token account holding the project's access NFT. Only required when the market is restricted. |
+| `projectMetadata`      | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | Optional. The metadata account of the access NFT. Only required when the market is restricted.    |
 
 #### Arguments
 
@@ -360,7 +360,7 @@ The following 2 arguments should also be provided when invoking this instruction
 | Name                   | Type              | Size    | Offset  | Description                                               |
 |------------------------|-------------------|---------|---------|-----------------------------------------------------------|
 | `ipfsJob`              | `["u8",32]`       | `32`    | `0`     | The byte array representing the IPFS hash to the job.     |
-| `timeout`              | `i64`             | `16`    | `32`    | The timeout time in seconds for a job.                    |
+| `timeout`              | `i64`             | `8`     | `32`    | The timeout time in seconds for a job.                    |
 
 ::: details Solana Dispatch ID
 
@@ -390,12 +390,12 @@ let tx = await program.methods
     user,              // ✓ writable, 𐄂 signer
     vault,             // ✓ writable, 𐄂 signer
     payer,             // ✓ writable, ✓ signer
-    rewardsReflection, // ✓ writable, 𐄂 signer
-    rewardsVault,      // ✓ writable, 𐄂 signer
     authority,         // 𐄂 writable, ✓ signer
-    rewardsProgram,    // 𐄂 writable, 𐄂 signer
     tokenProgram,      // 𐄂 writable, 𐄂 signer
     systemProgram,     // 𐄂 writable, 𐄂 signer
+    marketSettings,    // 𐄂 writable, 𐄂 signer
+    projectNft,        // 𐄂 writable, 𐄂 signer
+    projectMetadata,   // 𐄂 writable, 𐄂 signer
   })
   .signers([jobKey, runKey, payerKey, authorityKey])
   .rpc();
@@ -508,7 +508,7 @@ Extend a job timeout
 
 #### Account Info
 
-The following 9 account addresses should be provided when invoking this instruction.
+The following 10 account addresses should be provided when invoking this instruction.
 
 | Name                   | Type                                                                                    | Description                                                                                       |
 |------------------------|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
@@ -516,11 +516,12 @@ The following 9 account addresses should be provided when invoking this instruct
 | `market`               | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The [MarketAccount](#market-account) address.                                                     |
 | `user`                 | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The user token account that will debit/credit the tokens.                                         |
 | `vault`                | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The [VaultAccount](#vault-account) address.                                                       |
-| `rewardsReflection`    | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The Nosana Rewards Program's [ReflectionAccount](/programs/rewards#reflection-account) address.   |
-| `rewardsVault`         | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The Nosana Rewards Program's [VaultAccount](/programs/rewards#vault-account) address.             |
 | `authority`            | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="#3EAF7C" />     | The signing authority of the program invocation.                                                  |
-| `rewardsProgram`       | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The [Nosana Rewards](/programs/rewards) Program address.                                          |
+| `payer`                | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="#3EAF7C" />     | The signer paying for the extension.                                                              |
 | `tokenProgram`         | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The official SPL Token Program address. Responsible for token CPIs.                               |
+| `run`                  | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The [RunAccount](#run-account) address.                                                           |
+| `nodeUser`             | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The token account of the node that receives the payment.                                          |
+| `feeVault`             | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The token account that receives the network fee.                                                  |
 
 #### Arguments
 
@@ -528,7 +529,7 @@ The following 1 arguments should also be provided when invoking this instruction
 
 | Name                   | Type              | Size    | Offset  | Description                                               |
 |------------------------|-------------------|---------|---------|-----------------------------------------------------------|
-| `timeout`              | `i64`             | `16`    | `0`     | The timeout time in seconds for a job.                    |
+| `timeout`              | `i64`             | `8`     | `0`     | The timeout time in seconds for a job.                    |
 
 ::: details Solana Dispatch ID
 
@@ -555,13 +556,14 @@ let tx = await program.methods
     market,            // 𐄂 writable, 𐄂 signer
     user,              // ✓ writable, 𐄂 signer
     vault,             // ✓ writable, 𐄂 signer
-    rewardsReflection, // ✓ writable, 𐄂 signer
-    rewardsVault,      // ✓ writable, 𐄂 signer
     authority,         // 𐄂 writable, ✓ signer
-    rewardsProgram,    // 𐄂 writable, 𐄂 signer
+    payer,             // 𐄂 writable, ✓ signer
     tokenProgram,      // 𐄂 writable, 𐄂 signer
+    run,               // 𐄂 writable, 𐄂 signer
+    nodeUser,          // ✓ writable, 𐄂 signer
+    feeVault,          // ✓ writable, 𐄂 signer
   })
-  .signers([authorityKey])
+  .signers([authorityKey, payerKey])
   .rpc();
 ```
 
@@ -572,7 +574,7 @@ End a running [JobAccount](#job-account) and close [RunAccount](#run-account).
 
 #### Account Info
 
-The following 9 account addresses should be provided when invoking this instruction.
+The following 10 account addresses should be provided when invoking this instruction.
 
 | Name                   | Type                                                                                    | Description                                                                                       |
 |------------------------|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
@@ -585,6 +587,7 @@ The following 9 account addresses should be provided when invoking this instruct
 | `payer`                | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The paying identy for the rent.                                                                   |
 | `authority`            | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="#3EAF7C" />       | The signing authority of the program invocation.                                                  |
 | `tokenProgram`         | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The official SPL Token Program address. Responsible for token CPIs.                               |
+| `feeVault`             | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The token account that receives the network fee.                                                  |
 
 ::: details Solana Dispatch ID
 
@@ -614,6 +617,7 @@ let tx = await program.methods
     payer,             // ✓ writable, 𐄂 signer
     authority,         // ✓ writable, ✓ signer
     tokenProgram,      // 𐄂 writable, 𐄂 signer
+    feeVault,          // ✓ writable, 𐄂 signer
   })
   .signers([authorityKey])
   .rpc();
@@ -824,7 +828,7 @@ Post the result for a  [JobAccount](#job-account) to finish it and get paid.
 
 #### Account Info
 
-The following 10 account addresses should be provided when invoking this instruction.
+The following 11 account addresses should be provided when invoking this instruction.
 
 | Name                   | Type                                                                                    | Description                                                                                       |
 |------------------------|-----------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
@@ -834,10 +838,11 @@ The following 10 account addresses should be provided when invoking this instruc
 | `vault`                | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The [VaultAccount](#vault-account) address.                                                       |
 | `deposit`              | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | n/a                                                                                               |
 | `user`                 | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The user token account that will debit/credit the tokens.                                         |
-| `payer`                | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The paying identy for the rent.                                                                   |
-| `project`              | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The project that listed this job.                                                                 |
+| `payerRun`             | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The account that paid the rent of the [RunAccount](#run-account).                                 |
+| `payerJob`             | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The account that paid the rent of the [JobAccount](#job-account).                                 |
 | `authority`            | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="#3EAF7C" />     | The signing authority of the program invocation.                                                  |
 | `tokenProgram`         | <FontIcon icon="pencil" color="lightgrey" /><FontIcon icon="key" color="lightgrey" />   | The official SPL Token Program address. Responsible for token CPIs.                               |
+| `feeVault`             | <FontIcon icon="pencil" color="#3EAF7C" /><FontIcon icon="key" color="lightgrey" />     | The token account that receives the network fee.                                                  |
 
 #### Arguments
 
@@ -874,10 +879,11 @@ let tx = await program.methods
     vault,             // ✓ writable, 𐄂 signer
     deposit,           // ✓ writable, 𐄂 signer
     user,              // ✓ writable, 𐄂 signer
-    payer,             // ✓ writable, 𐄂 signer
-    project,           // ✓ writable, 𐄂 signer
+    payerRun,          // ✓ writable, 𐄂 signer
+    payerJob,          // ✓ writable, 𐄂 signer
     authority,         // 𐄂 writable, ✓ signer
     tokenProgram,      // 𐄂 writable, 𐄂 signer
+    feeVault,          // ✓ writable, 𐄂 signer
   })
   .signers([authorityKey])
   .rpc();
@@ -1063,21 +1069,21 @@ A number of 4 accounts make up for the Nosana Jobs Program's state.
 ### Market Account
 
 The `MarketAccount` struct holds all the information about jobs and the nodes queue.
-The total size of this account is `10,211` bytes.
+The total size of this account is `10,224` bytes, including padding.
 
 | Name                        | Type                        | Size    | Offset  | Description                                                                                       |
 |-----------------------------|-----------------------------|---------|---------|---------------------------------------------------------------------------------------------------|
 | `authority`                 | `publicKey`                 | `32`    | `8`     | The signing authority of the program invocation.                                                  |
-| `jobExpiration`             | `i64`                       | `16`    | `40`    | The expiration time in seconds for jobs.                                                          |
-| `jobPrice`                  | `u64`                       | `8`     | `56`    | The price for jobs in this market.                                                                |
-| `jobTimeout`                | `i64`                       | `16`    | `64`    | The timeout time in seconds for jobs.                                                             |
-| `jobType`                   | `u8`                        | `1`     | `80`    | The [JobType](#job-type) number.                                                                  |
-| `vault`                     | `publicKey`                 | `32`    | `81`    | The [VaultAccount](#vault-account) address.                                                       |
-| `vaultBump`                 | `u8`                        | `1`     | `113`   | The bump for the [VaultAccount](#vault-account).                                                  |
-| `nodeAccessKey`             | `publicKey`                 | `32`    | `114`   | The NFT collection address of an NFT that the node holds, in order to access this market.         |
-| `nodeXnosMinimum`           | `u128`                      | `16`    | `146`   | The amount of [`xNOS`](/programs/staking) a node needs to qualify for a market.                   |
-| `queueType`                 | `u8`                        | `1`     | `162`   | The [QueueType](#queue-type) of the queue. Either Nodes or Jobs.                                  |
-| `queue`                     | `Vec<publicKey>`            | `10048` | `163`   | The queue of order in the market.                                                                 |
+| `jobExpiration`             | `i64`                       | `8`     | `40`    | The expiration time in seconds for jobs.                                                          |
+| `jobPrice`                  | `u64`                       | `8`     | `48`    | The price for jobs in this market.                                                                |
+| `jobTimeout`                | `i64`                       | `8`     | `56`    | The timeout time in seconds for jobs.                                                             |
+| `jobType`                   | `u8`                        | `1`     | `64`    | The [JobType](#job-type) number.                                                                  |
+| `vault`                     | `publicKey`                 | `32`    | `65`    | The [VaultAccount](#vault-account) address.                                                       |
+| `vaultBump`                 | `u8`                        | `1`     | `97`    | The bump for the [VaultAccount](#vault-account).                                                  |
+| `nodeAccessKey`             | `publicKey`                 | `32`    | `98`    | The NFT collection address of an NFT that the node holds, in order to access this market.         |
+| `nodeXnosMinimum`           | `u128`                      | `16`    | `130`   | The amount of [`xNOS`](/programs/staking) a node needs to qualify for a market.                   |
+| `queueType`                 | `u8`                        | `1`     | `146`   | The [QueueType](#queue-type) of the queue. Either Nodes or Jobs.                                  |
+| `queue`                     | `Vec<publicKey>`            | `10048` | `147`   | The queue of order in the market.                                                                 |
 
 ::: details Anchor Account Discriminator
 
@@ -1092,7 +1098,7 @@ are **`c94ebbe1f0c6c9fb`**, which can also be expressed in byte array:
 ### Job Account
 
 The `JobAccount` struct holds all the information about any individual jobs.
-The total size of this account is `257` bytes.
+The total size of this account is `240` bytes, including padding.
 
 | Name                        | Type                        | Size    | Offset  | Description                                                                                       |
 |-----------------------------|-----------------------------|---------|---------|---------------------------------------------------------------------------------------------------|
@@ -1104,9 +1110,12 @@ The total size of this account is `257` bytes.
 | `price`                     | `u64`                       | `8`     | `168`   | The price in [$NOS](/programs/token).                                                               |
 | `project`                   | `publicKey`                 | `32`    | `176`   | The project that listed this job.                                                                 |
 | `state`                     | `u8`                        | `1`     | `208`   | n/a                                                                                               |
-| `timeEnd`                   | `i64`                       | `16`    | `209`   | The unix time this job has finished running.                                                      |
-| `timeStart`                 | `i64`                       | `16`    | `225`   | The unix time this job has started running.                                                       |
-| `timeout`                   | `i64`                       | `16`    | `241`   | The timeout time in seconds for a job.                                                            |
+| `timeEnd`                   | `i64`                       | `8`     | `209`   | The unix time this job has finished running.                                                      |
+| `timeStart`                 | `i64`                       | `8`     | `217`   | The unix time this job has started running.                                                       |
+| `timeout`                   | `i64`                       | `8`     | `225`   | The timeout time in seconds for a job.                                                            |
+| `feeFraction`               | `u8`                        | `1`     | `233`   | The network fee fraction of this job. Zero for jobs created before this field existed.            |
+| `extensionRejected`         | `bool`                      | `1`     | `234`   | Whether the node rejected an extension of this job.                                               |
+| `timePaid`                  | `u32`                       | `4`     | `235`   | The seconds of this job already paid to the node.                                                 |
 
 ::: details Anchor Account Discriminator
 
@@ -1121,7 +1130,7 @@ are **`5b10a2052dd27d41`**, which can also be expressed in byte array:
 ### Run Account
 
 The `RunAccount` struct holds temporary information that matches nodes to jobs.
-The total size of this account is `121` bytes.
+The total size of this account is `120` bytes, including padding.
 
 | Name                        | Type                        | Size    | Offset  | Description                                                                                       |
 |-----------------------------|-----------------------------|---------|---------|---------------------------------------------------------------------------------------------------|
@@ -1129,7 +1138,7 @@ The total size of this account is `121` bytes.
 | `node`                      | `publicKey`                 | `32`    | `40`    | The node that runs this job.                                                                      |
 | `payer`                     | `publicKey`                 | `32`    | `72`    | The paying identy for the rent.                                                                   |
 | `state`                     | `u8`                        | `1`     | `104`   | n/a                                                                                               |
-| `time`                      | `i64`                       | `16`    | `105`   | n/a                                                                                               |
+| `time`                      | `i64`                       | `8`     | `105`   | n/a                                                                                               |
 
 ::: details Anchor Account Discriminator
 

@@ -59,9 +59,9 @@ The following 4 arguments should also be provided when invoking this instruction
 | Name                   | Type              | Size    | Offset  | Description                                               |
 |------------------------|-------------------|---------|---------|-----------------------------------------------------------|
 | `emission`             | `u64`             | `8`     | `0`     | The emission rate for the pool, per second.               |
-| `startTime`            | `i64`             | `16`    | `8`     | The unix time the pool opens.                             |
-| `claimType`            | `u8`              | `1`     | `24`    | The [ClaimType](#claim-type) for this pool.               |
-| `closeable`            | `bool`            | `1`     | `25`    | Whether the pool should be closable or not.               |
+| `startTime`            | `i64`             | `8`     | `8`     | The unix time the pool opens.                             |
+| `claimType`            | `u8`              | `1`     | `16`    | The [ClaimType](#claim-type) for this pool.               |
+| `closeable`            | `bool`            | `1`     | `17`    | Whether the pool should be closable or not.               |
 
 ::: details Solana Dispatch ID
 
@@ -302,7 +302,7 @@ A number of 2 accounts make up for the Nosana Pools Program's state.
 ### Pool Account
 
 The `PoolAccount` struct holds all the information for any given pool.
-The total size of this account is `139` bytes.
+The total size of this account is `136` bytes, including padding.
 
 | Name                        | Type                        | Size    | Offset  | Description                                                                                       |
 |-----------------------------|-----------------------------|---------|---------|---------------------------------------------------------------------------------------------------|
@@ -312,9 +312,9 @@ The total size of this account is `139` bytes.
 | `claimedTokens`             | `u64`                       | `8`     | `73`    | The number of tokens that have been claimed.                                                      |
 | `closeable`                 | `bool`                      | `1`     | `81`    | Whether the pool should be closable or not.                                                       |
 | `emission`                  | `u64`                       | `8`     | `82`    | The emission rate for the pool, per second.                                                       |
-| `startTime`                 | `i64`                       | `16`    | `90`    | The unix time the pool opens.                                                                     |
-| `vault`                     | `publicKey`                 | `32`    | `106`   | The [VaultAccount](#vault-account) address.                                                       |
-| `vaultBump`                 | `u8`                        | `1`     | `138`   | The bump for the [VaultAccount](#vault-account).                                                  |
+| `startTime`                 | `i64`                       | `8`     | `90`    | The unix time the pool opens.                                                                     |
+| `vault`                     | `publicKey`                 | `32`    | `98`    | The [VaultAccount](#vault-account) address.                                                       |
+| `vaultBump`                 | `u8`                        | `1`     | `130`   | The bump for the [VaultAccount](#vault-account).                                                  |
 
 ::: details Anchor Account Discriminator
 

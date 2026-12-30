@@ -568,17 +568,17 @@ are **`3f59cb9b4ced733a`**, which can also be expressed in byte array:
 ### Stake Account
 
 The `StakeAccount` struct holds all the information for any given stake.
-The total size of this account is `121` bytes.
+The total size of this account is `120` bytes, including padding.
 
 | Name                        | Type                        | Size    | Offset  | Description                                                                                       |
 |-----------------------------|-----------------------------|---------|---------|---------------------------------------------------------------------------------------------------|
 | `amount`                    | `u64`                       | `8`     | `8`     | The number of tokens.                                                                             |
 | `authority`                 | `publicKey`                 | `32`    | `16`    | The signing authority of the program invocation.                                                  |
 | `duration`                  | `u64`                       | `8`     | `48`    | The duration of the stake.                                                                        |
-| `timeUnstake`               | `i64`                       | `16`    | `56`    | n/a                                                                                               |
-| `vault`                     | `publicKey`                 | `32`    | `72`    | The [VaultAccount](#vault-account) address.                                                       |
-| `vaultBump`                 | `u8`                        | `1`     | `104`   | The bump for the [VaultAccount](#vault-account).                                                  |
-| `xnos`                      | `u128`                      | `16`    | `105`   | n/a                                                                                               |
+| `timeUnstake`               | `i64`                       | `8`     | `56`    | n/a                                                                                               |
+| `vault`                     | `publicKey`                 | `32`    | `64`    | The [VaultAccount](#vault-account) address.                                                       |
+| `vaultBump`                 | `u8`                        | `1`     | `96`    | The bump for the [VaultAccount](#vault-account).                                                  |
+| `xnos`                      | `u128`                      | `16`    | `97`    | n/a                                                                                               |
 
 ::: details Anchor Account Discriminator
 
@@ -747,7 +747,7 @@ Where $NOS$ denotes the number of [Nosana Tokens](/programs/token) a staker has 
 $$
 \begin{aligned}
 f(NOS) &= xNOS \\
-&= 1 \frac{ s }{ 10512000 } \times NOS \\
+&= \left( 1 + \frac{ s }{ 10512000 } \right) \times NOS \\
 \\
 s.t. &\phantom{=} \set{  s \in \mathbb{Z} \mid 1209600 \leq s \leq 31536000 }
 \end{aligned}
@@ -764,7 +764,7 @@ we can simplify above function to use days rather seconds, which are denoted $d$
 
 $$
 \begin{aligned}
-xNOS &= 1 \frac{ d }{ 121 \frac{ 2 }{ 3 } } \times NOS \\
+xNOS &= \left( 1 + \frac{ d }{ 121 \frac{ 2 }{ 3 } } \right) \times NOS \\
 \\
 s.t. &\phantom{=} \set{ d \in \mathbb{N} \mid 14 \leq s \leq 365 }
 \end{aligned}
@@ -776,6 +776,6 @@ such that $d$ is greater than or equal to $14$ days and less than or equal to $3
 In more simple phrasing.
 A staker can stake Nosana Tokens for a minimum of two weeks and a maximum of one year.
 The longer the duration of a stake, the higher the multiplier against the number of tokens in stake.
-The maximum multiplier is this system is $4$, because $1 \frac{ 365 }{ 121 \frac{ 2 }{ 3 } } = 4$.
+The maximum multiplier is this system is $4$, because $1 + \frac{ 365 }{ 121 \frac{ 2 }{ 3 } } = 4$.
 
 On the Nosana website you can find a [xNOS calculator](https://nosana.com/token).
