@@ -1117,7 +1117,7 @@ const client = createNosanaClient(NosanaNetwork.MAINNET, {
 // API is immediately available
 if (client.api) {
   // Use the API
-  const jobs = await client.api.jobs.list();
+  const jobs = await client.api.jobs.getAll();
 }
 
 // Using wallet-based auth
