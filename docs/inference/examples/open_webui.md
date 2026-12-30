@@ -9,7 +9,7 @@ With Nosana we can run an instance of Open WebUI and connect to it via a Nosana 
 ## JSON Job Schema
 
 ::: info
-Create a file named `open_webui.json`, copy and paste the following into it:
+Create a file named `stable-webui.json`, copy and paste the following into it:
 
 ```json
 {
