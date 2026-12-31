@@ -313,7 +313,7 @@ const job = await client.api.jobs.list(
   {
     ipfsHash: 'QmYourJobDefinitionIPFSHash',
     market: 'CA5pMpqkYFKtme7K31pNB1s62X2SdhEv1nN9RdxKCpuQ',
-    timeout: 600, // Optional: max runtime in seconds (default: 3600)
+    timeout: 3600, // Optional: max runtime in seconds (default and minimum: 3600)
     node: 'node-address', // Optional: specific node to run on
   },
   // Optional: see the "Idempotency" section above.
@@ -334,7 +334,7 @@ curl -X POST https://api.nosana.com/jobs/list \
   -d '{
     "ipfsHash": "QmYourJobDefinitionIPFSHash",
     "market": "CA5pMpqkYFKtme7K31pNB1s62X2SdhEv1nN9RdxKCpuQ",
-    "timeout": 600
+    "timeout": 3600
   }'
 ```
 

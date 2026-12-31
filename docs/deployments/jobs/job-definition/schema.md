@@ -13,7 +13,7 @@ Nosana job definitions outline how tasks execute on Nosana's decentralized GPU n
 | Field        | Type                | Required? | Description                                                                                 |
 | ------------ | ------------------- | --------- | ------------------------------------------------------------------------------------------- |
 | `version`    | `string`            | ✅        | Job definition schema version (currently `"0.1"`)                                           |
-| `type`       | `"container"`       | ✅        | Specifies the execution type                                                                |
+| `type`       | `string`            | ❌        | Deprecated and ignored. Older definitions set it to `"container"`                           |
 | `meta`       | `object`            | ❌        | Job metadata like trigger type and resources                                                |
 | `global`     | `object`            | ❌        | Defaults applied globally across all operations                                             |
 | `stay_alive` | `boolean`           | ❌        | Keep the job alive after all operations finish instead of finalizing and releasing the node |

@@ -32,11 +32,11 @@ if (!v.success) throw new Error(v.errors.map((e) => `${e.path}: ${e.expected}`).
 // 2. pin to IPFS
 const ipfsHash = await client.ipfs.pin(v.data);
 
-// 3. post — timeout in SECONDS, default 3600
+// 3. post — timeout in SECONDS, default 3600 (also the minimum with credits)
 const posted = await client.api.jobs.list({
   ipfsHash,
   market: '97G9NnvBDQ2WpKu6fasoMsAKmfj63C9rhysJnkeWodAf',
-  timeout: 600,
+  timeout: 3600,
   // node: '<address>'  // optional: pin to a specific host
 });
 posted.job;                  // job address

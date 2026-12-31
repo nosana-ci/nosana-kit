@@ -65,10 +65,11 @@ All components use factory functions with explicit dependency injection, making 
 
 ### Networks
 
-The SDK supports two networks:
+The SDK supports three networks:
 
 - **`NosanaNetwork.MAINNET`** - Production network (mainnet-beta)
 - **`NosanaNetwork.DEVNET`** - Development network (devnet)
+- **`NosanaNetwork.LOCALNET`** - Local test validator (localnet)
 
 ### Configuration Options
 
@@ -1116,7 +1117,7 @@ const client = createNosanaClient(NosanaNetwork.MAINNET, {
 // API is immediately available
 if (client.api) {
   // Use the API
-  const jobs = await client.api.jobs.list();
+  const jobs = await client.api.jobs.getAll();
 }
 
 // Using wallet-based auth
@@ -1670,6 +1671,7 @@ enum ErrorCodes {
   PROGRAM_ERROR = 'PROGRAM_ERROR',
   VALIDATION_ERROR = 'VALIDATION_ERROR',
   NO_WALLET = 'NO_WALLET',
+  AUTH_ERROR = 'AUTH_ERROR',
   FILE_ERROR = 'FILE_ERROR',
   WALLET_CONVERSION_ERROR = 'WALLET_CONVERSION_ERROR',
   STAKING_DISABLED = 'STAKING_DISABLED',

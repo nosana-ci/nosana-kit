@@ -17,7 +17,7 @@ import { createNosanaApi, NosanaNetwork } from '@nosana/api';
 const api = createNosanaApi(NosanaNetwork.MAINNET, 'your-api-key');
 
 // Use the API
-const jobs = await api.jobs.list();
+const jobs = await api.jobs.getAll();
 const credits = await api.credits.get();
 ```
 

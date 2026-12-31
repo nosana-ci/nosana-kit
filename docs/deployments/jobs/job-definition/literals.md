@@ -185,7 +185,7 @@ That's the flow: one stage per group, strict stage ordering, parallelism inside 
       "results": {
         "cover_path": ".*\\.png"
       },
-      "execution": { "group": "media", "depends_on": ["story"] }
+      "execution": { "group": "media" }
     },
 
     {
@@ -203,7 +203,7 @@ That's the flow: one stage per group, strict stage ordering, parallelism inside 
       "results": {
         "video_path": ".*\\.mp4"
       },
-      "execution": { "group": "media", "depends_on": ["story"] }
+      "execution": { "group": "media" }
     },
 
     {
@@ -229,7 +229,7 @@ That's the flow: one stage per group, strict stage ordering, parallelism inside 
       "results": {
         "dest": "uploaded=.*"
       },
-      "execution": { "group": "download", "depends_on": ["image", "video"] }
+      "execution": { "group": "download" }
     }
   ]
 }

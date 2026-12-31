@@ -55,7 +55,7 @@ You should see the Nosana CLI usage information.
 
 ## Your Nosana Wallet
 
-When you first run the Nosana CLI, a new keypair is generated for you in `~/.nosana/.nosana_key.json`, creating a new wallet. In order to run Nosana jobs, you need to have some NOS and SOL in this wallet. You can purchase NOS on Kraken or swap in your Solana wallet.
+When you first run the Nosana CLI, a new keypair is generated for you in `~/.nosana/nosana_key.json`, creating a new wallet. In order to run Nosana jobs, you need to have some NOS and SOL in this wallet. You can purchase NOS on Kraken or swap in your Solana wallet.
 
 Next, run `nosana address`, and the terminal will print out your address (the public key). If you need access to your private keys, they can be found in the local folder on your machine. However, for security reasons, we strongly advise against replacing this file.
 

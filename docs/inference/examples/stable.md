@@ -11,7 +11,7 @@ Whether for personal projects or professional work, Nosana provides the tools yo
 ## JSON Job Schema
 
 ::: info
-Create a file named `stable-webui.json`, copy and paste the following into it:
+Create a file named `stable_webui.json`, copy and paste the following into it:
 
 ```json
 {

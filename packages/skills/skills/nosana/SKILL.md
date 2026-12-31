@@ -324,7 +324,7 @@ where they do, these were checked against the shipped types and the live API.
 6. **Curated methods throw; raw clients don't.** `client.api.*` throws on
    failure. `client.api.clients.*` returns `{ data, error }`.
 7. **Health checks require `continuous`.** Every entry in `health_checks` needs
-   a `continuous` boolean; the docs omit it. See
+   a `continuous` boolean. See
    [reference/endpoints.md](reference/endpoints.md).
 8. **`meta` resource hints are advisory.** Whether you write `system_resources`
    (the declared field) or `system_requirements` (what the docs and examples

@@ -220,6 +220,8 @@ Operations progress through the following states:
 
 Control running operations via the Node API:
 
+::: v-pre
+
 | Action | Endpoint |
 |--------|----------|
 | Check operation status | `GET /job/{{job}}/ops` |
@@ -229,6 +231,8 @@ Control running operations via the Node API:
 | Restart group | `POST /job/{{job}}/group/{{group}}/restart` |
 
 Base URL: `https://{{node}}.node.k8s.prd.nos.ci`
+
+:::
 
 ## Examples
 

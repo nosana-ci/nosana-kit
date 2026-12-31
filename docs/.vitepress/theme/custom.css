@@ -105,3 +105,18 @@
   max-width: 300px;
   white-space: normal !important;
 }
+
+/* MathJax adds a MathML copy of each formula for screen readers. Its own styles
+   are dropped on hydration, so hide the copy visually here. */
+mjx-assistive-mml {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: auto !important;
+  overflow: hidden !important;
+  padding: 1px 0 0 !important;
+  border: 0 !important;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  user-select: none;
+}
